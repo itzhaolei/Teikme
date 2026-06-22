@@ -23,12 +23,13 @@
                                     <constraint firstAttribute="width" constant="100" id="icon-width"/>
                                 </constraints>
                             </imageView>
-                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="TEIKME" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="launch-title">
-                                <rect key="frame" x="153.33333333333334" y="286" width="86.666666666666657" height="28.666666666666686"/>
-                                <fontDescription key="fontDescription" name="PangMenZhengDao" family="PangMenZhengDao" pointSize="24"/>
-                                <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                <nil key="highlightedColor"/>
-                            </label>
+                            <imageView userInteractionEnabled="NO" contentMode="center" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="launch_wordmark" translatesAutoresizingMaskIntoConstraints="NO" id="launch-title">
+                                <rect key="frame" x="152.66666666666666" y="289" width="88" height="18"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="18" id="title-height"/>
+                                    <constraint firstAttribute="width" constant="88" id="title-width"/>
+                                </constraints>
+                            </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="launch-safe"/>
                         <color key="backgroundColor" red="0.41960784313725491" green="0.47843137254901963" blue="0.4392156862745098" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
@@ -36,7 +37,7 @@
                             <constraint firstItem="launch-icon" firstAttribute="centerX" secondItem="launch-view" secondAttribute="centerX" id="icon-center-x"/>
                             <constraint firstItem="launch-icon" firstAttribute="top" secondItem="launch-view" secondAttribute="top" constant="165" id="icon-top"/>
                             <constraint firstItem="launch-title" firstAttribute="centerX" secondItem="launch-view" secondAttribute="centerX" id="title-center-x"/>
-                            <constraint firstItem="launch-title" firstAttribute="top" secondItem="launch-icon" secondAttribute="bottom" constant="21" id="title-top"/>
+                            <constraint firstItem="launch-title" firstAttribute="top" secondItem="launch-icon" secondAttribute="bottom" constant="24" id="title-top"/>
                         </constraints>
                     </view>
                 </viewController>
@@ -47,5 +48,6 @@
     </scenes>
     <resources>
         <image name="Icon" width="100" height="100"/>
+        <image name="launch_wordmark" width="88" height="18"/>
     </resources>
 </document>
