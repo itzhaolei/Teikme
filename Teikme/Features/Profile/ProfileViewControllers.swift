@@ -1,0 +1,287 @@
+import UIKit
+
+final class ProfileViewController: BaseViewController {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        let header = UIImageView(image: UIImage(named: "rider_scene_clean"))
+        header.contentMode = .scaleAspectFill
+        header.alpha = 0.68
+        view.addSubview(header)
+        header.translatesAutoresizingMaskIntoConstraints = false
+        addLogo()
+        let settings = UIButton(type: .system)
+        settings.backgroundColor = .black
+        settings.tintColor = .white
+        settings.setImage(UIImage(systemName: "gearshape.fill"), for: .normal)
+        settings.addTarget(self, action: #selector(openSettings), for: .touchUpInside)
+        view.addSubview(settings)
+        settings.translatesAutoresizingMaskIntoConstraints = false
+
+        let avatar = UIImageView(image: UIImage(named: "onboarding_hero_clean"))
+        avatar.contentMode = .scaleAspectFill
+        avatar.layer.cornerRadius = 44
+        avatar.clipsToBounds = true
+        let name = titleLabel("Cylith", size: 24)
+        let stats = UIButton(type: .system)
+        stats.setTitle("12 Following        123 Followers", for: .normal)
+        stats.setTitleColor(.white, for: .normal)
+        stats.titleLabel?.font = Theme.bodyFont(16)
+        stats.contentHorizontalAlignment = .left
+        stats.addTarget(self, action: #selector(openFans), for: .touchUpInside)
+        let bio = bodyLabel("Dedicated to turning stock rides into\nhigh-performance, custom creations.", size: 16, color: .white, lines: 2)
+        let edit = SlantButton(title: "Edit")
+        edit.addTarget(self, action: #selector(openEditProfile), for: .touchUpInside)
+        let wallet = walletCard()
+        let works = titleLabel("Works", size: 16)
+        let post = HomeViewController().postCardForProfile()
+
+        [avatar, name, stats, edit, bio, wallet, works, post].forEach {
+            view.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            header.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            header.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            header.topAnchor.constraint(equalTo: view.topAnchor),
+            header.heightAnchor.constraint(equalToConstant: 305),
+            settings.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -28),
+            settings.topAnchor.constraint(equalTo: view.topAnchor, constant: 56),
+            settings.widthAnchor.constraint(equalToConstant: 32),
+            settings.heightAnchor.constraint(equalToConstant: 32),
+            avatar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            avatar.topAnchor.constraint(equalTo: view.topAnchor, constant: 224),
+            avatar.widthAnchor.constraint(equalToConstant: 88),
+            avatar.heightAnchor.constraint(equalToConstant: 88),
+            name.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 18),
+            name.centerYAnchor.constraint(equalTo: avatar.centerYAnchor, constant: -2),
+            edit.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            edit.centerYAnchor.constraint(equalTo: name.centerYAnchor),
+            edit.widthAnchor.constraint(equalToConstant: 72),
+            edit.heightAnchor.constraint(equalToConstant: 34),
+            stats.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            stats.topAnchor.constraint(equalTo: avatar.bottomAnchor, constant: 20),
+            bio.leadingAnchor.constraint(equalTo: stats.leadingAnchor),
+            bio.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            bio.topAnchor.constraint(equalTo: stats.bottomAnchor, constant: 18),
+            wallet.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            wallet.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            wallet.topAnchor.constraint(equalTo: bio.bottomAnchor, constant: 18),
+            wallet.heightAnchor.constraint(equalToConstant: 98),
+            works.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            works.topAnchor.constraint(equalTo: wallet.bottomAnchor, constant: 26),
+            post.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            post.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            post.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 20),
+            post.heightAnchor.constraint(equalToConstant: 250)
+        ])
+        wallet.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openWallet)))
+    }
+
+    private func walletCard() -> UIView {
+        let card = UIView()
+        card.backgroundColor = .black
+        card.layer.cornerRadius = 4
+        card.clipsToBounds = true
+        let label = titleLabel("Credits\n\(AppState.shared.walletBalance)", size: 20, lines: 2)
+        let arrow = CheckeredArrowView()
+        let diamond = UIImageView(image: UIImage(named: "rider_portrait"))
+        diamond.contentMode = .scaleAspectFit
+        [label, arrow, diamond].forEach {
+            card.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
+            label.centerYAnchor.constraint(equalTo: card.centerYAnchor),
+            arrow.leadingAnchor.constraint(equalTo: label.trailingAnchor, constant: 22),
+            arrow.bottomAnchor.constraint(equalTo: label.bottomAnchor, constant: -8),
+            arrow.widthAnchor.constraint(equalToConstant: 70),
+            arrow.heightAnchor.constraint(equalToConstant: 28),
+            diamond.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: 26),
+            diamond.centerYAnchor.constraint(equalTo: card.centerYAnchor, constant: 8),
+            diamond.widthAnchor.constraint(equalToConstant: 160),
+            diamond.heightAnchor.constraint(equalToConstant: 110)
+        ])
+        return card
+    }
+
+    @objc private func openWallet() { navigationController?.pushViewController(WalletViewController(), animated: true) }
+    @objc private func openSettings() { navigationController?.pushViewController(SettingsViewController(), animated: true) }
+    @objc private func openFans() { navigationController?.pushViewController(FansViewController(), animated: true) }
+    @objc private func openEditProfile() { navigationController?.pushViewController(EditProfileViewController(), animated: true) }
+}
+
+private extension HomeViewController {
+    func postCardForProfile() -> UIView {
+        let card = UIView()
+        card.backgroundColor = .black
+        card.clipsToBounds = true
+        let image = UIImageView(image: UIImage(named: "rider_scene_clean"))
+        image.contentMode = .scaleAspectFill
+        let caption = bodyLabel("When performance meets luxury - the\nultimate car upgrade.", size: 15, color: .white, lines: 2)
+        [image, caption].forEach {
+            card.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        NSLayoutConstraint.activate([
+            image.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
+            image.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
+            image.topAnchor.constraint(equalTo: card.topAnchor, constant: 16),
+            image.heightAnchor.constraint(equalToConstant: 152),
+            caption.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
+            caption.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
+            caption.topAnchor.constraint(equalTo: image.bottomAnchor, constant: 14)
+        ])
+        return card
+    }
+}
+final class FansViewController: BasicListViewController {
+    init() {
+        super.init(title: "Followers", rows: ["Nolly", "Zara", "Jax", "Lyra", "Ofis"])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+final class EditProfileViewController: BaseViewController {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        addLogo()
+        let title = titleLabel("Edit Profile", size: 20)
+        let avatar = UIImageView(image: UIImage(named: "onboarding_hero_clean"))
+        avatar.contentMode = .scaleAspectFill
+        avatar.layer.cornerRadius = 48
+        avatar.clipsToBounds = true
+        let name = textField("Cylith")
+        let bio = textView("Dedicated to turning stock rides into high-performance, custom creations.")
+        let save = SlantButton(title: "Save")
+        save.addTarget(self, action: #selector(saveTapped), for: .touchUpInside)
+        [title, avatar, name, bio, save].forEach {
+            view.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        NSLayoutConstraint.activate([
+            title.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            title.topAnchor.constraint(equalTo: view.topAnchor, constant: 70),
+            avatar.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            avatar.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 36),
+            avatar.widthAnchor.constraint(equalToConstant: 96),
+            avatar.heightAnchor.constraint(equalToConstant: 96),
+            name.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            name.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            name.topAnchor.constraint(equalTo: avatar.bottomAnchor, constant: 34),
+            name.heightAnchor.constraint(equalToConstant: 52),
+            bio.leadingAnchor.constraint(equalTo: name.leadingAnchor),
+            bio.trailingAnchor.constraint(equalTo: name.trailingAnchor),
+            bio.topAnchor.constraint(equalTo: name.bottomAnchor, constant: 16),
+            bio.heightAnchor.constraint(equalToConstant: 120),
+            save.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 72),
+            save.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -72),
+            save.heightAnchor.constraint(equalToConstant: 50),
+            save.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -40)
+        ])
+    }
+
+    private func textField(_ text: String) -> UITextField {
+        let field = UITextField()
+        field.text = text
+        field.textColor = .white
+        field.font = Theme.bodyFont(15)
+        field.backgroundColor = UIColor.white.withAlphaComponent(0.2)
+        field.layer.cornerRadius = 4
+        field.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 12, height: 1))
+        field.leftViewMode = .always
+        return field
+    }
+
+    private func textView(_ text: String) -> UITextView {
+        let view = UITextView()
+        view.text = text
+        view.textColor = .white
+        view.font = Theme.bodyFont(15)
+        view.backgroundColor = UIColor.white.withAlphaComponent(0.2)
+        view.layer.cornerRadius = 4
+        return view
+    }
+
+    @objc private func saveTapped() {
+        navigationController?.popViewController(animated: true)
+    }
+}
+
+final class OtherProfileViewController: ProfileLikeViewController {
+    init() {
+        super.init(screenTitle: "Nolly", showEdit: false)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+class ProfileLikeViewController: BaseViewController {
+    private let screenTitle: String
+    private let showEdit: Bool
+
+    init(screenTitle: String, showEdit: Bool) {
+        self.screenTitle = screenTitle
+        self.showEdit = showEdit
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        addLogo()
+        let bg = UIImageView(image: UIImage(named: "rider_scene_clean"))
+        bg.contentMode = .scaleAspectFill
+        bg.alpha = 0.58
+        view.insertSubview(bg, at: 1)
+        bg.translatesAutoresizingMaskIntoConstraints = false
+        let avatar = UIImageView(image: UIImage(named: "onboarding_hero_clean"))
+        avatar.contentMode = .scaleAspectFill
+        avatar.layer.cornerRadius = 44
+        avatar.clipsToBounds = true
+        let name = titleLabel(screenTitle, size: 24)
+        let follow = SlantButton(title: showEdit ? "Edit" : "+ Follow")
+        follow.addTarget(self, action: #selector(actionTapped), for: .touchUpInside)
+        let bio = bodyLabel("12 Following        123 Followers\nDedicated to turning stock rides into high-performance, custom creations.", size: 16, color: .white, lines: 3)
+        [avatar, name, follow, bio].forEach {
+            view.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        NSLayoutConstraint.activate([
+            bg.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            bg.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            bg.topAnchor.constraint(equalTo: view.topAnchor),
+            bg.heightAnchor.constraint(equalToConstant: 305),
+            avatar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            avatar.topAnchor.constraint(equalTo: view.topAnchor, constant: 224),
+            avatar.widthAnchor.constraint(equalToConstant: 88),
+            avatar.heightAnchor.constraint(equalToConstant: 88),
+            name.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 18),
+            name.centerYAnchor.constraint(equalTo: avatar.centerYAnchor),
+            follow.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            follow.centerYAnchor.constraint(equalTo: name.centerYAnchor),
+            follow.widthAnchor.constraint(equalToConstant: 96),
+            follow.heightAnchor.constraint(equalToConstant: 36),
+            bio.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            bio.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            bio.topAnchor.constraint(equalTo: avatar.bottomAnchor, constant: 22)
+        ])
+    }
+
+    @objc private func actionTapped() {
+        if showEdit {
+            navigationController?.pushViewController(EditProfileViewController(), animated: true)
+        } else {
+            presentInfo(title: "Followed", message: "Follow state updated locally.")
+        }
+    }
+}

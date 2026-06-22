@@ -76,8 +76,25 @@ If simulator validation is needed, install and launch the built app, then save s
 
 ## Sub-Agent Roles
 
-- `Cicero` is the UI QA/difference-recording agent.
-- Cicero must only record differences between the design PNGs or online design file and the current UIKit implementation.
-- Cicero should report missing elements, layout drift, incorrect interactions, wrong image direction, watermarks, tab bar visibility problems, and invented titles/controls.
-- Cicero must not modify code, resources, project settings, git state, or generated screenshots.
+- Sub-agent display aliases:
+  - `Cicero_test_ui` = original Cicero QA agent.
+  - `Wegener_fix_ui` = original Wegener UI repair agent.
+  - `Poincare_fix_ui` = original Poincare UI repair agent.
+  - `Leibniz_fix_ui` = original Leibniz UI repair agent.
+- Future UI QA agents should use the `_test_ui` suffix.
+- Future UI repair agents should use the `_fix_ui` suffix.
+- Future flow/BPM QA agents should use the `_test_bpm` suffix.
+- Future flow/BPM repair agents should use the `_fix_bpm` suffix.
+- Future App Store pre-review QA agents should use the `_test_appstore` suffix.
+- Future App Store pre-review repair agents should use the `_fix_appstore` suffix.
+- App Store pre-review agents must stay isolated from UI and BPM agents: `*_test_appstore` findings are assigned only to `*_fix_appstore` repair agents.
+- `Cicero_test_ui` is the UI QA/difference-recording agent.
+- Cicero_test_ui must only record differences between the design PNGs or online design file and the current UIKit implementation.
+- Cicero_test_ui should report missing elements, layout drift, incorrect interactions, wrong image direction, watermarks, tab bar visibility problems, invented titles/controls, and inaccurate blur/frosted-glass effects.
+- Cicero_test_ui must not modify code, resources, project settings, git state, or generated screenshots.
 - The main window agent owns fixes, or may spawn a separate repair agent for bounded implementation work.
+- When a repair agent is assigned implementation work, the main window agent should monitor progress instead of duplicating the same code edits.
+- Every time the main window agent waits on a sub-agent, ask for or report a clear progress percentage.
+- After a repair agent finishes, send the result back to Cicero for QA acceptance before final main-window verification.
+- Final main-window verification must include build validation and a close/return flow check: left-top back buttons must work, and overlays without a back button must be dismissible by blank-area tap, handle tap, Cancel, or another visible close action.
+- Use `/Users/teamb01/Desktop/Teikme/UI_QA_TRACKER.md` as the shared progress board: Cicero records issues, Wegener marks repaired items, and the main window agent tracks remaining counts.

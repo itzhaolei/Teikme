@@ -1,0 +1,117 @@
+import UIKit
+
+class BaseViewController: UIViewController {
+    private let backgroundView = GradientBackgroundView()
+    private var customBackButton: UIButton?
+    var customBackButtonTopOffset: CGFloat { 10 }
+    var customBackButtonLeadingOffset: CGFloat { 18 }
+
+    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = Theme.greenTop
+        view.insertSubview(backgroundView, at: 0)
+        backgroundView.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            backgroundView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            backgroundView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            backgroundView.topAnchor.constraint(equalTo: view.topAnchor),
+            backgroundView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+        configureNavigationBar()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        configureBackButton()
+    }
+
+    func configureNavigationBar() {
+        guard let navigationBar = navigationController?.navigationBar else { return }
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithTransparentBackground()
+        appearance.titleTextAttributes = [
+            .foregroundColor: UIColor.white,
+            .font: Theme.titleFont(18)
+        ]
+        navigationBar.standardAppearance = appearance
+        navigationBar.scrollEdgeAppearance = appearance
+        navigationBar.compactAppearance = appearance
+        navigationBar.tintColor = .white
+    }
+
+    private func configureBackButton() {
+        let isSecondaryPage = (navigationController?.viewControllers.count ?? 0) > 1
+        if isSecondaryPage {
+            if customBackButton == nil {
+                let button = UIButton(type: .system)
+                button.setImage(UIImage(systemName: "chevron.left"), for: .normal)
+                button.tintColor = .white
+                button.backgroundColor = UIColor.black.withAlphaComponent(0.28)
+                button.layer.cornerRadius = 18
+                button.addTarget(self, action: #selector(backTapped), for: .touchUpInside)
+                view.addSubview(button)
+                button.translatesAutoresizingMaskIntoConstraints = false
+                NSLayoutConstraint.activate([
+                    button.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: customBackButtonLeadingOffset),
+                    button.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: customBackButtonTopOffset),
+                    button.widthAnchor.constraint(equalToConstant: 36),
+                    button.heightAnchor.constraint(equalToConstant: 36)
+                ])
+                customBackButton = button
+            }
+            view.bringSubviewToFront(customBackButton!)
+        } else {
+            customBackButton?.removeFromSuperview()
+            customBackButton = nil
+        }
+    }
+
+    @objc private func backTapped() {
+        if let navigationController, navigationController.viewControllers.count > 1 {
+            navigationController.popViewController(animated: true)
+        } else {
+            dismiss(animated: true)
+        }
+    }
+
+    @discardableResult
+    func addLogo(atTop top: CGFloat = 58) -> LogoFlagView {
+        let logo = LogoFlagView()
+        view.addSubview(logo)
+        logo.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            logo.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            logo.topAnchor.constraint(equalTo: view.topAnchor, constant: top),
+            logo.widthAnchor.constraint(equalToConstant: 40),
+            logo.heightAnchor.constraint(equalToConstant: 32)
+        ])
+        return logo
+    }
+
+    func titleLabel(_ text: String, size: CGFloat = 24, lines: Int = 0) -> UILabel {
+        let label = UILabel()
+        label.attributedText = Theme.attributedTitle(text, size: size)
+        label.numberOfLines = lines
+        return label
+    }
+
+    func bodyLabel(_ text: String, size: CGFloat = 14, color: UIColor = .white, lines: Int = 0) -> UILabel {
+        let label = UILabel()
+        label.text = text
+        label.textColor = color
+        label.font = Theme.bodyFont(size)
+        label.numberOfLines = lines
+        return label
+    }
+
+    func resetRoot(to controller: UIViewController) {
+        guard let window = UIApplication.shared.connectedScenes
+            .compactMap({ ($0 as? UIWindowScene)?.keyWindow })
+            .first else { return }
+        UIView.transition(with: window, duration: 0.28, options: .transitionCrossDissolve) {
+            window.rootViewController = controller
+        }
+    }
+}
