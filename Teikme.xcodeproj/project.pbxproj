@@ -51,7 +51,6 @@
 		200000000000000000000118 /* Teikme/Features/Settings/SettingsViewControllers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000018 /* Teikme/Features/Settings/SettingsViewControllers.swift */; };
 		200000000000000000000119 /* Teikme/Features/VoiceRoom/VoiceRoomViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000019 /* Teikme/Features/VoiceRoom/VoiceRoomViewController.swift */; };
 		20000000000000000000011A /* Teikme/Features/Wallet/WalletViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000001A /* Teikme/Features/Wallet/WalletViewController.swift */; };
-		77200C582FE92C4E00723423 /* 启动页.png in Resources */ = {isa = PBXBuildFile; fileRef = 77200C572FE92C4E00723423 /* 启动页.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -101,7 +100,6 @@
 		200000000000000000000018 /* Teikme/Features/Settings/SettingsViewControllers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Teikme/Features/Settings/SettingsViewControllers.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000019 /* Teikme/Features/VoiceRoom/VoiceRoomViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Teikme/Features/VoiceRoom/VoiceRoomViewController.swift; sourceTree = SOURCE_ROOT; };
 		20000000000000000000001A /* Teikme/Features/Wallet/WalletViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Teikme/Features/Wallet/WalletViewController.swift; sourceTree = SOURCE_ROOT; };
-		77200C572FE92C4E00723423 /* 启动页.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "启动页.png"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -155,6 +153,7 @@
 			isa = PBXGroup;
 			children = (
 				10000000000000000000001A /* Assets.xcassets */,
+				77200C592FE92DBD00723423 /* new_images */,
 				100000000000000000000035 /* Images */,
 				100000000000000000000036 /* Fonts */,
 			);
@@ -168,7 +167,6 @@
 				100000000000000000000003 /* app_icon@2x.png */,
 				100000000000000000000004 /* app_icon@3x.png */,
 				100000000000000000000005 /* app_icon_source_image.png */,
-				77200C572FE92C4E00723423 /* 启动页.png */,
 				100000000000000000000006 /* onboarding_hero.png */,
 				100000000000000000000007 /* motor_garage_scene.png */,
 				100000000000000000000008 /* rider_portrait.png */,
@@ -222,6 +220,13 @@
 				20000000000000000000001A /* Teikme/Features/Wallet/WalletViewController.swift */,
 			);
 			name = "Recovered References";
+			sourceTree = "<group>";
+		};
+		77200C592FE92DBD00723423 /* new_images */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = new_images;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -282,7 +287,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				77200C582FE92C4E00723423 /* 启动页.png in Resources */,
 				100000000000000000000118 /* Assets.xcassets in Resources */,
 				100000000000000000000117 /* LaunchScreen.storyboard in Resources */,
 				100000000000000000000102 /* app_icon.png in Resources */,

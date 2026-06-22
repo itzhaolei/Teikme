@@ -20,7 +20,8 @@ enum Theme {
     }
 
     static func titleFont(_ size: CGFloat) -> UIFont {
-        UIFont(name: "PangMenZhengDaoBiaoTiTi", size: size)
+        UIFont(name: "PangMenZhengDao", size: size)
+            ?? UIFont(name: "PangMenZhengDaoBiaoTiTi", size: size)
             ?? UIFont(name: "SourceHanSansCN-Normal", size: size)
             ?? .systemFont(ofSize: size, weight: .heavy)
     }
