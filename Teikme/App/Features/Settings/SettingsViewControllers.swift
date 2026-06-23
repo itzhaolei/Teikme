@@ -267,7 +267,7 @@ private final class CloseSquareButton: UIButton {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        let inset: CGFloat = 16
+        let inset: CGFloat = 18.5
         let firstPath = UIBezierPath()
         firstPath.move(to: CGPoint(x: inset, y: inset))
         firstPath.addLine(to: CGPoint(x: bounds.width - inset, y: bounds.height - inset))
