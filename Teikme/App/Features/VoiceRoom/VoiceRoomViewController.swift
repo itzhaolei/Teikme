@@ -11,7 +11,7 @@ final class VoiceRoomViewController: BaseViewController {
         addTopNavigationBar(
             title: "RideChat Rooms",
             leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
-            rightImage: UIImage(systemName: "ellipsis")?.withTintColor(.white, renderingMode: .alwaysOriginal),
+            rightImage: UIImage(named: "voice_room_more_icon")?.withRenderingMode(.alwaysOriginal),
             onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) },
             onRightTap: { [weak self] in self?.openMore() }
         )
