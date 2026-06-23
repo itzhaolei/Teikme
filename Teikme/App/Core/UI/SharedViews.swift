@@ -49,7 +49,7 @@ final class TopNavigationBar: UIView {
         }
         NSLayoutConstraint.activate([
             titleLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
-            titleLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
+            titleLabel.centerYAnchor.constraint(equalTo: bottomAnchor, constant: -22),
             leftButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
             leftButton.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
             leftButton.widthAnchor.constraint(equalToConstant: 34),
