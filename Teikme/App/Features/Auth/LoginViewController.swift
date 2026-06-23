@@ -137,6 +137,7 @@ private final class EULAConsentViewController: UIViewController {
         let grabber = UIView()
         grabber.backgroundColor = UIColor.white.withAlphaComponent(0.35)
         grabber.layer.cornerRadius = 2
+        grabber.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(cancelTapped)))
 
         let title = UILabel()
         title.attributedText = Theme.attributedTitle("EULA", size: 20)
