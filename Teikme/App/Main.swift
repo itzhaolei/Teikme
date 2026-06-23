@@ -10,10 +10,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         Theme.registerFonts()
-        if ProcessInfo.processInfo.arguments.contains("--reset-login")
-            || ProcessInfo.processInfo.arguments.contains("-clear-login") {
-            AppState.shared.clearAccountData()
-        }
         let window = UIWindow(frame: UIScreen.main.bounds)
         let rootController = AppState.shared.isLoggedIn
             ? UINavigationController(rootViewController: MainTabBarController())
