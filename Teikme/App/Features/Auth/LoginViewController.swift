@@ -174,7 +174,7 @@ private final class EULAConsentViewController: UIViewController {
             sheet.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             sheet.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             sheet.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            sheet.heightAnchor.constraint(equalToConstant: 328),
+            sheet.heightAnchor.constraint(equalToConstant: 482),
             title.centerXAnchor.constraint(equalTo: sheet.centerXAnchor),
             title.topAnchor.constraint(equalTo: sheet.topAnchor, constant: 27),
             message.leadingAnchor.constraint(equalTo: sheet.leadingAnchor, constant: 28),
