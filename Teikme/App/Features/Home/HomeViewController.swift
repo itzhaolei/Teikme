@@ -73,21 +73,27 @@ final class HomeViewController: BaseViewController {
 
     private func heroHeader() -> UIView {
         let header = UIView()
-        header.backgroundColor = .white
+        header.backgroundColor = .clear
         header.clipsToBounds = true
 
+        let background = UIImageView(image: UIImage(named: "分组 1"))
+        background.contentMode = .scaleAspectFill
         let logo = LogoFlagView()
         let name = titleLabel("TEIKME", size: 24)
         let sub = bodyLabel("Sculpted Bodies, Tuned Engines.", size: 16, color: Theme.white70)
         let ai = titleLabel("AI CarFit", size: 21)
         let go = SlantButton(title: "GO")
         go.addTarget(self, action: #selector(openAI), for: .touchUpInside)
-        [logo, name, sub, ai, go].forEach {
+        [background, logo, name, sub, ai, go].forEach {
             header.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
 
         NSLayoutConstraint.activate([
+            background.leadingAnchor.constraint(equalTo: header.leadingAnchor),
+            background.trailingAnchor.constraint(equalTo: header.trailingAnchor),
+            background.topAnchor.constraint(equalTo: header.topAnchor),
+            background.bottomAnchor.constraint(equalTo: header.bottomAnchor),
             logo.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: 20),
             logo.topAnchor.constraint(equalTo: header.topAnchor, constant: 58),
             logo.widthAnchor.constraint(equalToConstant: 0),
