@@ -5,6 +5,10 @@ class BaseViewController: UIViewController {
     private var customBackButton: UIButton?
     var customBackButtonTopOffset: CGFloat { 10 }
     var customBackButtonLeadingOffset: CGFloat { 18 }
+    var showsCustomBackButton: Bool { true }
+    var customBackButtonBackgroundColor: UIColor { UIColor.black.withAlphaComponent(0.28) }
+    var customBackButtonImage: UIImage? { UIImage(systemName: "chevron.left") }
+    var customBackButtonSize: CGFloat { 36 }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
@@ -42,22 +46,27 @@ class BaseViewController: UIViewController {
     }
 
     private func configureBackButton() {
+        guard showsCustomBackButton else {
+            customBackButton?.removeFromSuperview()
+            customBackButton = nil
+            return
+        }
         let isSecondaryPage = (navigationController?.viewControllers.count ?? 0) > 1
         if isSecondaryPage {
             if customBackButton == nil {
                 let button = UIButton(type: .system)
-                button.setImage(UIImage(systemName: "chevron.left"), for: .normal)
+                button.setImage(customBackButtonImage, for: .normal)
                 button.tintColor = .white
-                button.backgroundColor = UIColor.black.withAlphaComponent(0.28)
-                button.layer.cornerRadius = 18
+                button.backgroundColor = customBackButtonBackgroundColor
+                button.layer.cornerRadius = customBackButtonSize / 2
                 button.addTarget(self, action: #selector(backTapped), for: .touchUpInside)
                 view.addSubview(button)
                 button.translatesAutoresizingMaskIntoConstraints = false
                 NSLayoutConstraint.activate([
                     button.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: customBackButtonLeadingOffset),
                     button.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: customBackButtonTopOffset),
-                    button.widthAnchor.constraint(equalToConstant: 36),
-                    button.heightAnchor.constraint(equalToConstant: 36)
+                    button.widthAnchor.constraint(equalToConstant: customBackButtonSize),
+                    button.heightAnchor.constraint(equalToConstant: customBackButtonSize)
                 ])
                 customBackButton = button
             }

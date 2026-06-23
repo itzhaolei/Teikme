@@ -1,12 +1,15 @@
 import UIKit
 
 final class LoginViewController: BaseViewController {
+    override var customBackButtonBackgroundColor: UIColor { .clear }
+    override var customBackButtonImage: UIImage? { UIImage(named: "画板 2")?.withRenderingMode(.alwaysOriginal) }
+    override var customBackButtonSize: CGFloat { 40 }
+
     private let agreementButton = UIButton(type: .system)
     private var hasAgreed = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        addLogo()
 
         let title = titleLabel("Welcome to Teikme", size: 23)
         let email = label("Email")
