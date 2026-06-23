@@ -1,10 +1,15 @@
 import UIKit
 
 final class SettingsViewController: BaseViewController {
+    override var showsCustomBackButton: Bool { false }
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        addLogo()
-        let title = titleLabel("Setting", size: 18)
+        addTopNavigationBar(
+            title: "Setting",
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
+        )
         let stack = UIStackView()
         stack.axis = .vertical
         stack.spacing = 12
@@ -30,13 +35,11 @@ final class SettingsViewController: BaseViewController {
         logoutButton.addTarget(self, action: #selector(logout), for: .touchUpInside)
         let deleteButton = SlantButton(title: "Delete Account")
         deleteButton.addTarget(self, action: #selector(deleteAccount), for: .touchUpInside)
-        [title, stack, logoutButton, deleteButton].forEach {
+        [stack, logoutButton, deleteButton].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         NSLayoutConstraint.activate([
-            title.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            title.topAnchor.constraint(equalTo: view.topAnchor, constant: 68),
             stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 126),
@@ -92,6 +95,7 @@ final class SettingsViewController: BaseViewController {
 
 final class AgreementViewController: BaseViewController {
     private let kind: String
+    override var showsCustomBackButton: Bool { false }
 
     init(kind: String) {
         self.kind = kind
@@ -104,8 +108,11 @@ final class AgreementViewController: BaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        addLogo()
-        let title = titleLabel(kind, size: 20)
+        addTopNavigationBar(
+            title: kind,
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
+        )
         let body = bodyLabel("""
         Welcome to Teikme.
 
@@ -116,16 +123,14 @@ final class AgreementViewController: BaseViewController {
         body.backgroundColor = UIColor.black.withAlphaComponent(0.82)
         body.layer.cornerRadius = 4
         body.clipsToBounds = true
-        [title, body].forEach {
+        [body].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         NSLayoutConstraint.activate([
-            title.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            title.topAnchor.constraint(equalTo: view.topAnchor, constant: 70),
             body.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             body.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            body.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 34),
+            body.topAnchor.constraint(equalTo: view.topAnchor, constant: 126),
             body.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -30)
         ])
     }
