@@ -66,7 +66,7 @@ final class HomeViewController: BaseViewController {
             categories.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
             categories.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
             categories.topAnchor.constraint(equalTo: rooms.bottomAnchor, constant: 24),
-            categories.heightAnchor.constraint(equalToConstant: 34),
+            categories.heightAnchor.constraint(equalToConstant: 76),
             categoryContent.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
             categoryContent.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
             categoryContent.topAnchor.constraint(equalTo: categories.bottomAnchor, constant: 12),
@@ -175,7 +175,7 @@ final class HomeViewController: BaseViewController {
     private func refreshCategoryContent(for index: Int) {
         categoryCard?.removeFromSuperview()
         let categories = [
-            ("分组 5", "Trends", "A track-focused ride built for the weekend. 🏍️", 123),
+            ("rider_scene_clean", "Trends", "A track-focused ride built for the weekend. 🏍️", 123),
             ("rider_scene_clean", "Appearance", "Shape, paint and stance — make it yours.", 86),
             ("bike_detail", "Interior", "Every detail is tuned for the rider.", 54)
         ]
@@ -250,7 +250,8 @@ final class HomeViewController: BaseViewController {
 private final class CategorySelectorView: UIView {
     private let titles: [String]
     private let onSelection: (Int) -> Void
-    private let indicator = UIView()
+    private let indicator = UIImageView(image: UIImage(named: "分组 5"))
+    private var buttons: [UIButton] = []
     private var selectedIndex = 0
 
     init(titles: [String], onSelection: @escaping (Int) -> Void) {
@@ -258,14 +259,8 @@ private final class CategorySelectorView: UIView {
         self.onSelection = onSelection
         super.init(frame: .zero)
 
-        let stack = UIStackView()
-        stack.axis = .horizontal
-        stack.distribution = .fillEqually
-        addSubview(stack)
         addSubview(indicator)
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        indicator.backgroundColor = Theme.orange
-        indicator.layer.cornerRadius = 1.5
+        indicator.contentMode = .scaleAspectFit
 
         titles.enumerated().forEach { index, title in
             let button = UIButton(type: .system)
@@ -274,14 +269,9 @@ private final class CategorySelectorView: UIView {
             button.setTitleColor(index == 0 ? .white : UIColor.white.withAlphaComponent(0.62), for: .normal)
             button.titleLabel?.font = Theme.titleFont(16)
             button.addTarget(self, action: #selector(categoryTapped(_:)), for: .touchUpInside)
-            stack.addArrangedSubview(button)
+            addSubview(button)
+            buttons.append(button)
         }
-        NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
-            stack.topAnchor.constraint(equalTo: topAnchor),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor)
-        ])
     }
 
     required init?(coder: NSCoder) {
@@ -291,13 +281,33 @@ private final class CategorySelectorView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         guard !titles.isEmpty else { return }
-        let width = bounds.width / CGFloat(titles.count)
-        indicator.frame = CGRect(x: width * CGFloat(selectedIndex), y: bounds.height - 3, width: width, height: 3)
+        let selectedWidth = min(140, bounds.width * 0.42)
+        let remainingWidth = (bounds.width - selectedWidth) / CGFloat(max(titles.count - 1, 1))
+        var itemX: CGFloat = 0
+        var selectedFrame = CGRect.zero
+        for button in buttons {
+            let itemWidth = button.tag == selectedIndex ? selectedWidth : remainingWidth
+            button.frame = CGRect(x: itemX, y: 0, width: itemWidth, height: 34)
+            button.contentHorizontalAlignment = button.tag == selectedIndex ? .left : .center
+            button.contentEdgeInsets = button.tag == selectedIndex
+                ? UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 0)
+                : .zero
+            if button.tag == selectedIndex { selectedFrame = button.frame }
+            itemX += itemWidth
+        }
+        let indicatorWidth: CGFloat = 70
+        let indicatorHeight: CGFloat = 42
+        indicator.frame = CGRect(
+            x: selectedFrame.midX - indicatorWidth / 2,
+            y: bounds.height - indicatorHeight,
+            width: indicatorWidth,
+            height: indicatorHeight
+        )
     }
 
     @objc private func categoryTapped(_ sender: UIButton) {
         selectedIndex = sender.tag
-        for case let button as UIButton in subviews.compactMap({ $0 as? UIStackView }).flatMap(\.arrangedSubviews) {
+        for button in buttons {
             button.setTitleColor(button.tag == selectedIndex ? .white : UIColor.white.withAlphaComponent(0.62), for: .normal)
         }
         UIView.animate(withDuration: 0.2) {
