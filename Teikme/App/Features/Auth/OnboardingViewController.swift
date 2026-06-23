@@ -9,7 +9,8 @@ final class OnboardingViewController: BaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         let hero = UIImageView(image: UIImage(named: "guide_page_bg"))
-        hero.contentMode = .scaleAspectFit
+        hero.contentMode = .scaleAspectFill
+        hero.clipsToBounds = true
         view.addSubview(hero)
         hero.translatesAutoresizingMaskIntoConstraints = false
 
@@ -36,11 +37,10 @@ final class OnboardingViewController: BaseViewController {
         button.translatesAutoresizingMaskIntoConstraints = false
 
         NSLayoutConstraint.activate([
-            // The design frame uses x: 90, y: -79, size: 1086 × 1086.
-            hero.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: -200),
-            hero.topAnchor.constraint(equalTo: view.topAnchor, constant: 0),
-            hero.widthAnchor.constraint(equalToConstant: 1086),
-            hero.heightAnchor.constraint(equalTo: hero.widthAnchor),
+            hero.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            hero.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            hero.topAnchor.constraint(equalTo: view.topAnchor),
+            hero.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             shade.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             shade.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             shade.topAnchor.constraint(equalTo: view.topAnchor),
