@@ -42,7 +42,7 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
 
     private func setupCustomTab() {
         pill.backgroundColor = .white
-        pill.layer.cornerRadius = 30
+        pill.layer.cornerRadius = 28
         pill.layer.shadowColor = UIColor.black.cgColor
         pill.layer.shadowOpacity = 0.18
         pill.layer.shadowRadius = 14
@@ -65,8 +65,9 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
         NSLayoutConstraint.activate([
             pill.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             pill.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -5),
-            pill.widthAnchor.constraint(equalToConstant: 256),
-            pill.heightAnchor.constraint(equalToConstant: 60),
+            pill.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 41),
+            pill.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -41),
+            pill.heightAnchor.constraint(equalToConstant: 56),
             centerCutout.centerXAnchor.constraint(equalTo: pill.centerXAnchor),
             centerCutout.centerYAnchor.constraint(equalTo: pill.centerYAnchor, constant: -16),
             centerCutout.widthAnchor.constraint(equalToConstant: 78),
@@ -96,10 +97,11 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
     }
 
     private func configurePlusButton() {
-        centerCutout.backgroundColor = .white
+        centerCutout.backgroundColor = .clear
         centerCutout.layer.cornerRadius = 39
         centerCutout.isUserInteractionEnabled = false
 
+        plusHalo.backgroundColor = .clear
         plusButton.backgroundColor = Theme.orange
         plusButton.layer.cornerRadius = 31
         plusButton.layer.borderColor = UIColor.white.cgColor
