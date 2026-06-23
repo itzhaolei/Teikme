@@ -171,7 +171,12 @@ private final class EULAConsentViewController: UIViewController {
         agree.layer.cornerRadius = 3
         agree.addTarget(self, action: #selector(agreeTapped), for: .touchUpInside)
 
-        [title, scrollView, close, agree].forEach {
+        let actionRow = UIStackView(arrangedSubviews: [close, agree])
+        actionRow.axis = .horizontal
+        actionRow.alignment = .center
+        actionRow.spacing = 16
+
+        [title, scrollView, actionRow].forEach {
             sheet.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -198,12 +203,10 @@ private final class EULAConsentViewController: UIViewController {
             message.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
             message.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
             message.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
-            close.leadingAnchor.constraint(equalTo: sheet.leadingAnchor, constant: 64),
-            close.bottomAnchor.constraint(equalTo: sheet.safeAreaLayoutGuide.bottomAnchor, constant: -24),
+            actionRow.centerXAnchor.constraint(equalTo: sheet.centerXAnchor),
+            actionRow.bottomAnchor.constraint(equalTo: sheet.safeAreaLayoutGuide.bottomAnchor, constant: -24),
             close.widthAnchor.constraint(equalToConstant: 40),
             close.heightAnchor.constraint(equalToConstant: 40),
-            agree.leadingAnchor.constraint(equalTo: close.trailingAnchor, constant: 16),
-            agree.centerYAnchor.constraint(equalTo: close.centerYAnchor),
             agree.widthAnchor.constraint(equalToConstant: 90),
             agree.heightAnchor.constraint(equalToConstant: 40)
         ])
