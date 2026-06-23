@@ -70,7 +70,7 @@ final class SettingsViewController: BaseViewController {
         present(ConfirmSheetViewController(
             title: "Log Out",
             message: "Are you sure you want to log out?",
-            confirmTitle: "Log Out",
+            confirmTitle: "Confirm",
             onConfirm: { [weak self] in
                 AppState.shared.isLoggedIn = false
                 self?.resetRoot(to: UINavigationController(rootViewController: OnboardingViewController()))
@@ -147,13 +147,13 @@ final class BlocklistViewController: BasicListViewController {
     }
 }
 final class ConfirmSheetViewController: UIViewController {
-    private let sheetTitle: String
     private let message: String
     private let confirmTitle: String
     private let onConfirm: () -> Void
+    private let card = ConfirmDialogCardView()
 
     init(title: String, message: String, confirmTitle: String, onConfirm: @escaping () -> Void) {
-        sheetTitle = title
+        _ = title
         self.message = message
         self.confirmTitle = confirmTitle
         self.onConfirm = onConfirm
@@ -167,51 +167,46 @@ final class ConfirmSheetViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor.black.withAlphaComponent(0.45)
-        let card = UIView()
-        card.backgroundColor = Theme.greenTop
-        card.layer.cornerRadius = 14
-        let title = UILabel()
-        title.attributedText = Theme.attributedTitle(sheetTitle, size: 20)
-        title.textAlignment = .center
+        view.backgroundColor = UIColor.black.withAlphaComponent(0.72)
         let body = UILabel()
         body.text = message
-        body.textColor = .white
-        body.font = Theme.titleFont(14)
+        body.textColor = .black
+        body.font = Theme.titleFont(16)
         body.numberOfLines = 0
         body.textAlignment = .center
-        let cancel = SlantButton(title: "Cancel")
-        cancel.titleLabel?.font = Theme.titleFont(14)
+        let cancel = CloseSquareButton()
         cancel.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
-        let confirm = SlantButton(title: confirmTitle)
-        confirm.titleLabel?.font = Theme.titleFont(14)
+        let confirm = UIButton(type: .custom)
+        confirm.backgroundColor = .white
+        confirm.layer.cornerRadius = 4
+        confirm.setTitle(confirmTitle, for: .normal)
+        confirm.setTitleColor(.black, for: .normal)
+        confirm.titleLabel?.font = Theme.titleFont(15)
         confirm.addTarget(self, action: #selector(confirmTapped), for: .touchUpInside)
         [card].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
-        [title, body, cancel, confirm].forEach {
+        [body, cancel, confirm].forEach {
             card.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         NSLayoutConstraint.activate([
-            card.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28),
-            card.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -28),
+            card.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             card.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            card.heightAnchor.constraint(equalToConstant: 210),
-            title.centerXAnchor.constraint(equalTo: card.centerXAnchor),
-            title.topAnchor.constraint(equalTo: card.topAnchor, constant: 24),
-            body.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 24),
-            body.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -24),
-            body.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 18),
-            cancel.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 24),
-            cancel.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -22),
-            cancel.widthAnchor.constraint(equalToConstant: 120),
-            cancel.heightAnchor.constraint(equalToConstant: 44),
-            confirm.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -24),
+            card.widthAnchor.constraint(equalToConstant: 218),
+            card.heightAnchor.constraint(equalToConstant: 185),
+            body.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 40),
+            body.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -40),
+            body.topAnchor.constraint(equalTo: card.topAnchor, constant: 44),
+            cancel.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 18),
+            cancel.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -18),
+            cancel.widthAnchor.constraint(equalToConstant: 52),
+            cancel.heightAnchor.constraint(equalToConstant: 52),
+            confirm.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -14),
             confirm.bottomAnchor.constraint(equalTo: cancel.bottomAnchor),
-            confirm.widthAnchor.constraint(equalToConstant: 120),
-            confirm.heightAnchor.constraint(equalToConstant: 44)
+            confirm.widthAnchor.constraint(equalToConstant: 114),
+            confirm.heightAnchor.constraint(equalToConstant: 52)
         ])
     }
 
@@ -221,5 +216,68 @@ final class ConfirmSheetViewController: UIViewController {
 
     @objc private func confirmTapped() {
         dismiss(animated: false, completion: onConfirm)
+    }
+}
+
+private final class ConfirmDialogCardView: UIView {
+    private let innerLineLayer = CAShapeLayer()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = Theme.orange
+        layer.cornerRadius = 4
+        layer.borderColor = Theme.orangeDark.cgColor
+        layer.borderWidth = 2
+        layer.addSublayer(innerLineLayer)
+        innerLineLayer.fillColor = UIColor.clear.cgColor
+        innerLineLayer.strokeColor = UIColor.black.cgColor
+        innerLineLayer.lineWidth = 1.3
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        innerLineLayer.frame = bounds
+        innerLineLayer.path = UIBezierPath(roundedRect: bounds.insetBy(dx: 7, dy: 7), cornerRadius: 2).cgPath
+    }
+}
+
+private final class CloseSquareButton: UIButton {
+    private let firstLine = CAShapeLayer()
+    private let secondLine = CAShapeLayer()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .black
+        layer.cornerRadius = 4
+        [firstLine, secondLine].forEach {
+            $0.strokeColor = UIColor.white.cgColor
+            $0.lineWidth = 2.4
+            $0.lineCap = .round
+            layer.addSublayer($0)
+        }
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let inset: CGFloat = 16
+        let firstPath = UIBezierPath()
+        firstPath.move(to: CGPoint(x: inset, y: inset))
+        firstPath.addLine(to: CGPoint(x: bounds.width - inset, y: bounds.height - inset))
+        firstLine.frame = bounds
+        firstLine.path = firstPath.cgPath
+
+        let secondPath = UIBezierPath()
+        secondPath.move(to: CGPoint(x: bounds.width - inset, y: inset))
+        secondPath.addLine(to: CGPoint(x: inset, y: bounds.height - inset))
+        secondLine.frame = bounds
+        secondLine.path = secondPath.cgPath
     }
 }
