@@ -161,6 +161,50 @@ final class FeedPostCardView: UIControl {
     }
 }
 
+final class WalletBalanceBannerView: UIView {
+    init(description: String, amount: Int) {
+        super.init(frame: .zero)
+        layer.cornerRadius = 4
+        clipsToBounds = true
+
+        let background = UIImageView(image: UIImage(named: "wallet_banner_background"))
+        background.contentMode = .scaleAspectFill
+        background.clipsToBounds = true
+
+        let descriptionLabel = UILabel()
+        descriptionLabel.text = description
+        descriptionLabel.textColor = .white
+        descriptionLabel.font = Theme.bodyFont(16, weight: .bold)
+
+        let amountLabel = UILabel()
+        amountLabel.text = "\(amount)"
+        amountLabel.textColor = .white
+        amountLabel.font = Theme.titleFont(26)
+
+        [background, descriptionLabel, amountLabel].forEach {
+            addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            background.leadingAnchor.constraint(equalTo: leadingAnchor),
+            background.trailingAnchor.constraint(equalTo: trailingAnchor),
+            background.topAnchor.constraint(equalTo: topAnchor),
+            background.bottomAnchor.constraint(equalTo: bottomAnchor),
+
+            descriptionLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
+            descriptionLabel.topAnchor.constraint(equalTo: topAnchor, constant: 20),
+
+            amountLabel.leadingAnchor.constraint(equalTo: descriptionLabel.leadingAnchor),
+            amountLabel.topAnchor.constraint(equalTo: descriptionLabel.bottomAnchor, constant: 8)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
 final class SlantButton: UIButton {
     var slant: CGFloat = 18
     var showsInnerLine = false { didSet { setNeedsLayout() } }

@@ -107,39 +107,7 @@ final class ProfileViewController: BaseViewController {
     }
 
     private func walletCard() -> UIView {
-        let card = UIView()
-        card.backgroundColor = .black
-        card.layer.cornerRadius = 4
-        card.clipsToBounds = true
-        let label = titleLabel("Wallet\n\(AppState.shared.walletBalance)", size: 20, lines: 2)
-        let arrow = CheckeredArrowView()
-        let orangeCircle = UIView()
-        orangeCircle.backgroundColor = Theme.orange
-        orangeCircle.layer.cornerRadius = 73
-        orangeCircle.layer.borderWidth = 1.2
-        orangeCircle.layer.borderColor = Theme.orange.cgColor
-        let diamond = FacetedDiamondView()
-        [label, arrow, orangeCircle, diamond].forEach {
-            card.addSubview($0)
-            $0.translatesAutoresizingMaskIntoConstraints = false
-        }
-        NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
-            label.centerYAnchor.constraint(equalTo: card.centerYAnchor),
-            arrow.leadingAnchor.constraint(equalTo: label.trailingAnchor, constant: 22),
-            arrow.bottomAnchor.constraint(equalTo: label.bottomAnchor, constant: -8),
-            arrow.widthAnchor.constraint(equalToConstant: 70),
-            arrow.heightAnchor.constraint(equalToConstant: 28),
-            orangeCircle.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: 54),
-            orangeCircle.topAnchor.constraint(equalTo: card.topAnchor, constant: 7),
-            orangeCircle.widthAnchor.constraint(equalToConstant: 146),
-            orangeCircle.heightAnchor.constraint(equalToConstant: 146),
-            diamond.centerXAnchor.constraint(equalTo: orangeCircle.centerXAnchor, constant: -18),
-            diamond.topAnchor.constraint(equalTo: card.topAnchor, constant: 7),
-            diamond.widthAnchor.constraint(equalToConstant: 64),
-            diamond.heightAnchor.constraint(equalToConstant: 82)
-        ])
-        return card
+        WalletBalanceBannerView(description: "Wallet", amount: AppState.shared.walletBalance)
     }
 
     @objc private func openWallet() { UIApplication.shared.topNavigationController?.pushViewController(WalletViewController(), animated: true) }

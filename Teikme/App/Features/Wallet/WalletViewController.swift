@@ -30,26 +30,7 @@ final class WalletViewController: BaseViewController {
     }
 
     private func walletHeader() -> UIView {
-        let card = UIView()
-        card.backgroundColor = .black
-        card.layer.cornerRadius = 4
-        card.clipsToBounds = true
-        let label = titleLabel("Credits\n\(AppState.shared.walletBalance)", size: 20, lines: 2)
-        let diamond = UIImageView(image: UIImage(named: "rider_portrait"))
-        diamond.contentMode = .scaleAspectFit
-        [label, diamond].forEach {
-            card.addSubview($0)
-            $0.translatesAutoresizingMaskIntoConstraints = false
-        }
-        NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
-            label.centerYAnchor.constraint(equalTo: card.centerYAnchor),
-            diamond.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: 24),
-            diamond.centerYAnchor.constraint(equalTo: card.centerYAnchor, constant: 8),
-            diamond.widthAnchor.constraint(equalToConstant: 160),
-            diamond.heightAnchor.constraint(equalToConstant: 112)
-        ])
-        return card
+        WalletBalanceBannerView(description: "Credits", amount: AppState.shared.walletBalance)
     }
 
     private func packageGrid() -> UIStackView {
