@@ -25,6 +25,17 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
         viewControllers?.forEach { $0.view.backgroundColor = .clear }
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        navigationController?.delegate = self
+        updateTabVisibility(animated: false)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        updateTabVisibility(animated: false)
+    }
+
     override var selectedIndex: Int {
         didSet { updateSelection() }
     }
@@ -134,10 +145,7 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
     }
 
     private func updateTabVisibility(animated: Bool) {
-        let rootNav = UIApplication.shared.connectedScenes
-            .compactMap({ ($0 as? UIWindowScene)?.keyWindow })
-            .first?.rootViewController as? UINavigationController
-        let shouldHide = (rootNav?.viewControllers.count ?? 1) > 1
+        let shouldHide = (navigationController?.viewControllers.count ?? 1) > 1
         let tabViews = [pill, centerCutout, plusHalo, homeButton, messageButton, plusButton]
         let changes = {
             tabViews.forEach {
