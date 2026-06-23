@@ -71,7 +71,7 @@ final class HomeViewController: BaseViewController {
             categoryContent.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
             categoryContent.topAnchor.constraint(equalTo: categories.bottomAnchor, constant: 12),
             categoryContent.heightAnchor.constraint(equalToConstant: 326),
-            categoryContent.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -102)
+            categoryContent.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -112)
         ])
         refreshCategoryContent(for: 0)
     }
