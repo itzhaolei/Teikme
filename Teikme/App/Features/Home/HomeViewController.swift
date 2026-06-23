@@ -76,35 +76,18 @@ final class HomeViewController: BaseViewController {
         header.backgroundColor = .black
         header.clipsToBounds = true
 
-        let bg = UIImageView(image: UIImage(named: "onboarding_hero_clean"))
-        bg.contentMode = .scaleAspectFill
-        bg.alpha = 0.28
-        let texture = UIImageView(image: UIImage(named: "bike_detail"))
-        texture.contentMode = .scaleAspectFill
-        texture.alpha = 0.55
         let logo = LogoFlagView()
         let name = titleLabel("TEIKME", size: 24)
         let sub = bodyLabel("Sculpted Bodies, Tuned Engines.", size: 16, color: Theme.white70)
         let ai = titleLabel("AI CarFit", size: 21)
         let go = SlantButton(title: "GO")
         go.addTarget(self, action: #selector(openAI), for: .touchUpInside)
-        let rider = UIImageView(image: UIImage(named: "motor_garage_scene_clean"))
-        rider.contentMode = .scaleAspectFit
-
-        [bg, texture, logo, name, sub, ai, go, rider].forEach {
+        [logo, name, sub, ai, go].forEach {
             header.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
 
         NSLayoutConstraint.activate([
-            bg.leadingAnchor.constraint(equalTo: header.leadingAnchor),
-            bg.trailingAnchor.constraint(equalTo: header.trailingAnchor),
-            bg.topAnchor.constraint(equalTo: header.topAnchor),
-            bg.bottomAnchor.constraint(equalTo: header.bottomAnchor),
-            texture.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: 24),
-            texture.topAnchor.constraint(equalTo: header.topAnchor, constant: 92),
-            texture.widthAnchor.constraint(equalToConstant: 160),
-            texture.heightAnchor.constraint(equalToConstant: 120),
             logo.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: 20),
             logo.topAnchor.constraint(equalTo: header.topAnchor, constant: 58),
             logo.widthAnchor.constraint(equalToConstant: 0),
@@ -118,11 +101,7 @@ final class HomeViewController: BaseViewController {
             go.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: 46),
             go.topAnchor.constraint(equalTo: ai.bottomAnchor, constant: 12),
             go.widthAnchor.constraint(equalToConstant: 80),
-            go.heightAnchor.constraint(equalToConstant: 34),
-            rider.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: 34),
-            rider.bottomAnchor.constraint(equalTo: header.bottomAnchor, constant: 18),
-            rider.widthAnchor.constraint(equalToConstant: 196),
-            rider.heightAnchor.constraint(equalToConstant: 206)
+            go.heightAnchor.constraint(equalToConstant: 34)
         ])
         return header
     }
