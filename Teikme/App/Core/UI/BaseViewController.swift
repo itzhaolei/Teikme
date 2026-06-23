@@ -3,6 +3,7 @@ import UIKit
 class BaseViewController: UIViewController {
     private let backgroundView = GradientBackgroundView()
     private var customBackButton: UIButton?
+    private weak var topNavigationBar: TopNavigationBar?
     var customBackButtonTopOffset: CGFloat { 10 }
     var customBackButtonLeadingOffset: CGFloat { 18 }
     var showsCustomBackButton: Bool { true }
@@ -29,6 +30,13 @@ class BaseViewController: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         configureBackButton()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        if let topNavigationBar {
+            view.bringSubviewToFront(topNavigationBar)
+        }
     }
 
     func configureNavigationBar() {
@@ -131,6 +139,7 @@ class BaseViewController: UIViewController {
             onRightTap: onRightTap
         )
         view.addSubview(bar)
+        topNavigationBar = bar
         bar.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             bar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
