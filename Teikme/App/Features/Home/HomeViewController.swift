@@ -122,8 +122,8 @@ final class HomeViewController: BaseViewController {
         stack.spacing = 12
         scrollView.addSubview(stack)
         stack.translatesAutoresizingMaskIntoConstraints = false
-        ["Luxury Ride Modders", "Luxury Riders"].forEach { title in
-            let card = roomCard(title)
+        [("Luxury Ride Modders", "分组 3"), ("Luxury Riders", "分组 4")].forEach { title, backgroundName in
+            let card = roomCard(title, backgroundName: backgroundName)
             stack.addArrangedSubview(card)
             card.widthAnchor.constraint(equalToConstant: 222).isActive = true
             card.heightAnchor.constraint(equalToConstant: 132).isActive = true
@@ -137,16 +137,15 @@ final class HomeViewController: BaseViewController {
         return scrollView
     }
 
-    private func roomCard(_ title: String) -> UIView {
+    private func roomCard(_ title: String, backgroundName: String) -> UIView {
         let button = UIButton(type: .system)
         button.backgroundColor = .black
         button.layer.cornerRadius = 4
         button.clipsToBounds = true
         button.addTarget(self, action: #selector(openVoiceRoom), for: .touchUpInside)
 
-        let image = UIImageView(image: UIImage(named: "onboarding_hero_clean"))
+        let image = UIImageView(image: UIImage(named: backgroundName))
         image.contentMode = .scaleAspectFill
-        image.alpha = 0.55
         let titleLabel = bodyLabel(title, size: 16, color: .white)
         let join = SlantButton(title: "Join")
         join.isUserInteractionEnabled = false
