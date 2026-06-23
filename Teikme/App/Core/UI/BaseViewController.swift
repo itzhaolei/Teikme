@@ -145,7 +145,7 @@ class BaseViewController: UIViewController {
             bar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             bar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             bar.topAnchor.constraint(equalTo: view.topAnchor),
-            bar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 44)
+            bar.heightAnchor.constraint(equalToConstant: 44)
         ])
         return bar
     }
