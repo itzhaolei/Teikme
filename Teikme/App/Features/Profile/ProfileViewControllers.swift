@@ -1,21 +1,20 @@
 import UIKit
 
 final class ProfileViewController: BaseViewController {
+    override var showsCustomBackButton: Bool { false }
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        addTopNavigationBar(
+            rightImage: UIImage(named: "profile_settings_icon")?.withRenderingMode(.alwaysOriginal),
+            onRightTap: { [weak self] in self?.openSettings() }
+        )
         let header = UIImageView(image: UIImage(named: "rider_scene_clean"))
         header.contentMode = .scaleAspectFill
         header.alpha = 0.68
         view.addSubview(header)
         header.translatesAutoresizingMaskIntoConstraints = false
         addLogo()
-        let settings = UIButton(type: .system)
-        settings.backgroundColor = .black
-        settings.tintColor = .white
-        settings.setImage(UIImage(systemName: "gearshape.fill"), for: .normal)
-        settings.addTarget(self, action: #selector(openSettings), for: .touchUpInside)
-        view.addSubview(settings)
-        settings.translatesAutoresizingMaskIntoConstraints = false
 
         let avatar = UIImageView(image: UIImage(named: "onboarding_hero_clean"))
         avatar.contentMode = .scaleAspectFill
@@ -45,10 +44,6 @@ final class ProfileViewController: BaseViewController {
             header.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             header.topAnchor.constraint(equalTo: view.topAnchor),
             header.heightAnchor.constraint(equalToConstant: 305),
-            settings.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -28),
-            settings.topAnchor.constraint(equalTo: view.topAnchor, constant: 56),
-            settings.widthAnchor.constraint(equalToConstant: 32),
-            settings.heightAnchor.constraint(equalToConstant: 32),
             avatar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             avatar.topAnchor.constraint(equalTo: view.topAnchor, constant: 224),
             avatar.widthAnchor.constraint(equalToConstant: 88),
