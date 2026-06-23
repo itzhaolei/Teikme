@@ -84,8 +84,7 @@ final class HomeViewController: BaseViewController {
         let go = SlantButton(title: "GO")
         go.addTarget(self, action: #selector(openAI), for: .touchUpInside)
         let bell = UIButton(type: .system)
-        bell.setImage(UIImage(systemName: "bell.fill"), for: .normal)
-        bell.tintColor = .white
+        bell.setImage(UIImage(named: "画板 6")?.withRenderingMode(.alwaysOriginal), for: .normal)
         bell.addTarget(self, action: #selector(openMessages), for: .touchUpInside)
         let rider = UIImageView(image: UIImage(named: "motor_garage_scene_clean"))
         rider.contentMode = .scaleAspectFit
