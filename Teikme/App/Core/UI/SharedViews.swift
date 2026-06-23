@@ -19,7 +19,10 @@ final class GradientBackgroundView: UIView {
 
 final class SlantButton: UIButton {
     var slant: CGFloat = 18
-    private let maskLayer = CAShapeLayer()
+    var showsInnerLine = false { didSet { setNeedsLayout() } }
+    private let shadowLayer = CAShapeLayer()
+    private let shapeLayer = CAShapeLayer()
+    private let innerLineLayer = CAShapeLayer()
 
     init(title: String) {
         super.init(frame: .zero)
@@ -28,9 +31,17 @@ final class SlantButton: UIButton {
         titleLabel?.font = Theme.bodyFont(14, weight: .bold)
         titleLabel?.adjustsFontSizeToFitWidth = true
         titleLabel?.minimumScaleFactor = 0.75
-        backgroundColor = Theme.orange
-        layer.borderColor = Theme.orangeDark.cgColor
-        layer.borderWidth = 2
+        backgroundColor = .clear
+        shadowLayer.fillColor = UIColor.black.withAlphaComponent(0.45).cgColor
+        shapeLayer.fillColor = Theme.orange.cgColor
+        shapeLayer.strokeColor = Theme.orangeDark.cgColor
+        shapeLayer.lineWidth = 2
+        innerLineLayer.fillColor = UIColor.clear.cgColor
+        innerLineLayer.strokeColor = Theme.orangeDark.withAlphaComponent(0.9).cgColor
+        innerLineLayer.lineWidth = 1
+        layer.insertSublayer(shadowLayer, at: 0)
+        layer.insertSublayer(shapeLayer, above: shadowLayer)
+        layer.insertSublayer(innerLineLayer, above: shapeLayer)
     }
 
     required init?(coder: NSCoder) {
@@ -39,14 +50,30 @@ final class SlantButton: UIButton {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        let effectiveSlant = min(slant, bounds.width / 2)
         let path = UIBezierPath()
-        path.move(to: CGPoint(x: slant, y: 0))
+        path.move(to: CGPoint(x: effectiveSlant, y: 0))
         path.addLine(to: CGPoint(x: bounds.width, y: 0))
-        path.addLine(to: CGPoint(x: bounds.width - slant, y: bounds.height))
+        path.addLine(to: CGPoint(x: bounds.width - effectiveSlant, y: bounds.height))
         path.addLine(to: CGPoint(x: 0, y: bounds.height))
         path.close()
-        maskLayer.path = path.cgPath
-        layer.mask = maskLayer
+        let shadowPath = path.copy() as! UIBezierPath
+        shadowPath.apply(CGAffineTransform(translationX: 0, y: 4))
+        shadowLayer.frame = bounds
+        shadowLayer.path = shadowPath.cgPath
+        shapeLayer.frame = bounds
+        shapeLayer.path = path.cgPath
+
+        let innerInset: CGFloat = 5
+        let innerSlant = max(0, effectiveSlant - innerInset)
+        let innerPath = UIBezierPath()
+        innerPath.move(to: CGPoint(x: innerSlant + innerInset, y: innerInset))
+        innerPath.addLine(to: CGPoint(x: bounds.width - innerInset, y: innerInset))
+        innerPath.addLine(to: CGPoint(x: bounds.width - innerSlant - innerInset, y: bounds.height - innerInset))
+        innerPath.addLine(to: CGPoint(x: innerInset, y: bounds.height - innerInset))
+        innerPath.close()
+        innerLineLayer.frame = bounds
+        innerLineLayer.path = showsInnerLine ? innerPath.cgPath : nil
     }
 }
 

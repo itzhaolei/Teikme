@@ -70,7 +70,7 @@ final class SettingsViewController: BaseViewController {
             confirmTitle: "Log Out",
             onConfirm: { [weak self] in
                 AppState.shared.isLoggedIn = false
-                self?.resetRoot(to: OnboardingViewController())
+                self?.resetRoot(to: UINavigationController(rootViewController: OnboardingViewController()))
             }
         ), animated: false)
     }
@@ -84,7 +84,7 @@ final class SettingsViewController: BaseViewController {
                 AppState.shared.isLoggedIn = false
                 AppState.shared.walletBalance = 7890
                 AppState.shared.blockedUsers = []
-                self?.resetRoot(to: OnboardingViewController())
+                self?.resetRoot(to: UINavigationController(rootViewController: OnboardingViewController()))
             }
         ), animated: false)
     }

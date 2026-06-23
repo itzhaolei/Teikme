@@ -11,7 +11,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     ) -> Bool {
         Theme.registerFonts()
         let window = UIWindow(frame: UIScreen.main.bounds)
-        window.rootViewController = AppState.shared.isLoggedIn ? MainTabBarController() : OnboardingViewController()
+        window.rootViewController = AppState.shared.isLoggedIn
+            ? MainTabBarController()
+            : UINavigationController(rootViewController: OnboardingViewController())
         window.tintColor = Theme.orange
         window.makeKeyAndVisible()
         self.window = window

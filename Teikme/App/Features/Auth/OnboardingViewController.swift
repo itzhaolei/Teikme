@@ -1,10 +1,15 @@
 import UIKit
 
 final class OnboardingViewController: BaseViewController {
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        navigationController?.setNavigationBarHidden(true, animated: animated)
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         let hero = UIImageView(image: UIImage(named: "guide_page_bg"))
-        hero.contentMode = .scaleAspectFill
+        hero.contentMode = .scaleAspectFit
         view.addSubview(hero)
         hero.translatesAutoresizingMaskIntoConstraints = false
 
@@ -12,9 +17,7 @@ final class OnboardingViewController: BaseViewController {
         view.addSubview(shade)
         shade.translatesAutoresizingMaskIntoConstraints = false
 
-        let logo = addLogo()
-
-        let appMark = UIImageView(image: UIImage(named: "app_icon_source_image"))
+        let appMark = UIImageView(image: UIImage(named: "Icon"))
         appMark.contentMode = .scaleAspectFill
         appMark.layer.cornerRadius = 18
         appMark.clipsToBounds = true
@@ -26,20 +29,23 @@ final class OnboardingViewController: BaseViewController {
         headline.translatesAutoresizingMaskIntoConstraints = false
 
         let button = SlantButton(title: "Get Started")
+        button.slant = 0
+        button.showsInnerLine = true
         button.addTarget(self, action: #selector(start), for: .touchUpInside)
         view.addSubview(button)
         button.translatesAutoresizingMaskIntoConstraints = false
 
         NSLayoutConstraint.activate([
-            hero.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            hero.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            hero.topAnchor.constraint(equalTo: view.topAnchor),
-            hero.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            // The design frame uses x: 90, y: -79, size: 1086 × 1086.
+            hero.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: -200),
+            hero.topAnchor.constraint(equalTo: view.topAnchor, constant: 0),
+            hero.widthAnchor.constraint(equalToConstant: 1086),
+            hero.heightAnchor.constraint(equalTo: hero.widthAnchor),
             shade.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             shade.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             shade.topAnchor.constraint(equalTo: view.topAnchor),
             shade.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            appMark.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            appMark.leadingAnchor.constraint(equalTo: headline.leadingAnchor),
             appMark.bottomAnchor.constraint(equalTo: headline.topAnchor, constant: -22),
             appMark.widthAnchor.constraint(equalToConstant: 100),
             appMark.heightAnchor.constraint(equalToConstant: 100),
@@ -48,14 +54,12 @@ final class OnboardingViewController: BaseViewController {
             headline.bottomAnchor.constraint(equalTo: button.topAnchor, constant: -26),
             button.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 72),
             button.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -72),
-            button.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -40),
-            logo.widthAnchor.constraint(equalToConstant: 40)
+            button.heightAnchor.constraint(equalToConstant: 50),
+            button.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -40)
         ])
     }
 
     @objc private func start() {
-        let nav = UINavigationController(rootViewController: LoginViewController())
-        nav.modalPresentationStyle = .fullScreen
-        present(nav, animated: true)
+        navigationController?.pushViewController(LoginViewController(), animated: true)
     }
 }
