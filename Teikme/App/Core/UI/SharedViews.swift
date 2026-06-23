@@ -264,40 +264,49 @@ final class CustomTabButton: UIControl {
         case message
     }
 
-    private let icon: UIView
+    private let kind: Kind
+    private let icon = UIImageView()
 
     var isTabSelected: Bool = false {
         didSet {
-            if let icon = icon as? TabHomeIconView {
-                icon.isSelected = isTabSelected
-            } else if let icon = icon as? TabMessageIconView {
-                icon.isSelected = isTabSelected
-            }
+            updateIcon()
         }
     }
 
     init(kind: Kind) {
-        switch kind {
-        case .home:
-            icon = TabHomeIconView()
-        case .message:
-            icon = TabMessageIconView()
-        }
+        self.kind = kind
         super.init(frame: .zero)
         backgroundColor = .clear
+        icon.contentMode = .scaleAspectFit
         addSubview(icon)
         icon.isUserInteractionEnabled = false
         icon.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             icon.centerXAnchor.constraint(equalTo: centerXAnchor),
             icon.centerYAnchor.constraint(equalTo: centerYAnchor),
-            icon.widthAnchor.constraint(equalToConstant: 30),
-            icon.heightAnchor.constraint(equalToConstant: 30)
+            icon.widthAnchor.constraint(equalToConstant: 32),
+            icon.heightAnchor.constraint(equalToConstant: 32)
         ])
+        updateIcon()
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    private func updateIcon() {
+        let imageName: String
+        switch (kind, isTabSelected) {
+        case (.home, true):
+            imageName = "画板 3"
+        case (.home, false):
+            imageName = "画板 4"
+        case (.message, true):
+            imageName = "画板 7"
+        case (.message, false):
+            imageName = "画板 8"
+        }
+        icon.image = UIImage(named: imageName)?.withRenderingMode(.alwaysOriginal)
     }
 }
 
