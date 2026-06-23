@@ -79,7 +79,7 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
         field.backgroundColor = UIColor.white.withAlphaComponent(0.22)
         field.layer.cornerRadius = 4
         field.layer.borderWidth = 1
-        field.layer.borderColor = UIColor.white.withAlphaComponent(0.32).cgColor
+        field.layer.borderColor = UIColor.white.withAlphaComponent(0.7).cgColor
         field.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 1))
         field.leftViewMode = .always
         field.attributedPlaceholder = NSAttributedString(
