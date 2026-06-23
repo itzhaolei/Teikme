@@ -122,7 +122,7 @@ private final class EULAConsentViewController: UIViewController {
         super.viewDidLoad()
 
         let blur = UIVisualEffectView(effect: UIBlurEffect(style: .systemChromeMaterialDark))
-        blur.alpha = 0.6
+        blur.alpha = 0.8
         view.addSubview(blur)
         blur.translatesAutoresizingMaskIntoConstraints = false
 
