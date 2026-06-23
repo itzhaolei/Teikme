@@ -1,17 +1,20 @@
 import UIKit
 
 final class VoiceRoomViewController: BaseViewController {
+    override var showsCustomBackButton: Bool { false }
+
     private var recording = false
     private let mic = UIButton(type: .system)
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        addLogo()
-        let title = titleLabel("RideChat Rooms", size: 22)
-        let more = UIButton(type: .system)
-        more.setImage(UIImage(systemName: "ellipsis"), for: .normal)
-        more.tintColor = .white
-        more.addTarget(self, action: #selector(openMore), for: .touchUpInside)
+        addTopNavigationBar(
+            title: "RideChat Rooms",
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            rightImage: UIImage(systemName: "ellipsis")?.withTintColor(.white, renderingMode: .alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) },
+            onRightTap: { [weak self] in self?.openMore() }
+        )
         let bg = UIImageView(image: UIImage(named: "onboarding_hero_clean"))
         bg.contentMode = .scaleAspectFill
         bg.alpha = 0.18
@@ -36,7 +39,7 @@ final class VoiceRoomViewController: BaseViewController {
         mic.backgroundColor = Theme.orange
         mic.layer.cornerRadius = 28
         mic.addTarget(self, action: #selector(toggle), for: .touchUpInside)
-        [title, more, messages, mic].forEach {
+        [messages, mic].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -45,12 +48,6 @@ final class VoiceRoomViewController: BaseViewController {
             bg.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             bg.topAnchor.constraint(equalTo: view.topAnchor),
             bg.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            title.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            title.topAnchor.constraint(equalTo: view.topAnchor, constant: 70),
-            more.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            more.centerYAnchor.constraint(equalTo: title.centerYAnchor),
-            more.widthAnchor.constraint(equalToConstant: 34),
-            more.heightAnchor.constraint(equalToConstant: 34),
             messages.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             messages.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             messages.topAnchor.constraint(equalTo: view.topAnchor, constant: 170),
