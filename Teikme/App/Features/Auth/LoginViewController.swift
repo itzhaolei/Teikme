@@ -10,6 +10,8 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
     private lazy var passwordInput = inputField("Enter password")
 
     override func viewDidLoad() {
+        edgesForExtendedLayout = .all
+        extendedLayoutIncludesOpaqueBars = true
         super.viewDidLoad()
 
         let topBackground = UIImageView(image: UIImage(named: "分组 1"))
