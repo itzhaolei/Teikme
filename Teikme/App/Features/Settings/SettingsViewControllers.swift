@@ -81,7 +81,8 @@ final class SettingsViewController: BaseViewController {
     @objc private func deleteAccount() {
         present(ConfirmSheetViewController(
             title: "Delete Account",
-            message: "Deleting will clear local profile data on this device.",
+            message: "Are you sure to delete?",
+            detailMessage: "Deleting the account will clear\nthe account data.",
             confirmTitle: "Confirm",
             onConfirm: { [weak self] in
                 AppState.shared.isLoggedIn = false
@@ -148,13 +149,15 @@ final class BlocklistViewController: BasicListViewController {
 }
 final class ConfirmSheetViewController: UIViewController {
     private let message: String
+    private let detailMessage: String?
     private let confirmTitle: String
     private let onConfirm: () -> Void
     private let card = ConfirmDialogCardView()
 
-    init(title: String, message: String, confirmTitle: String, onConfirm: @escaping () -> Void) {
+    init(title: String, message: String, detailMessage: String? = nil, confirmTitle: String, onConfirm: @escaping () -> Void) {
         _ = title
         self.message = message
+        self.detailMessage = detailMessage
         self.confirmTitle = confirmTitle
         self.onConfirm = onConfirm
         super.init(nibName: nil, bundle: nil)
@@ -174,6 +177,13 @@ final class ConfirmSheetViewController: UIViewController {
         body.font = Theme.titleFont(16)
         body.numberOfLines = 0
         body.textAlignment = .center
+        let detail = UILabel()
+        detail.text = detailMessage
+        detail.textColor = UIColor.black.withAlphaComponent(0.72)
+        detail.font = Theme.titleFont(12)
+        detail.numberOfLines = 0
+        detail.textAlignment = .center
+        detail.isHidden = detailMessage == nil
         let cancel = CloseSquareButton()
         cancel.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
         let confirm = UIButton(type: .custom)
@@ -187,18 +197,22 @@ final class ConfirmSheetViewController: UIViewController {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
-        [body, cancel, confirm].forEach {
+        [body, detail, cancel, confirm].forEach {
             card.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
+        let hasDetail = detailMessage != nil
         NSLayoutConstraint.activate([
             card.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             card.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             card.widthAnchor.constraint(equalToConstant: 218),
-            card.heightAnchor.constraint(equalToConstant: 185),
-            body.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 40),
-            body.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -40),
-            body.topAnchor.constraint(equalTo: card.topAnchor, constant: 44),
+            card.heightAnchor.constraint(equalToConstant: hasDetail ? 218 : 185),
+            body.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: hasDetail ? 22 : 40),
+            body.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: hasDetail ? -22 : -40),
+            body.topAnchor.constraint(equalTo: card.topAnchor, constant: hasDetail ? 48 : 44),
+            detail.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 26),
+            detail.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -26),
+            detail.topAnchor.constraint(equalTo: body.bottomAnchor, constant: 15),
             cancel.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 18),
             cancel.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -18),
             cancel.widthAnchor.constraint(equalToConstant: 52),
