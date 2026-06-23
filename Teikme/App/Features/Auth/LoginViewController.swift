@@ -29,6 +29,8 @@ final class LoginViewController: BaseViewController {
         agreementButton.addTarget(self, action: #selector(toggleAgreement), for: .touchUpInside)
 
         let agreement = bodyLabel("By continuing you agree to our Terms of Service and\nPrivacy Policy", size: 12, color: .white, lines: 2)
+        agreement.isUserInteractionEnabled = true
+        agreement.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(toggleAgreement)))
         let agreementRow = UIStackView(arrangedSubviews: [agreementButton, agreement])
         agreementRow.alignment = .top
         agreementRow.spacing = 6
@@ -79,9 +81,19 @@ final class LoginViewController: BaseViewController {
     }
 
     @objc private func toggleAgreement() {
-        hasAgreed.toggle()
-        agreementButton.setImage(UIImage(systemName: hasAgreed ? "record.circle" : "circle"), for: .normal)
-        agreementButton.tintColor = hasAgreed ? Theme.orange : .white
+        guard hasAgreed else {
+            present(EULAConsentViewController { [weak self] in
+                self?.setAgreement(true)
+            }, animated: false)
+            return
+        }
+        setAgreement(false)
+    }
+
+    private func setAgreement(_ agreed: Bool) {
+        hasAgreed = agreed
+        agreementButton.setImage(UIImage(systemName: agreed ? "record.circle" : "circle"), for: .normal)
+        agreementButton.tintColor = agreed ? Theme.orange : .white
     }
 
     @objc private func loginTapped() {
@@ -91,5 +103,99 @@ final class LoginViewController: BaseViewController {
         }
         AppState.shared.isLoggedIn = true
         resetRoot(to: MainTabBarController())
+    }
+}
+
+private final class EULAConsentViewController: UIViewController {
+    private let onAgree: () -> Void
+
+    init(onAgree: @escaping () -> Void) {
+        self.onAgree = onAgree
+        super.init(nibName: nil, bundle: nil)
+        modalPresentationStyle = .overFullScreen
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+
+        let blur = UIVisualEffectView(effect: UIBlurEffect(style: .systemChromeMaterialDark))
+        view.addSubview(blur)
+        blur.translatesAutoresizingMaskIntoConstraints = false
+
+        let sheet = GradientBackgroundView()
+        view.addSubview(sheet)
+        sheet.translatesAutoresizingMaskIntoConstraints = false
+
+        let title = UILabel()
+        title.attributedText = Theme.attributedTitle("EULA", size: 20)
+        title.textAlignment = .center
+        let message = UILabel()
+        message.text = """
+        Welcome to Teikme! To make a better place,the following content is not allowed in the app in particular.
+
+        1.Any content about child harm,pornography related detrimental to children.
+        2. Fake and harmful messages about recent or current events.
+        3. Any violence,bullying content publicly.
+        """
+        message.textColor = .white
+        message.font = Theme.bodyFont(13)
+        message.numberOfLines = 0
+        message.textAlignment = .center
+
+        let close = UIButton(type: .system)
+        close.setImage(UIImage(systemName: "xmark"), for: .normal)
+        close.tintColor = .white
+        close.backgroundColor = .black
+        close.layer.cornerRadius = 4
+        close.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
+
+        let agree = UIButton(type: .system)
+        agree.setTitle("I agree", for: .normal)
+        agree.setTitleColor(.black, for: .normal)
+        agree.titleLabel?.font = Theme.bodyFont(13, weight: .bold)
+        agree.backgroundColor = .white
+        agree.layer.cornerRadius = 3
+        agree.addTarget(self, action: #selector(agreeTapped), for: .touchUpInside)
+
+        [title, message, close, agree].forEach {
+            sheet.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            blur.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            blur.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            blur.topAnchor.constraint(equalTo: view.topAnchor),
+            blur.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            sheet.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            sheet.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            sheet.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            sheet.heightAnchor.constraint(equalToConstant: 328),
+            title.centerXAnchor.constraint(equalTo: sheet.centerXAnchor),
+            title.topAnchor.constraint(equalTo: sheet.topAnchor, constant: 27),
+            message.leadingAnchor.constraint(equalTo: sheet.leadingAnchor, constant: 28),
+            message.trailingAnchor.constraint(equalTo: sheet.trailingAnchor, constant: -28),
+            message.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 18),
+            close.leadingAnchor.constraint(equalTo: sheet.leadingAnchor, constant: 64),
+            close.bottomAnchor.constraint(equalTo: sheet.safeAreaLayoutGuide.bottomAnchor, constant: -24),
+            close.widthAnchor.constraint(equalToConstant: 40),
+            close.heightAnchor.constraint(equalToConstant: 40),
+            agree.leadingAnchor.constraint(equalTo: close.trailingAnchor, constant: 16),
+            agree.centerYAnchor.constraint(equalTo: close.centerYAnchor),
+            agree.widthAnchor.constraint(equalToConstant: 90),
+            agree.heightAnchor.constraint(equalToConstant: 40)
+        ])
+    }
+
+    @objc private func cancelTapped() {
+        dismiss(animated: false)
+    }
+
+    @objc private func agreeTapped() {
+        dismiss(animated: false, completion: onAgree)
     }
 }
