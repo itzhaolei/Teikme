@@ -14,7 +14,7 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
         extendedLayoutIncludesOpaqueBars = true
         super.viewDidLoad()
 
-        let topBackground = UIImageView(image: UIImage(named: "分组 1"))
+        let topBackground = UIImageView(image: UIImage(named: "top_background"))
         topBackground.contentMode = .scaleAspectFit
         view.addSubview(topBackground)
         topBackground.translatesAutoresizingMaskIntoConstraints = false

@@ -26,7 +26,7 @@ final class HomeViewController: BaseViewController {
         let hero = heroHeader()
         let roomTitle = titleLabel("RideChat\nRooms", size: 35, lines: 2)
         let roomsButton = UIButton(type: .custom)
-        roomsButton.setBackgroundImage(UIImage(named: "分组 2"), for: .normal)
+        roomsButton.setBackgroundImage(UIImage(named: "rooms_action_icon"), for: .normal)
         roomsButton.addTarget(self, action: #selector(openVoiceRoom), for: .touchUpInside)
         let rooms = horizontalRooms()
         let categories = CategorySelectorView(
@@ -81,7 +81,7 @@ final class HomeViewController: BaseViewController {
         header.backgroundColor = .clear
         header.clipsToBounds = true
 
-        let background = UIImageView(image: UIImage(named: "分组 1"))
+        let background = UIImageView(image: UIImage(named: "top_background"))
         background.contentMode = .scaleAspectFill
         let logo = LogoFlagView()
         let name = titleLabel("TEIKME", size: 24)
@@ -125,7 +125,7 @@ final class HomeViewController: BaseViewController {
         stack.spacing = 12
         scrollView.addSubview(stack)
         stack.translatesAutoresizingMaskIntoConstraints = false
-        [("Luxury Ride Modders", "分组 3"), ("Luxury Riders", "分组 4")].forEach { title, backgroundName in
+        [("Luxury Ride Modders", "room_modders_background"), ("Luxury Riders", "room_riders_background")].forEach { title, backgroundName in
             let card = roomCard(title, backgroundName: backgroundName)
             stack.addArrangedSubview(card)
             card.widthAnchor.constraint(equalToConstant: 222).isActive = true
