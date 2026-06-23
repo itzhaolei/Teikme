@@ -4,7 +4,6 @@ final class VoiceRoomViewController: BaseViewController {
     override var showsCustomBackButton: Bool { false }
 
     private var recording = false
-    private let mic = UIButton(type: .system)
     private let tableView = UITableView(frame: .zero, style: .plain)
     private let rooms: [(title: String, backgroundName: String)] = [
         ("Luxury Ride Modders", "room_modders_background"),
@@ -34,12 +33,7 @@ final class VoiceRoomViewController: BaseViewController {
         tableView.register(VoiceRoomRoomCell.self, forCellReuseIdentifier: VoiceRoomRoomCell.reuseIdentifier)
         tableView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 96, right: 0)
 
-        mic.setImage(UIImage(systemName: "hand.tap.fill"), for: .normal)
-        mic.tintColor = .black
-        mic.backgroundColor = Theme.orange
-        mic.layer.cornerRadius = 28
-        mic.addTarget(self, action: #selector(toggle), for: .touchUpInside)
-        [tableView, mic].forEach {
+        [tableView].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -51,18 +45,12 @@ final class VoiceRoomViewController: BaseViewController {
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             tableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 76),
-            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            mic.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
-            mic.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -24),
-            mic.widthAnchor.constraint(equalToConstant: 56),
-            mic.heightAnchor.constraint(equalToConstant: 56)
+            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
     }
 
     @objc private func toggle() {
         recording.toggle()
-        mic.backgroundColor = recording ? .systemGreen : Theme.orange
-        mic.setImage(UIImage(systemName: recording ? "checkmark" : "hand.tap.fill"), for: .normal)
         presentInfo(title: recording ? "Joined Room" : "Room Muted", message: "RideChat is showing a local room preview. No microphone audio is captured.")
     }
 
