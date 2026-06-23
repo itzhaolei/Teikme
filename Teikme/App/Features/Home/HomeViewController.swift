@@ -23,14 +23,16 @@ final class HomeViewController: BaseViewController {
 
         let hero = heroHeader()
         let roomTitle = titleLabel("RideChat\nRooms", size: 35, lines: 2)
-        let arrow = CheckeredArrowView()
+        let roomsButton = UIButton(type: .custom)
+        roomsButton.setBackgroundImage(UIImage(named: "分组 2"), for: .normal)
+        roomsButton.addTarget(self, action: #selector(openVoiceRoom), for: .touchUpInside)
         let rooms = horizontalRooms()
         let categories = categoryTabs()
         let post = AppState.shared.isBlocked("Nolly")
             ? blockedContentCard(message: "Content from a blocked rider is hidden.")
             : postCard(imageName: "rider_scene_clean", author: "Nolly", caption: "When performance meets luxury - the ultimate car upgrade. 🔧✨", likes: 123)
 
-        [hero, roomTitle, arrow, rooms, categories, post].forEach {
+        [hero, roomTitle, roomsButton, rooms, categories, post].forEach {
             content.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -51,10 +53,10 @@ final class HomeViewController: BaseViewController {
             hero.heightAnchor.constraint(equalTo: hero.widthAnchor, multiplier: 598.0 / 854.0),
             roomTitle.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
             roomTitle.topAnchor.constraint(equalTo: hero.bottomAnchor, constant: -12),
-            arrow.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
-            arrow.centerYAnchor.constraint(equalTo: roomTitle.centerYAnchor),
-            arrow.widthAnchor.constraint(equalToConstant: 72),
-            arrow.heightAnchor.constraint(equalToConstant: 30),
+            roomsButton.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
+            roomsButton.centerYAnchor.constraint(equalTo: roomTitle.centerYAnchor),
+            roomsButton.widthAnchor.constraint(equalToConstant: 70),
+            roomsButton.heightAnchor.constraint(equalToConstant: 40),
             rooms.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
             rooms.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             rooms.topAnchor.constraint(equalTo: roomTitle.bottomAnchor, constant: 14),
