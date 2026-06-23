@@ -441,7 +441,7 @@ final class TabPlusHaloView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .white
-        layer.cornerRadius = 38
+        layer.cornerRadius = 28
         layer.shadowOpacity = 0
     }
 

@@ -2,12 +2,10 @@ import UIKit
 
 final class MainTabBarController: UITabBarController, UINavigationControllerDelegate {
     private let pill = UIView()
-    private let plusHalo = TabPlusHaloView()
-    private let centerCutout = UIView()
     private let homeButton = CustomTabButton(kind: .home)
     private let messageButton = CustomTabButton(kind: .message)
-    private let plusButton = UIControl()
-    private let plusMark = PlusMarkView()
+    private let plusButton = UIButton(type: .custom)
+    private let centerIcon = UIImageView()
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
@@ -54,13 +52,10 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
         configureTabButton(messageButton, tag: 1)
         configurePlusButton()
 
-        [homeButton, messageButton, centerCutout, plusHalo, plusButton].forEach {
+        [homeButton, messageButton, plusButton].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
-        view.bringSubviewToFront(centerCutout)
-        view.bringSubviewToFront(plusHalo)
-        view.bringSubviewToFront(plusButton)
 
         NSLayoutConstraint.activate([
             pill.centerXAnchor.constraint(equalTo: view.centerXAnchor),
@@ -68,18 +63,10 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
             pill.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 41),
             pill.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -41),
             pill.heightAnchor.constraint(equalToConstant: 56),
-            centerCutout.centerXAnchor.constraint(equalTo: pill.centerXAnchor),
-            centerCutout.centerYAnchor.constraint(equalTo: pill.centerYAnchor, constant: -16),
-            centerCutout.widthAnchor.constraint(equalToConstant: 78),
-            centerCutout.heightAnchor.constraint(equalToConstant: 78),
-            plusHalo.centerXAnchor.constraint(equalTo: pill.centerXAnchor),
-            plusHalo.centerYAnchor.constraint(equalTo: pill.centerYAnchor, constant: -16),
-            plusHalo.widthAnchor.constraint(equalToConstant: 76),
-            plusHalo.heightAnchor.constraint(equalToConstant: 76),
             plusButton.centerXAnchor.constraint(equalTo: pill.centerXAnchor),
             plusButton.centerYAnchor.constraint(equalTo: pill.centerYAnchor, constant: -16),
-            plusButton.widthAnchor.constraint(equalToConstant: 62),
-            plusButton.heightAnchor.constraint(equalToConstant: 62),
+            plusButton.widthAnchor.constraint(equalToConstant: 50),
+            plusButton.heightAnchor.constraint(equalToConstant: 50),
             homeButton.centerYAnchor.constraint(equalTo: pill.centerYAnchor),
             homeButton.leadingAnchor.constraint(equalTo: pill.leadingAnchor, constant: 36),
             homeButton.widthAnchor.constraint(equalToConstant: 44),
@@ -97,27 +84,24 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
     }
 
     private func configurePlusButton() {
-        centerCutout.backgroundColor = .clear
-        centerCutout.layer.cornerRadius = 39
-        centerCutout.isUserInteractionEnabled = false
-
-        plusHalo.backgroundColor = .clear
         plusButton.backgroundColor = Theme.orange
-        plusButton.layer.cornerRadius = 31
-        plusButton.layer.borderColor = UIColor.white.cgColor
+        plusButton.layer.cornerRadius = 25
         plusButton.layer.borderWidth = 3
-        plusButton.layer.shadowOpacity = 0
+        plusButton.layer.borderColor = UIColor.white.cgColor
+        plusButton.clipsToBounds = false
         plusButton.addTarget(self, action: #selector(openCreate), for: .touchUpInside)
-        plusMark.backgroundColor = .clear
-        plusMark.strokeColor = .black
-        plusMark.lineWidth = 2.8
-        plusButton.addSubview(plusMark)
-        plusMark.translatesAutoresizingMaskIntoConstraints = false
+
+        centerIcon.image = UIImage(systemName: "plus")
+        centerIcon.tintColor = .black
+        centerIcon.contentMode = .scaleAspectFit
+        centerIcon.isUserInteractionEnabled = false
+        plusButton.addSubview(centerIcon)
+        centerIcon.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            plusMark.centerXAnchor.constraint(equalTo: plusButton.centerXAnchor),
-            plusMark.centerYAnchor.constraint(equalTo: plusButton.centerYAnchor),
-            plusMark.widthAnchor.constraint(equalToConstant: 30),
-            plusMark.heightAnchor.constraint(equalToConstant: 30)
+            centerIcon.centerXAnchor.constraint(equalTo: plusButton.centerXAnchor),
+            centerIcon.centerYAnchor.constraint(equalTo: plusButton.centerYAnchor),
+            centerIcon.widthAnchor.constraint(equalToConstant: 20),
+            centerIcon.heightAnchor.constraint(equalToConstant: 20)
         ])
     }
 
@@ -148,7 +132,7 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
 
     private func updateTabVisibility(animated: Bool) {
         let shouldHide = (navigationController?.viewControllers.count ?? 1) > 1
-        let tabViews = [pill, centerCutout, plusHalo, homeButton, messageButton, plusButton]
+        let tabViews = [pill, homeButton, messageButton, plusButton]
         let changes = {
             tabViews.forEach {
                 $0.alpha = shouldHide ? 0 : 1
