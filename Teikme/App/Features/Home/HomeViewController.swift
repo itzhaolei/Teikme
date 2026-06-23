@@ -175,7 +175,7 @@ final class HomeViewController: BaseViewController {
     private func refreshCategoryContent(for index: Int) {
         categoryCard?.removeFromSuperview()
         let categories = [
-            ("trends_cell_main_image", "Trends", "When performance meets luxury – the ultimate car upgrade. 🔧✨", 123),
+            ("trends_cell_main_image", "Nolly", "When performance meets luxury – the ultimate car upgrade. 🔧✨", 123),
             ("rider_scene_clean", "Appearance", "Shape, paint and stance — make it yours.", 86),
             ("bike_detail", "Interior", "Every detail is tuned for the rider.", 54)
         ]
@@ -203,6 +203,10 @@ final class HomeViewController: BaseViewController {
         image.contentMode = .scaleAspectFill
         image.clipsToBounds = true
         let captionLabel = bodyLabel(caption, size: 15, color: .white, lines: 2)
+        let avatar = UIImageView(image: UIImage(named: "nolly_avatar"))
+        avatar.contentMode = .scaleAspectFill
+        avatar.layer.cornerRadius = 12
+        avatar.clipsToBounds = true
         let authorLabel = bodyLabel(author, size: 15, color: .white)
         let like = UIImageView(image: UIImage(systemName: "hand.thumbsup.fill"))
         like.tintColor = Theme.orange
@@ -210,7 +214,7 @@ final class HomeViewController: BaseViewController {
         let likesLabel = bodyLabel("\(likes)", size: 15, color: .white)
         likesLabel.textAlignment = .right
 
-        [image, captionLabel, authorLabel, like, likesLabel].forEach {
+        [image, captionLabel, avatar, authorLabel, like, likesLabel].forEach {
             card.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -222,7 +226,11 @@ final class HomeViewController: BaseViewController {
             captionLabel.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
             captionLabel.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
             captionLabel.topAnchor.constraint(equalTo: image.bottomAnchor, constant: 12),
-            authorLabel.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
+            avatar.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
+            avatar.centerYAnchor.constraint(equalTo: authorLabel.centerYAnchor),
+            avatar.widthAnchor.constraint(equalToConstant: 24),
+            avatar.heightAnchor.constraint(equalToConstant: 24),
+            authorLabel.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 8),
             authorLabel.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -22),
             like.leadingAnchor.constraint(greaterThanOrEqualTo: authorLabel.trailingAnchor, constant: 16),
             like.centerYAnchor.constraint(equalTo: authorLabel.centerYAnchor),
