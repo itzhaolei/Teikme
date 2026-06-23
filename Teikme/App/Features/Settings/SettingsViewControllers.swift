@@ -30,7 +30,12 @@ final class SettingsViewController: BaseViewController {
         logoutButton.addTarget(self, action: #selector(logout), for: .touchUpInside)
         let deleteButton = SlantButton(title: "Delete Account")
         deleteButton.addTarget(self, action: #selector(deleteAccount), for: .touchUpInside)
-        [title, stack, logoutButton, deleteButton].forEach {
+        let resetButton = UIButton(type: .system)
+        resetButton.setTitle("Reset Login (Debug)", for: .normal)
+        resetButton.setTitleColor(.white.withAlphaComponent(0.6), for: .normal)
+        resetButton.titleLabel?.font = Theme.bodyFont(12)
+        resetButton.addTarget(self, action: #selector(resetLogin), for: .touchUpInside)
+        [title, stack, logoutButton, deleteButton, resetButton].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -47,7 +52,9 @@ final class SettingsViewController: BaseViewController {
             deleteButton.leadingAnchor.constraint(equalTo: logoutButton.leadingAnchor),
             deleteButton.trailingAnchor.constraint(equalTo: logoutButton.trailingAnchor),
             deleteButton.heightAnchor.constraint(equalToConstant: 50),
-            deleteButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -38)
+            deleteButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -66),
+            resetButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            resetButton.topAnchor.constraint(equalTo: deleteButton.bottomAnchor, constant: 8)
         ])
     }
 
@@ -69,7 +76,7 @@ final class SettingsViewController: BaseViewController {
             message: "Are you sure you want to log out?",
             confirmTitle: "Log Out",
             onConfirm: { [weak self] in
-                AppState.shared.isLoggedIn = false
+                AppState.shared.clearAccountData()
                 guard let window = UIApplication.shared.connectedScenes
                     .compactMap({ ($0 as? UIWindowScene)?.keyWindow })
                     .first,
@@ -85,7 +92,7 @@ final class SettingsViewController: BaseViewController {
             message: "Deleting will clear local profile data on this device.",
             confirmTitle: "Confirm",
             onConfirm: { [weak self] in
-                AppState.shared.isLoggedIn = false
+                AppState.shared.clearAccountData()
                 AppState.shared.walletBalance = 7890
                 AppState.shared.blockedUsers = []
                 guard let window = UIApplication.shared.connectedScenes
@@ -95,6 +102,15 @@ final class SettingsViewController: BaseViewController {
                 nav.setViewControllers([OnboardingViewController()], animated: true)
             }
         ), animated: false)
+    }
+
+    @objc private func resetLogin() {
+        AppState.shared.clearAccountData()
+        guard let window = UIApplication.shared.connectedScenes
+            .compactMap({ ($0 as? UIWindowScene)?.keyWindow })
+            .first,
+            let nav = window.rootViewController as? UINavigationController else { return }
+        nav.setViewControllers([OnboardingViewController()], animated: true)
     }
 }
 

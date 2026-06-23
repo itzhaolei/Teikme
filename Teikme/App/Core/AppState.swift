@@ -62,5 +62,9 @@ final class AppState {
         isLoggedIn = false
     }
 
+    func clearLoginState() {
+        isLoggedIn = false
+    }
+
     private init() {}
 }
