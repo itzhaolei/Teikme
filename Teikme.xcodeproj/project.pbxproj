@@ -8,16 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		100000000000000000000101 /* Main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000001 /* Main.swift */; };
-		100000000000000000000106 /* onboarding_hero.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000006 /* onboarding_hero.png */; };
-		100000000000000000000107 /* motor_garage_scene.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000007 /* motor_garage_scene.png */; };
-		100000000000000000000108 /* rider_portrait.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000008 /* rider_portrait.png */; };
-		100000000000000000000109 /* bike_detail.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000009 /* bike_detail.png */; };
 		100000000000000000000110 /* Inter-Wght.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000010 /* Inter-Wght.ttf */; };
 		100000000000000000000111 /* SourceHanSansCN-Normal.otf in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000011 /* SourceHanSansCN-Normal.otf */; };
 		100000000000000000000112 /* pangMenZhengDaoBiaoTiTi.woff in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000012 /* pangMenZhengDaoBiaoTiTi.woff */; };
-		100000000000000000000113 /* rider_scene.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000015 /* rider_scene.png */; };
-		100000000000000000000115 /* motor_garage_scene_clean.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000017 /* motor_garage_scene_clean.png */; };
-		100000000000000000000116 /* rider_scene_clean.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000018 /* rider_scene_clean.png */; };
 		100000000000000000000117 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000019 /* LaunchScreen.storyboard */; };
 		100000000000000000000118 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000001A /* Assets.xcassets */; };
 		10000000000000000000011B /* pangMenZhengDaoBiaoTiTi.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000001B /* pangMenZhengDaoBiaoTiTi.ttf */; };
@@ -51,18 +44,11 @@
 
 /* Begin PBXFileReference section */
 		100000000000000000000001 /* Main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Main.swift; sourceTree = "<group>"; };
-		100000000000000000000006 /* onboarding_hero.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = onboarding_hero.png; sourceTree = "<group>"; };
-		100000000000000000000007 /* motor_garage_scene.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = motor_garage_scene.png; sourceTree = "<group>"; };
-		100000000000000000000008 /* rider_portrait.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = rider_portrait.png; sourceTree = "<group>"; };
-		100000000000000000000009 /* bike_detail.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = bike_detail.png; sourceTree = "<group>"; };
 		100000000000000000000010 /* Inter-Wght.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Wght.ttf"; sourceTree = "<group>"; };
 		100000000000000000000011 /* SourceHanSansCN-Normal.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "SourceHanSansCN-Normal.otf"; sourceTree = "<group>"; };
 		100000000000000000000012 /* pangMenZhengDaoBiaoTiTi.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = pangMenZhengDaoBiaoTiTi.woff; sourceTree = "<group>"; };
 		100000000000000000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		100000000000000000000014 /* Teikme.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Teikme.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		100000000000000000000015 /* rider_scene.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = rider_scene.png; sourceTree = "<group>"; };
-		100000000000000000000017 /* motor_garage_scene_clean.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = motor_garage_scene_clean.png; sourceTree = "<group>"; };
-		100000000000000000000018 /* rider_scene_clean.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = rider_scene_clean.png; sourceTree = "<group>"; };
 		100000000000000000000019 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		10000000000000000000001A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		10000000000000000000001B /* pangMenZhengDaoBiaoTiTi.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = pangMenZhengDaoBiaoTiTi.ttf; sourceTree = "<group>"; };
@@ -147,24 +133,9 @@
 			isa = PBXGroup;
 			children = (
 				10000000000000000000001A /* Assets.xcassets */,
-				100000000000000000000035 /* Images */,
 				100000000000000000000036 /* Fonts */,
 			);
 			path = Resources;
-			sourceTree = "<group>";
-		};
-		100000000000000000000035 /* Images */ = {
-			isa = PBXGroup;
-			children = (
-				100000000000000000000006 /* onboarding_hero.png */,
-				100000000000000000000007 /* motor_garage_scene.png */,
-				100000000000000000000008 /* rider_portrait.png */,
-				100000000000000000000009 /* bike_detail.png */,
-				100000000000000000000015 /* rider_scene.png */,
-				100000000000000000000017 /* motor_garage_scene_clean.png */,
-				100000000000000000000018 /* rider_scene_clean.png */,
-			);
-			path = Images;
 			sourceTree = "<group>";
 		};
 		100000000000000000000036 /* Fonts */ = {
@@ -405,13 +376,6 @@
 			files = (
 				100000000000000000000118 /* Assets.xcassets in Resources */,
 				100000000000000000000117 /* LaunchScreen.storyboard in Resources */,
-				100000000000000000000106 /* onboarding_hero.png in Resources */,
-				100000000000000000000107 /* motor_garage_scene.png in Resources */,
-				100000000000000000000108 /* rider_portrait.png in Resources */,
-				100000000000000000000109 /* bike_detail.png in Resources */,
-				100000000000000000000113 /* rider_scene.png in Resources */,
-				100000000000000000000115 /* motor_garage_scene_clean.png in Resources */,
-				100000000000000000000116 /* rider_scene_clean.png in Resources */,
 				100000000000000000000110 /* Inter-Wght.ttf in Resources */,
 				100000000000000000000111 /* SourceHanSansCN-Normal.otf in Resources */,
 				10000000000000000000011B /* pangMenZhengDaoBiaoTiTi.ttf in Resources */,
