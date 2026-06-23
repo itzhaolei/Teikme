@@ -3,7 +3,7 @@ import UIKit
 final class OnboardingViewController: BaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
-        let hero = UIImageView(image: UIImage(named: "onboarding_hero_clean"))
+        let hero = UIImageView(image: UIImage(named: "guide_page_bg"))
         hero.contentMode = .scaleAspectFill
         view.addSubview(hero)
         hero.translatesAutoresizingMaskIntoConstraints = false
@@ -59,4 +59,3 @@ final class OnboardingViewController: BaseViewController {
         present(nav, animated: true)
     }
 }
-

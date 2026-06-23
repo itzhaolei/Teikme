@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "idiom" : "universal",
+      "scale" : "1x"
+    },
+    {
+      "filename" : "jimeng-2026-04-02-7429-将图片扩图为角色身穿黑色机车服、背靠赛博风格机车的场景，把头发、耳机、护目镜等绿....png@2x.png",
+      "idiom" : "universal",
+      "scale" : "2x"
+    },
+    {
+      "filename" : "jimeng-2026-04-02-7429-将图片扩图为角色身穿黑色机车服、背靠赛博风格机车的场景，把头发、耳机、护目镜等绿....png@3x.png",
+      "idiom" : "universal",
+      "scale" : "3x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
