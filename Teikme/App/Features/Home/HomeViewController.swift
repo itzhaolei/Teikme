@@ -52,7 +52,7 @@ final class HomeViewController: BaseViewController {
             hero.topAnchor.constraint(equalTo: content.topAnchor),
             hero.heightAnchor.constraint(equalTo: hero.widthAnchor, multiplier: 598.0 / 854.0),
             roomTitle.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
-            roomTitle.topAnchor.constraint(equalTo: hero.bottomAnchor, constant: -42),
+            roomTitle.topAnchor.constraint(equalTo: hero.bottomAnchor, constant: -32),
             roomsButton.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
             roomsButton.centerYAnchor.constraint(equalTo: roomTitle.centerYAnchor),
             roomsButton.widthAnchor.constraint(equalToConstant: 70),
