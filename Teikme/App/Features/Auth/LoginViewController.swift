@@ -175,7 +175,7 @@ private final class EULAConsentViewController: UIViewController {
         let agree = UIButton(type: .system)
         agree.setTitle("I agree", for: .normal)
         agree.setTitleColor(.black, for: .normal)
-        agree.titleLabel?.font = Theme.bodyFont(13, weight: .bold)
+        agree.titleLabel?.font = Theme.titleFont(13)
         agree.backgroundColor = .white
         agree.layer.cornerRadius = 3
         agree.addTarget(self, action: #selector(agreeTapped), for: .touchUpInside)
