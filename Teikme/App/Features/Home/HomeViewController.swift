@@ -83,13 +83,10 @@ final class HomeViewController: BaseViewController {
         let ai = titleLabel("AI CarFit", size: 21)
         let go = SlantButton(title: "GO")
         go.addTarget(self, action: #selector(openAI), for: .touchUpInside)
-        let bell = UIButton(type: .system)
-        bell.setBackgroundImage(UIImage(named: "画板 6"), for: .normal)
-        bell.addTarget(self, action: #selector(openMessages), for: .touchUpInside)
         let rider = UIImageView(image: UIImage(named: "motor_garage_scene_clean"))
         rider.contentMode = .scaleAspectFit
 
-        [bg, texture, logo, name, sub, ai, go, rider, bell].forEach {
+        [bg, texture, logo, name, sub, ai, go, rider].forEach {
             header.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -120,11 +117,7 @@ final class HomeViewController: BaseViewController {
             rider.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: 34),
             rider.bottomAnchor.constraint(equalTo: header.bottomAnchor, constant: 18),
             rider.widthAnchor.constraint(equalToConstant: 196),
-            rider.heightAnchor.constraint(equalToConstant: 206),
-            bell.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: -24),
-            bell.topAnchor.constraint(equalTo: header.topAnchor, constant: 82),
-            bell.widthAnchor.constraint(equalToConstant: 34),
-            bell.heightAnchor.constraint(equalToConstant: 34)
+            rider.heightAnchor.constraint(equalToConstant: 206)
         ])
         return header
     }
@@ -247,7 +240,6 @@ final class HomeViewController: BaseViewController {
     }
 
     @objc private func openAI() { UIApplication.shared.topNavigationController?.pushViewController(AIIntroViewController(), animated: true) }
-    @objc private func openMessages() { tabBarController?.selectedIndex = 1 }
     @objc private func openVoiceRoom() { UIApplication.shared.topNavigationController?.pushViewController(VoiceRoomViewController(), animated: true) }
     @objc private func openPostDetail() { UIApplication.shared.topNavigationController?.pushViewController(PostDetailViewController(), animated: true) }
 }
