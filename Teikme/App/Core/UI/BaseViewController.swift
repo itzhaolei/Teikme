@@ -117,7 +117,7 @@ class BaseViewController: UIViewController {
 
     @discardableResult
     func addTopNavigationBar(
-        title: String,
+        title: String? = nil,
         leftImage: UIImage? = nil,
         rightImage: UIImage? = nil,
         onLeftTap: (() -> Void)? = nil,

@@ -22,7 +22,7 @@ final class TopNavigationBar: UIView {
     private let onRightTap: (() -> Void)?
 
     init(
-        title: String,
+        title: String? = nil,
         leftImage: UIImage? = nil,
         rightImage: UIImage? = nil,
         onLeftTap: (() -> Void)? = nil,
@@ -34,8 +34,9 @@ final class TopNavigationBar: UIView {
         backgroundColor = .clear
 
         let titleLabel = UILabel()
-        titleLabel.attributedText = Theme.attributedTitle(title, size: 20)
+        titleLabel.attributedText = title.map { Theme.attributedTitle($0, size: 20) }
         titleLabel.textAlignment = .center
+        titleLabel.isHidden = title == nil
 
         let leftButton = makeButton(image: leftImage, action: #selector(leftTapped))
         let rightButton = makeButton(image: rightImage, action: #selector(rightTapped))

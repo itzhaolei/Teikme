@@ -11,7 +11,6 @@ final class HomeViewController: BaseViewController {
 
     private func build() {
         addTopNavigationBar(
-            title: "TEIKME",
             rightImage: UIImage(named: "画板 6"),
             onRightTap: { [weak self] in self?.tabBarController?.selectedIndex = 1 }
         )
