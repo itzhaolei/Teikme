@@ -73,7 +73,7 @@ final class HomeViewController: BaseViewController {
 
     private func heroHeader() -> UIView {
         let header = UIView()
-        header.backgroundColor = .black
+        header.backgroundColor = .white
         header.clipsToBounds = true
 
         let logo = LogoFlagView()
