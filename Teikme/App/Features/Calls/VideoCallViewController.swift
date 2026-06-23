@@ -35,6 +35,6 @@ final class VideoCallViewController: BaseViewController {
     }
 
     @objc private func endCall() {
-        navigationController?.popViewController(animated: true)
+        UIApplication.shared.topNavigationController?.popViewController(animated: true)
     }
 }

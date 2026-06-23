@@ -147,7 +147,7 @@ final class CreatePostViewController: BaseViewController {
         AppState.shared.localPosts = AppState.shared.localPosts + ["\(selectedCategory): \(caption)"]
         let alert = UIAlertController(title: "Post Saved", message: "Your post was added locally to this device.", preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default) { [weak self] _ in
-            self?.navigationController?.popViewController(animated: true)
+            UIApplication.shared.topNavigationController?.popViewController(animated: true)
         })
         present(alert, animated: true)
     }

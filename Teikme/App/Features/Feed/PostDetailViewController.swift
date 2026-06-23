@@ -58,6 +58,6 @@ final class PostDetailViewController: BaseViewController {
     }
 
     @objc private func openOtherProfile() {
-        navigationController?.pushViewController(OtherProfileViewController(), animated: true)
+        UIApplication.shared.topNavigationController?.pushViewController(OtherProfileViewController(), animated: true)
     }
 }

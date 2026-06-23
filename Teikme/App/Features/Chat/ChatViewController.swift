@@ -104,7 +104,7 @@ final class ChatViewController: BaseViewController {
     }
 
     @objc private func openVideo() {
-        navigationController?.pushViewController(VideoCallViewController(), animated: true)
+        UIApplication.shared.topNavigationController?.pushViewController(VideoCallViewController(), animated: true)
     }
 
     @objc private func openReport() {

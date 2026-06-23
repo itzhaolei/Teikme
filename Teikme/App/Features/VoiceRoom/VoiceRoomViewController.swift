@@ -69,6 +69,6 @@ final class VoiceRoomViewController: BaseViewController {
     }
 
     @objc private func openMore() {
-        navigationController?.pushViewController(GroupMoreViewController(), animated: true)
+        UIApplication.shared.topNavigationController?.pushViewController(GroupMoreViewController(), animated: true)
     }
 }

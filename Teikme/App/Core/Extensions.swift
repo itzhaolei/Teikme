@@ -50,9 +50,15 @@ extension UIApplication {
     @MainActor
     var topNavigationController: UINavigationController? {
         let root = connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.rootViewController
-        if let tab = root as? UITabBarController {
-            return tab.selectedViewController as? UINavigationController
+        if let nav = root as? UINavigationController {
+            return nav
         }
-        return root as? UINavigationController
+        if let tab = root as? UITabBarController {
+            if let selected = tab.selectedViewController {
+                return selected.navigationController
+            }
+            return nil
+        }
+        return (root?.presentedViewController as? UINavigationController) ?? root?.navigationController
     }
 }

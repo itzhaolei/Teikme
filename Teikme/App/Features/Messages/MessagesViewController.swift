@@ -119,5 +119,5 @@ final class MessagesViewController: BaseViewController {
         return row
     }
 
-    @objc private func openChat() { navigationController?.pushViewController(ChatViewController(), animated: true) }
+    @objc private func openChat() { UIApplication.shared.topNavigationController?.pushViewController(ChatViewController(), animated: true) }
 }

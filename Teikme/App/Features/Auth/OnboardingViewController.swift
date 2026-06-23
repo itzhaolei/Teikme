@@ -60,6 +60,6 @@ final class OnboardingViewController: BaseViewController {
     }
 
     @objc private func start() {
-        navigationController?.pushViewController(LoginViewController(), animated: true)
+        UIApplication.shared.topNavigationController?.pushViewController(LoginViewController(), animated: true)
     }
 }

@@ -52,15 +52,15 @@ final class SettingsViewController: BaseViewController {
     }
 
     @objc private func blocklist() {
-        navigationController?.pushViewController(BlocklistViewController(), animated: true)
+        UIApplication.shared.topNavigationController?.pushViewController(BlocklistViewController(), animated: true)
     }
 
     @objc private func userAgreement() {
-        navigationController?.pushViewController(AgreementViewController(kind: "User Agreement"), animated: true)
+        UIApplication.shared.topNavigationController?.pushViewController(AgreementViewController(kind: "User Agreement"), animated: true)
     }
 
     @objc private func privacyAgreement() {
-        navigationController?.pushViewController(AgreementViewController(kind: "Privacy Agreement"), animated: true)
+        UIApplication.shared.topNavigationController?.pushViewController(AgreementViewController(kind: "Privacy Agreement"), animated: true)
     }
 
     @objc private func logout() {
@@ -70,7 +70,11 @@ final class SettingsViewController: BaseViewController {
             confirmTitle: "Log Out",
             onConfirm: { [weak self] in
                 AppState.shared.isLoggedIn = false
-                self?.resetRoot(to: UINavigationController(rootViewController: OnboardingViewController()))
+                guard let window = UIApplication.shared.connectedScenes
+                    .compactMap({ ($0 as? UIWindowScene)?.keyWindow })
+                    .first,
+                    let nav = window.rootViewController as? UINavigationController else { return }
+                nav.setViewControllers([OnboardingViewController()], animated: true)
             }
         ), animated: false)
     }
@@ -84,7 +88,11 @@ final class SettingsViewController: BaseViewController {
                 AppState.shared.isLoggedIn = false
                 AppState.shared.walletBalance = 7890
                 AppState.shared.blockedUsers = []
-                self?.resetRoot(to: UINavigationController(rootViewController: OnboardingViewController()))
+                guard let window = UIApplication.shared.connectedScenes
+                    .compactMap({ ($0 as? UIWindowScene)?.keyWindow })
+                    .first,
+                    let nav = window.rootViewController as? UINavigationController else { return }
+                nav.setViewControllers([OnboardingViewController()], animated: true)
             }
         ), animated: false)
     }

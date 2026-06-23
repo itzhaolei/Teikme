@@ -106,10 +106,10 @@ final class ProfileViewController: BaseViewController {
         return card
     }
 
-    @objc private func openWallet() { navigationController?.pushViewController(WalletViewController(), animated: true) }
-    @objc private func openSettings() { navigationController?.pushViewController(SettingsViewController(), animated: true) }
-    @objc private func openFans() { navigationController?.pushViewController(FansViewController(), animated: true) }
-    @objc private func openEditProfile() { navigationController?.pushViewController(EditProfileViewController(), animated: true) }
+    @objc private func openWallet() { UIApplication.shared.topNavigationController?.pushViewController(WalletViewController(), animated: true) }
+    @objc private func openSettings() { UIApplication.shared.topNavigationController?.pushViewController(SettingsViewController(), animated: true) }
+    @objc private func openFans() { UIApplication.shared.topNavigationController?.pushViewController(FansViewController(), animated: true) }
+    @objc private func openEditProfile() { UIApplication.shared.topNavigationController?.pushViewController(EditProfileViewController(), animated: true) }
 }
 
 private extension HomeViewController {
@@ -208,7 +208,7 @@ final class EditProfileViewController: BaseViewController {
     }
 
     @objc private func saveTapped() {
-        navigationController?.popViewController(animated: true)
+        UIApplication.shared.topNavigationController?.popViewController(animated: true)
     }
 }
 
@@ -279,7 +279,7 @@ class ProfileLikeViewController: BaseViewController {
 
     @objc private func actionTapped() {
         if showEdit {
-            navigationController?.pushViewController(EditProfileViewController(), animated: true)
+            UIApplication.shared.topNavigationController?.pushViewController(EditProfileViewController(), animated: true)
         } else {
             presentInfo(title: "Followed", message: "Follow state updated locally.")
         }

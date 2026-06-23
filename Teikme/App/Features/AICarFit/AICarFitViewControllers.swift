@@ -65,7 +65,7 @@ final class AIIntroViewController: BaseViewController {
         ])
     }
 
-    @objc private func openForm() { navigationController?.pushViewController(AIFormViewController(), animated: true) }
+    @objc private func openForm() { UIApplication.shared.topNavigationController?.pushViewController(AIFormViewController(), animated: true) }
 }
 
 final class AIFormViewController: BaseViewController {
@@ -140,7 +140,7 @@ final class AIFormViewController: BaseViewController {
     @objc private func generate() {
         let model = modelInput?.effectiveText(default: "custom performance coupe") ?? "custom performance coupe"
         let style = styleInput?.effectiveText(default: "sport wheels, warm lighting and clean body kit") ?? "sport wheels, warm lighting and clean body kit"
-        navigationController?.pushViewController(AIResultViewController(model: model, style: style), animated: true)
+        UIApplication.shared.topNavigationController?.pushViewController(AIResultViewController(model: model, style: style), animated: true)
     }
 }
 

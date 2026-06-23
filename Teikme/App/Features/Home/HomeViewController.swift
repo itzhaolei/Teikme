@@ -247,8 +247,8 @@ final class HomeViewController: BaseViewController {
         return card
     }
 
-    @objc private func openAI() { navigationController?.pushViewController(AIIntroViewController(), animated: true) }
+    @objc private func openAI() { UIApplication.shared.topNavigationController?.pushViewController(AIIntroViewController(), animated: true) }
     @objc private func openMessages() { tabBarController?.selectedIndex = 1 }
-    @objc private func openVoiceRoom() { navigationController?.pushViewController(VoiceRoomViewController(), animated: true) }
-    @objc private func openPostDetail() { navigationController?.pushViewController(PostDetailViewController(), animated: true) }
+    @objc private func openVoiceRoom() { UIApplication.shared.topNavigationController?.pushViewController(VoiceRoomViewController(), animated: true) }
+    @objc private func openPostDetail() { UIApplication.shared.topNavigationController?.pushViewController(PostDetailViewController(), animated: true) }
 }

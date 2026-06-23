@@ -14,24 +14,19 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
     override func viewDidLoad() {
         super.viewDidLoad()
         viewControllers = [
-            navigation(HomeViewController()),
-            navigation(MessagesViewController()),
-            navigation(ProfileViewController())
+            HomeViewController(),
+            MessagesViewController(),
+            ProfileViewController()
         ]
         tabBar.isHidden = true
+        navigationController?.delegate = self
         setupCustomTab()
         selectTab(0)
+        viewControllers?.forEach { $0.view.backgroundColor = .clear }
     }
 
     override var selectedIndex: Int {
         didSet { updateSelection() }
-    }
-
-    private func navigation(_ controller: UIViewController) -> UINavigationController {
-        let nav = UINavigationController(rootViewController: controller)
-        nav.setNavigationBarHidden(true, animated: false)
-        nav.delegate = self
-        return nav
     }
 
     private func setupCustomTab() {
@@ -140,8 +135,10 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
     }
 
     private func updateTabVisibility(animated: Bool) {
-        guard let navigation = selectedViewController as? UINavigationController else { return }
-        let shouldHide = navigation.viewControllers.count > 1
+        let rootNav = UIApplication.shared.connectedScenes
+            .compactMap({ ($0 as? UIWindowScene)?.keyWindow })
+            .first?.rootViewController as? UINavigationController
+        let shouldHide = (rootNav?.viewControllers.count ?? 1) > 1
         let tabViews = [pill, centerCutout, plusHalo, homeButton, messageButton, plusButton]
         let changes = {
             tabViews.forEach {
