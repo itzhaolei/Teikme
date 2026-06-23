@@ -1,6 +1,6 @@
 import UIKit
 
-final class LoginViewController: BaseViewController {
+final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate {
     override var customBackButtonBackgroundColor: UIColor { .clear }
     override var customBackButtonSize: CGFloat { 40 }
 
@@ -11,6 +11,11 @@ final class LoginViewController: BaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+
+        let dismissKeyboardTap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+        dismissKeyboardTap.cancelsTouchesInView = false
+        dismissKeyboardTap.delegate = self
+        view.addGestureRecognizer(dismissKeyboardTap)
 
         let title = titleLabel("Welcome to Teikme", size: 23)
         let email = label("Email")
@@ -93,6 +98,21 @@ final class LoginViewController: BaseViewController {
         hasAgreed = agreed
         agreementButton.setImage(UIImage(systemName: agreed ? "record.circle" : "circle"), for: .normal)
         agreementButton.tintColor = agreed ? Theme.orange : .white
+    }
+
+    @objc private func dismissKeyboard() {
+        view.endEditing(true)
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        var touchedView: UIView? = touch.view
+        while let currentView = touchedView {
+            if currentView is UIControl || currentView is UITextField {
+                return false
+            }
+            touchedView = currentView.superview
+        }
+        return true
     }
 
     @objc private func loginTapped() {
