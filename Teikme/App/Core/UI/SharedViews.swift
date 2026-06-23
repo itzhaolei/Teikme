@@ -31,7 +31,7 @@ final class TopNavigationBar: UIView {
         self.onLeftTap = onLeftTap
         self.onRightTap = onRightTap
         super.init(frame: .zero)
-        backgroundColor = .black
+        backgroundColor = .clear
 
         let titleLabel = UILabel()
         titleLabel.attributedText = Theme.attributedTitle(title, size: 20)
