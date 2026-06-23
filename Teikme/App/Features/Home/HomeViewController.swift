@@ -161,7 +161,7 @@ final class HomeViewController: BaseViewController {
             image.bottomAnchor.constraint(equalTo: button.bottomAnchor),
             titleLabel.centerXAnchor.constraint(equalTo: button.centerXAnchor),
             titleLabel.centerYAnchor.constraint(equalTo: button.centerYAnchor, constant: -4),
-            join.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -20),
+            join.centerXAnchor.constraint(equalTo: button.centerXAnchor),
             join.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: -16),
             join.widthAnchor.constraint(equalToConstant: 92),
             join.heightAnchor.constraint(equalToConstant: 34)
