@@ -9,68 +9,94 @@ final class ProfileViewController: BaseViewController {
             rightImage: UIImage(named: "profile_settings_icon")?.withRenderingMode(.alwaysOriginal),
             onRightTap: { [weak self] in self?.openSettings() }
         )
-        let header = UIImageView(image: UIImage(named: "rider_scene_clean"))
-        header.contentMode = .scaleAspectFill
-        header.alpha = 0.68
-        view.addSubview(header)
-        header.translatesAutoresizingMaskIntoConstraints = false
-        addLogo()
 
-        let avatar = UIImageView(image: UIImage(named: "onboarding_hero_clean"))
+        let scrollView = UIScrollView()
+        scrollView.showsVerticalScrollIndicator = false
+        scrollView.contentInsetAdjustmentBehavior = .never
+        scrollView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 120, right: 0)
+        view.addSubview(scrollView)
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+
+        let contentView = UIView()
+        scrollView.addSubview(contentView)
+        contentView.translatesAutoresizingMaskIntoConstraints = false
+
+        let avatar = UIImageView(image: UIImage(named: "nolly_avatar"))
         avatar.contentMode = .scaleAspectFill
         avatar.layer.cornerRadius = 44
         avatar.clipsToBounds = true
         let name = titleLabel("Cylith", size: 24)
-        let stats = UIButton(type: .system)
-        stats.setTitle("12 Following        123 Followers", for: .normal)
-        stats.setTitleColor(.white, for: .normal)
-        stats.titleLabel?.font = Theme.bodyFont(16)
-        stats.contentHorizontalAlignment = .left
-        stats.addTarget(self, action: #selector(openFans), for: .touchUpInside)
+        let stats = statsLabel()
+        stats.isUserInteractionEnabled = true
+        stats.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openFans)))
         let bio = bodyLabel("Dedicated to turning stock rides into\nhigh-performance, custom creations.", size: 16, color: .white, lines: 2)
-        let edit = SlantButton(title: "Edit")
-        edit.addTarget(self, action: #selector(openEditProfile), for: .touchUpInside)
         let wallet = walletCard()
         let works = titleLabel("Works", size: 16)
+        let worksIndicator = UIImageView(image: UIImage(named: "category_indicator"))
+        worksIndicator.contentMode = .scaleAspectFit
         let post = HomeViewController().postCardForProfile()
 
-        [avatar, name, stats, edit, bio, wallet, works, post].forEach {
-            view.addSubview($0)
+        [avatar, name, stats, bio, wallet, works, worksIndicator, post].forEach {
+            contentView.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
 
         NSLayoutConstraint.activate([
-            header.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            header.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            header.topAnchor.constraint(equalTo: view.topAnchor),
-            header.heightAnchor.constraint(equalToConstant: 305),
-            avatar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            avatar.topAnchor.constraint(equalTo: view.topAnchor, constant: 224),
+            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            scrollView.topAnchor.constraint(equalTo: view.topAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            contentView.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
+            contentView.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
+            contentView.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+            contentView.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
+            contentView.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
+            avatar.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            avatar.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 224),
             avatar.widthAnchor.constraint(equalToConstant: 88),
             avatar.heightAnchor.constraint(equalToConstant: 88),
             name.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 18),
             name.centerYAnchor.constraint(equalTo: avatar.centerYAnchor, constant: -2),
-            edit.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            edit.centerYAnchor.constraint(equalTo: name.centerYAnchor),
-            edit.widthAnchor.constraint(equalToConstant: 72),
-            edit.heightAnchor.constraint(equalToConstant: 34),
-            stats.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            stats.topAnchor.constraint(equalTo: avatar.bottomAnchor, constant: 20),
+            stats.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            stats.topAnchor.constraint(equalTo: avatar.bottomAnchor, constant: 17),
+            stats.heightAnchor.constraint(equalToConstant: 20),
             bio.leadingAnchor.constraint(equalTo: stats.leadingAnchor),
-            bio.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            bio.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
             bio.topAnchor.constraint(equalTo: stats.bottomAnchor, constant: 18),
-            wallet.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            wallet.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            wallet.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            wallet.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
             wallet.topAnchor.constraint(equalTo: bio.bottomAnchor, constant: 18),
             wallet.heightAnchor.constraint(equalToConstant: 98),
-            works.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            works.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
             works.topAnchor.constraint(equalTo: wallet.bottomAnchor, constant: 26),
-            post.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            post.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            worksIndicator.leadingAnchor.constraint(equalTo: works.leadingAnchor),
+            worksIndicator.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 4),
+            worksIndicator.widthAnchor.constraint(equalToConstant: 78),
+            worksIndicator.heightAnchor.constraint(equalToConstant: 9),
+            post.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            post.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
             post.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 20),
-            post.heightAnchor.constraint(equalToConstant: 250)
+            post.heightAnchor.constraint(equalToConstant: 292),
+            post.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
         ])
         wallet.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openWallet)))
+    }
+
+    private func statsLabel() -> UILabel {
+        let label = UILabel()
+        let text = NSMutableAttributedString(
+            string: "12 Following        123 Followers",
+            attributes: [
+                .font: Theme.bodyFont(16),
+                .foregroundColor: UIColor.white
+            ]
+        )
+        text.addAttributes([.font: Theme.titleFont(16)], range: NSRange(location: 0, length: 2))
+        if let range = text.string.range(of: "123") {
+            text.addAttributes([.font: Theme.titleFont(16)], range: NSRange(range, in: text.string))
+        }
+        label.attributedText = text
+        return label
     }
 
     private func walletCard() -> UIView {
@@ -78,11 +104,15 @@ final class ProfileViewController: BaseViewController {
         card.backgroundColor = .black
         card.layer.cornerRadius = 4
         card.clipsToBounds = true
-        let label = titleLabel("Credits\n\(AppState.shared.walletBalance)", size: 20, lines: 2)
+        let label = titleLabel("Wallet\n\(AppState.shared.walletBalance)", size: 20, lines: 2)
         let arrow = CheckeredArrowView()
-        let diamond = UIImageView(image: UIImage(named: "rider_portrait"))
-        diamond.contentMode = .scaleAspectFit
-        [label, arrow, diamond].forEach {
+        let orangeCircle = UIView()
+        orangeCircle.backgroundColor = Theme.orange
+        orangeCircle.layer.cornerRadius = 73
+        orangeCircle.layer.borderWidth = 1.2
+        orangeCircle.layer.borderColor = Theme.orange.cgColor
+        let diamond = FacetedDiamondView()
+        [label, arrow, orangeCircle, diamond].forEach {
             card.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -93,10 +123,14 @@ final class ProfileViewController: BaseViewController {
             arrow.bottomAnchor.constraint(equalTo: label.bottomAnchor, constant: -8),
             arrow.widthAnchor.constraint(equalToConstant: 70),
             arrow.heightAnchor.constraint(equalToConstant: 28),
-            diamond.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: 26),
-            diamond.centerYAnchor.constraint(equalTo: card.centerYAnchor, constant: 8),
-            diamond.widthAnchor.constraint(equalToConstant: 160),
-            diamond.heightAnchor.constraint(equalToConstant: 110)
+            orangeCircle.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: 54),
+            orangeCircle.topAnchor.constraint(equalTo: card.topAnchor, constant: 7),
+            orangeCircle.widthAnchor.constraint(equalToConstant: 146),
+            orangeCircle.heightAnchor.constraint(equalToConstant: 146),
+            diamond.centerXAnchor.constraint(equalTo: orangeCircle.centerXAnchor, constant: -18),
+            diamond.topAnchor.constraint(equalTo: card.topAnchor, constant: 7),
+            diamond.widthAnchor.constraint(equalToConstant: 64),
+            diamond.heightAnchor.constraint(equalToConstant: 82)
         ])
         return card
     }
@@ -112,21 +146,46 @@ private extension HomeViewController {
         let card = UIView()
         card.backgroundColor = .black
         card.clipsToBounds = true
-        let image = UIImageView(image: UIImage(named: "rider_scene_clean"))
+        let image = UIImageView(image: UIImage(named: "room_modders_background"))
         image.contentMode = .scaleAspectFill
-        let caption = bodyLabel("When performance meets luxury - the\nultimate car upgrade.", size: 15, color: .white, lines: 2)
-        [image, caption].forEach {
+        image.clipsToBounds = true
+        let moreButton = UIButton(type: .custom)
+        moreButton.backgroundColor = .black
+        moreButton.layer.cornerRadius = 16
+        moreButton.clipsToBounds = true
+        let pause = UIView()
+        pause.backgroundColor = Theme.orange
+        let pause2 = UIView()
+        pause2.backgroundColor = Theme.orange
+        let caption = bodyLabel("When performance meets luxury – the\nultimate car upgrade.", size: 15, color: .white, lines: 2)
+        [image, caption, moreButton].forEach {
             card.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        [pause, pause2].forEach {
+            moreButton.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         NSLayoutConstraint.activate([
             image.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
             image.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
             image.topAnchor.constraint(equalTo: card.topAnchor, constant: 16),
-            image.heightAnchor.constraint(equalToConstant: 152),
+            image.heightAnchor.constraint(equalToConstant: 160),
+            moreButton.trailingAnchor.constraint(equalTo: image.trailingAnchor, constant: -34),
+            moreButton.bottomAnchor.constraint(equalTo: image.bottomAnchor, constant: 16),
+            moreButton.widthAnchor.constraint(equalToConstant: 32),
+            moreButton.heightAnchor.constraint(equalToConstant: 32),
+            pause.trailingAnchor.constraint(equalTo: moreButton.centerXAnchor, constant: -2),
+            pause.centerYAnchor.constraint(equalTo: moreButton.centerYAnchor),
+            pause.widthAnchor.constraint(equalToConstant: 3),
+            pause.heightAnchor.constraint(equalToConstant: 8),
+            pause2.leadingAnchor.constraint(equalTo: moreButton.centerXAnchor, constant: 2),
+            pause2.centerYAnchor.constraint(equalTo: moreButton.centerYAnchor),
+            pause2.widthAnchor.constraint(equalToConstant: 3),
+            pause2.heightAnchor.constraint(equalToConstant: 8),
             caption.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
             caption.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
-            caption.topAnchor.constraint(equalTo: image.bottomAnchor, constant: 14)
+            caption.topAnchor.constraint(equalTo: image.bottomAnchor, constant: 16)
         ])
         return card
     }
