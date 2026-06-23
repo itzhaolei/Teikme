@@ -17,6 +17,31 @@ final class GradientBackgroundView: UIView {
     }
 }
 
+final class ProfileHeaderGradientView: UIView {
+    override class var layerClass: AnyClass { CAGradientLayer.self }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        backgroundColor = .clear
+
+        let edgeColor = UIColor(red: 127.0 / 255.0, green: 123.0 / 255.0, blue: 106.0 / 255.0, alpha: 1)
+        let gradient = layer as! CAGradientLayer
+        gradient.colors = [
+            edgeColor.cgColor,
+            edgeColor.withAlphaComponent(0).cgColor,
+            edgeColor.cgColor
+        ]
+        gradient.locations = [0, 0.5, 1]
+        gradient.startPoint = CGPoint(x: 0.5, y: 0)
+        gradient.endPoint = CGPoint(x: 0.5, y: 1)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
 final class TopNavigationBar: UIView {
     private let onLeftTap: (() -> Void)?
     private let onRightTap: (() -> Void)?

@@ -24,6 +24,7 @@ final class ProfileViewController: BaseViewController {
         let headerBackground = UIImageView(image: UIImage(named: "profile_header_background"))
         headerBackground.contentMode = .scaleAspectFill
         headerBackground.clipsToBounds = true
+        let headerGradient = ProfileHeaderGradientView()
         let avatar = UIImageView(image: UIImage(named: "nolly_avatar"))
         avatar.contentMode = .scaleAspectFill
         avatar.layer.cornerRadius = 44
@@ -46,7 +47,7 @@ final class ProfileViewController: BaseViewController {
             self?.openPostDetail()
         }
 
-        [headerBackground, avatar, name, stats, bio, wallet, works, worksIndicator, post].forEach {
+        [headerBackground, headerGradient, avatar, name, stats, bio, wallet, works, worksIndicator, post].forEach {
             contentView.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -65,6 +66,10 @@ final class ProfileViewController: BaseViewController {
             headerBackground.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             headerBackground.topAnchor.constraint(equalTo: contentView.topAnchor),
             headerBackground.heightAnchor.constraint(equalToConstant: 279),
+            headerGradient.leadingAnchor.constraint(equalTo: headerBackground.leadingAnchor),
+            headerGradient.trailingAnchor.constraint(equalTo: headerBackground.trailingAnchor),
+            headerGradient.topAnchor.constraint(equalTo: headerBackground.topAnchor),
+            headerGradient.bottomAnchor.constraint(equalTo: headerBackground.bottomAnchor),
             avatar.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
             avatar.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 224),
             avatar.widthAnchor.constraint(equalToConstant: 88),
