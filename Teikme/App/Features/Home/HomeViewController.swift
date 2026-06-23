@@ -17,6 +17,7 @@ final class HomeViewController: BaseViewController {
         view.addSubview(scroll)
         scroll.addSubview(content)
         scroll.showsVerticalScrollIndicator = false
+        scroll.contentInsetAdjustmentBehavior = .never
         scroll.translatesAutoresizingMaskIntoConstraints = false
         content.translatesAutoresizingMaskIntoConstraints = false
 
