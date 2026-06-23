@@ -34,7 +34,14 @@ final class ProfileViewController: BaseViewController {
         let works = titleLabel("Works", size: 16)
         let worksIndicator = UIImageView(image: UIImage(named: "category_indicator"))
         worksIndicator.contentMode = .scaleAspectFit
-        let post = HomeViewController().postCardForProfile()
+        let post = FeedPostCardView(
+            imageName: "works_first_cover",
+            author: "Nolly",
+            caption: "When performance meets luxury – the ultimate car upgrade. 🔧✨",
+            likes: 123
+        ) { [weak self] in
+            self?.openPostDetail()
+        }
 
         [avatar, name, stats, bio, wallet, works, worksIndicator, post].forEach {
             contentView.addSubview($0)
@@ -76,7 +83,7 @@ final class ProfileViewController: BaseViewController {
             post.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
             post.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
             post.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 20),
-            post.heightAnchor.constraint(equalToConstant: 292),
+            post.heightAnchor.constraint(equalToConstant: 326),
             post.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
         ])
         wallet.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openWallet)))
@@ -139,55 +146,9 @@ final class ProfileViewController: BaseViewController {
     @objc private func openSettings() { UIApplication.shared.topNavigationController?.pushViewController(SettingsViewController(), animated: true) }
     @objc private func openFans() { UIApplication.shared.topNavigationController?.pushViewController(FansViewController(), animated: true) }
     @objc private func openEditProfile() { UIApplication.shared.topNavigationController?.pushViewController(EditProfileViewController(), animated: true) }
-}
 
-private extension HomeViewController {
-    func postCardForProfile() -> UIView {
-        let card = UIView()
-        card.backgroundColor = .black
-        card.clipsToBounds = true
-        let image = UIImageView(image: UIImage(named: "room_modders_background"))
-        image.contentMode = .scaleAspectFill
-        image.clipsToBounds = true
-        let moreButton = UIButton(type: .custom)
-        moreButton.backgroundColor = .black
-        moreButton.layer.cornerRadius = 16
-        moreButton.clipsToBounds = true
-        let pause = UIView()
-        pause.backgroundColor = Theme.orange
-        let pause2 = UIView()
-        pause2.backgroundColor = Theme.orange
-        let caption = bodyLabel("When performance meets luxury – the\nultimate car upgrade.", size: 15, color: .white, lines: 2)
-        [image, caption, moreButton].forEach {
-            card.addSubview($0)
-            $0.translatesAutoresizingMaskIntoConstraints = false
-        }
-        [pause, pause2].forEach {
-            moreButton.addSubview($0)
-            $0.translatesAutoresizingMaskIntoConstraints = false
-        }
-        NSLayoutConstraint.activate([
-            image.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
-            image.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
-            image.topAnchor.constraint(equalTo: card.topAnchor, constant: 16),
-            image.heightAnchor.constraint(equalToConstant: 160),
-            moreButton.trailingAnchor.constraint(equalTo: image.trailingAnchor, constant: -34),
-            moreButton.bottomAnchor.constraint(equalTo: image.bottomAnchor, constant: 16),
-            moreButton.widthAnchor.constraint(equalToConstant: 32),
-            moreButton.heightAnchor.constraint(equalToConstant: 32),
-            pause.trailingAnchor.constraint(equalTo: moreButton.centerXAnchor, constant: -2),
-            pause.centerYAnchor.constraint(equalTo: moreButton.centerYAnchor),
-            pause.widthAnchor.constraint(equalToConstant: 3),
-            pause.heightAnchor.constraint(equalToConstant: 8),
-            pause2.leadingAnchor.constraint(equalTo: moreButton.centerXAnchor, constant: 2),
-            pause2.centerYAnchor.constraint(equalTo: moreButton.centerYAnchor),
-            pause2.widthAnchor.constraint(equalToConstant: 3),
-            pause2.heightAnchor.constraint(equalToConstant: 8),
-            caption.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
-            caption.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
-            caption.topAnchor.constraint(equalTo: image.bottomAnchor, constant: 16)
-        ])
-        return card
+    @objc private func openPostDetail() {
+        UIApplication.shared.topNavigationController?.pushViewController(PostDetailViewController(), animated: true)
     }
 }
 final class FansViewController: BasicListViewController {

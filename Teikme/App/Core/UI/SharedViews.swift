@@ -76,6 +76,91 @@ final class TopNavigationBar: UIView {
     @objc private func rightTapped() { onRightTap?() }
 }
 
+final class FeedPostCardView: UIControl {
+    private let imageView = UIImageView()
+    private let captionLabel = UILabel()
+    private let avatarView = UIImageView()
+    private let authorLabel = UILabel()
+    private let likeIcon = UIImageView(image: UIImage(systemName: "hand.thumbsup.fill"))
+    private let likesLabel = UILabel()
+    private let onTap: (() -> Void)?
+
+    init(imageName: String, author: String, caption: String, likes: Int, onTap: (() -> Void)? = nil) {
+        self.onTap = onTap
+        super.init(frame: .zero)
+        backgroundColor = .black
+        clipsToBounds = true
+        addTarget(self, action: #selector(cardTapped), for: .touchUpInside)
+
+        imageView.image = UIImage(named: imageName)
+        imageView.contentMode = .scaleAspectFill
+        imageView.clipsToBounds = true
+
+        captionLabel.text = caption
+        captionLabel.textColor = .white
+        captionLabel.font = Theme.bodyFont(15)
+        captionLabel.numberOfLines = 2
+
+        avatarView.image = UIImage(named: "nolly_avatar")
+        avatarView.contentMode = .scaleAspectFill
+        avatarView.layer.cornerRadius = 12
+        avatarView.clipsToBounds = true
+
+        authorLabel.text = author
+        authorLabel.textColor = .white
+        authorLabel.font = Theme.bodyFont(15)
+
+        likeIcon.tintColor = Theme.orange
+        likeIcon.contentMode = .scaleAspectFit
+
+        likesLabel.text = "\(likes)"
+        likesLabel.textColor = .white
+        likesLabel.font = Theme.bodyFont(15)
+        likesLabel.textAlignment = .right
+
+        [imageView, captionLabel, avatarView, authorLabel, likeIcon, likesLabel].forEach {
+            addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            imageView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
+            imageView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            imageView.topAnchor.constraint(equalTo: topAnchor, constant: 16),
+            imageView.heightAnchor.constraint(equalToConstant: 205),
+
+            captionLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
+            captionLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            captionLabel.topAnchor.constraint(equalTo: imageView.bottomAnchor, constant: 12),
+
+            avatarView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
+            avatarView.centerYAnchor.constraint(equalTo: authorLabel.centerYAnchor),
+            avatarView.widthAnchor.constraint(equalToConstant: 24),
+            avatarView.heightAnchor.constraint(equalToConstant: 24),
+
+            authorLabel.leadingAnchor.constraint(equalTo: avatarView.trailingAnchor, constant: 8),
+            authorLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -22),
+
+            likeIcon.leadingAnchor.constraint(greaterThanOrEqualTo: authorLabel.trailingAnchor, constant: 16),
+            likeIcon.centerYAnchor.constraint(equalTo: authorLabel.centerYAnchor),
+            likeIcon.widthAnchor.constraint(equalToConstant: 22),
+            likeIcon.heightAnchor.constraint(equalToConstant: 22),
+
+            likesLabel.leadingAnchor.constraint(equalTo: likeIcon.trailingAnchor, constant: 6),
+            likesLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            likesLabel.centerYAnchor.constraint(equalTo: likeIcon.centerYAnchor)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    @objc private func cardTapped() {
+        onTap?()
+    }
+}
+
 final class SlantButton: UIButton {
     var slant: CGFloat = 18
     var showsInnerLine = false { didSet { setNeedsLayout() } }
