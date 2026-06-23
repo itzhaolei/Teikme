@@ -12,6 +12,11 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        let topBackground = UIImageView(image: UIImage(named: "分组 1"))
+        topBackground.contentMode = .scaleAspectFit
+        view.addSubview(topBackground)
+        topBackground.translatesAutoresizingMaskIntoConstraints = false
+
         let dismissKeyboardTap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
         dismissKeyboardTap.cancelsTouchesInView = false
         dismissKeyboardTap.delegate = self
@@ -49,6 +54,10 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
         login.translatesAutoresizingMaskIntoConstraints = false
 
         NSLayoutConstraint.activate([
+            topBackground.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            topBackground.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            topBackground.topAnchor.constraint(equalTo: view.topAnchor),
+            topBackground.heightAnchor.constraint(equalTo: topBackground.widthAnchor, multiplier: 598.0 / 854.0),
             form.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             form.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             form.topAnchor.constraint(equalTo: view.topAnchor, constant: 140),
