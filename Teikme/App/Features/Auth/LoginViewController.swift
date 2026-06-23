@@ -6,15 +6,15 @@ final class LoginViewController: BaseViewController {
 
     private let agreementButton = UIButton(type: .system)
     private var hasAgreed = false
+    private lazy var emailInput = inputField("Enter email address")
+    private lazy var passwordInput = inputField("Enter password")
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
         let title = titleLabel("Welcome to Teikme", size: 23)
         let email = label("Email")
-        let emailInput = inputField("Enter email address")
         let password = label("Password")
-        let passwordInput = inputField("Enter password")
         passwordInput.isSecureTextEntry = true
 
         let form = UIStackView(arrangedSubviews: [title, email, emailInput, password, passwordInput])
@@ -96,6 +96,12 @@ final class LoginViewController: BaseViewController {
     }
 
     @objc private func loginTapped() {
+        let email = emailInput.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let password = passwordInput.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !email.isEmpty, !password.isEmpty else {
+            presentInfo(title: "Missing Information", message: "Please enter your email address and password.")
+            return
+        }
         guard hasAgreed else {
             presentInfo(title: "Agreement Required", message: "Please agree to the terms before login.")
             return
