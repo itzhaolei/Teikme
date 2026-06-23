@@ -128,6 +128,9 @@ private final class EULAConsentViewController: UIViewController {
         blur.translatesAutoresizingMaskIntoConstraints = false
 
         let sheet = GradientBackgroundView()
+        sheet.layer.cornerRadius = 4
+        sheet.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+        sheet.clipsToBounds = true
         view.addSubview(sheet)
         sheet.translatesAutoresizingMaskIntoConstraints = false
 
