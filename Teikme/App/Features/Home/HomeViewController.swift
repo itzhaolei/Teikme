@@ -250,7 +250,7 @@ final class HomeViewController: BaseViewController {
 private final class CategorySelectorView: UIView {
     private let titles: [String]
     private let onSelection: (Int) -> Void
-    private let indicator = UIImageView(image: UIImage(named: "画板 11"))
+    private let indicator = UIImageView()
     private var buttons: [UIButton] = []
     private var selectedIndex = 0
 
@@ -260,7 +260,11 @@ private final class CategorySelectorView: UIView {
         super.init(frame: .zero)
 
         addSubview(indicator)
-        indicator.contentMode = .scaleAspectFit
+        indicator.image = UIImage(named: "画板 11")?.resizableImage(
+            withCapInsets: UIEdgeInsets(top: 0, left: 48, bottom: 0, right: 30),
+            resizingMode: .stretch
+        )
+        indicator.contentMode = .scaleToFill
 
         titles.enumerated().forEach { index, title in
             let button = UIButton(type: .system)
@@ -285,6 +289,7 @@ private final class CategorySelectorView: UIView {
         let remainingWidth = (bounds.width - selectedWidth) / CGFloat(max(titles.count - 1, 1))
         var itemX: CGFloat = 0
         var selectedFrame = CGRect.zero
+        var selectedButton: UIButton?
         for button in buttons {
             let itemWidth = button.tag == selectedIndex ? selectedWidth : remainingWidth
             button.frame = CGRect(x: itemX, y: 0, width: itemWidth, height: 34)
@@ -292,13 +297,20 @@ private final class CategorySelectorView: UIView {
             button.contentEdgeInsets = button.tag == selectedIndex
                 ? UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 0)
                 : .zero
-            if button.tag == selectedIndex { selectedFrame = button.frame }
+            if button.tag == selectedIndex {
+                selectedFrame = button.frame
+                selectedButton = button
+            }
             itemX += itemWidth
         }
-        let indicatorWidth: CGFloat = 78
+        selectedButton?.layoutIfNeeded()
+        let textFrame = selectedButton.flatMap { button in
+            button.titleLabel.map { button.convert($0.frame, to: self) }
+        } ?? selectedFrame
+        let indicatorWidth = max(78, textFrame.width + 30)
         let indicatorHeight: CGFloat = 9
         indicator.frame = CGRect(
-            x: selectedFrame.midX - indicatorWidth / 2 - 10,
+            x: textFrame.minX + 5,
             y: bounds.height - indicatorHeight - 10,
             width: indicatorWidth,
             height: indicatorHeight
