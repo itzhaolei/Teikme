@@ -3,6 +3,8 @@ import UIKit
 final class HomeViewController: BaseViewController {
     private let scroll = UIScrollView()
     private let content = UIView()
+    private let categoryContent = UIView()
+    private var categoryCard: UIView?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -27,12 +29,12 @@ final class HomeViewController: BaseViewController {
         roomsButton.setBackgroundImage(UIImage(named: "分组 2"), for: .normal)
         roomsButton.addTarget(self, action: #selector(openVoiceRoom), for: .touchUpInside)
         let rooms = horizontalRooms()
-        let categories = categoryTabs()
-        let post = AppState.shared.isBlocked("Nolly")
-            ? blockedContentCard(message: "Content from a blocked rider is hidden.")
-            : postCard(imageName: "rider_scene_clean", author: "Nolly", caption: "When performance meets luxury - the ultimate car upgrade. 🔧✨", likes: 123)
+        let categories = CategorySelectorView(
+            titles: ["Trends", "Appearance", "Interior"],
+            onSelection: { [weak self] index in self?.refreshCategoryContent(for: index) }
+        )
 
-        [hero, roomTitle, roomsButton, rooms, categories, post].forEach {
+        [hero, roomTitle, roomsButton, rooms, categories, categoryContent].forEach {
             content.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -65,12 +67,13 @@ final class HomeViewController: BaseViewController {
             categories.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
             categories.topAnchor.constraint(equalTo: rooms.bottomAnchor, constant: 24),
             categories.heightAnchor.constraint(equalToConstant: 34),
-            post.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
-            post.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
-            post.topAnchor.constraint(equalTo: categories.bottomAnchor, constant: 12),
-            post.heightAnchor.constraint(equalToConstant: 326),
-            post.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -102)
+            categoryContent.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
+            categoryContent.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
+            categoryContent.topAnchor.constraint(equalTo: categories.bottomAnchor, constant: 12),
+            categoryContent.heightAnchor.constraint(equalToConstant: 326),
+            categoryContent.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -102)
         ])
+        refreshCategoryContent(for: 0)
     }
 
     private func heroHeader() -> UIView {
@@ -169,15 +172,24 @@ final class HomeViewController: BaseViewController {
         return button
     }
 
-    private func categoryTabs() -> UIStackView {
-        let stack = UIStackView()
-        stack.distribution = .fillEqually
-        ["Trends", "Appearance", "Interior"].enumerated().forEach { index, title in
-            let label = titleLabel(title, size: index == 0 ? 15 : 17)
-            label.textColor = .white
-            stack.addArrangedSubview(label)
-        }
-        return stack
+    private func refreshCategoryContent(for index: Int) {
+        categoryCard?.removeFromSuperview()
+        let categories = [
+            ("分组 5", "Trends", "A track-focused ride built for the weekend. 🏍️", 123),
+            ("rider_scene_clean", "Appearance", "Shape, paint and stance — make it yours.", 86),
+            ("bike_detail", "Interior", "Every detail is tuned for the rider.", 54)
+        ]
+        let category = categories[index]
+        let card = postCard(imageName: category.0, author: category.1, caption: category.2, likes: category.3)
+        categoryContent.addSubview(card)
+        card.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            card.leadingAnchor.constraint(equalTo: categoryContent.leadingAnchor),
+            card.trailingAnchor.constraint(equalTo: categoryContent.trailingAnchor),
+            card.topAnchor.constraint(equalTo: categoryContent.topAnchor),
+            card.bottomAnchor.constraint(equalTo: categoryContent.bottomAnchor)
+        ])
+        categoryCard = card
     }
 
     private func postCard(imageName: String, author: String, caption: String, likes: Int) -> UIView {
@@ -233,4 +245,65 @@ final class HomeViewController: BaseViewController {
     @objc private func openAI() { UIApplication.shared.topNavigationController?.pushViewController(AIIntroViewController(), animated: true) }
     @objc private func openVoiceRoom() { UIApplication.shared.topNavigationController?.pushViewController(VoiceRoomViewController(), animated: true) }
     @objc private func openPostDetail() { UIApplication.shared.topNavigationController?.pushViewController(PostDetailViewController(), animated: true) }
+}
+
+private final class CategorySelectorView: UIView {
+    private let titles: [String]
+    private let onSelection: (Int) -> Void
+    private let indicator = UIView()
+    private var selectedIndex = 0
+
+    init(titles: [String], onSelection: @escaping (Int) -> Void) {
+        self.titles = titles
+        self.onSelection = onSelection
+        super.init(frame: .zero)
+
+        let stack = UIStackView()
+        stack.axis = .horizontal
+        stack.distribution = .fillEqually
+        addSubview(stack)
+        addSubview(indicator)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        indicator.backgroundColor = Theme.orange
+        indicator.layer.cornerRadius = 1.5
+
+        titles.enumerated().forEach { index, title in
+            let button = UIButton(type: .system)
+            button.tag = index
+            button.setTitle(title, for: .normal)
+            button.setTitleColor(index == 0 ? .white : UIColor.white.withAlphaComponent(0.62), for: .normal)
+            button.titleLabel?.font = Theme.titleFont(16)
+            button.addTarget(self, action: #selector(categoryTapped(_:)), for: .touchUpInside)
+            stack.addArrangedSubview(button)
+        }
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
+            stack.topAnchor.constraint(equalTo: topAnchor),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard !titles.isEmpty else { return }
+        let width = bounds.width / CGFloat(titles.count)
+        indicator.frame = CGRect(x: width * CGFloat(selectedIndex), y: bounds.height - 3, width: width, height: 3)
+    }
+
+    @objc private func categoryTapped(_ sender: UIButton) {
+        selectedIndex = sender.tag
+        for case let button as UIButton in subviews.compactMap({ $0 as? UIStackView }).flatMap(\.arrangedSubviews) {
+            button.setTitleColor(button.tag == selectedIndex ? .white : UIColor.white.withAlphaComponent(0.62), for: .normal)
+        }
+        UIView.animate(withDuration: 0.2) {
+            self.setNeedsLayout()
+            self.layoutIfNeeded()
+        }
+        onSelection(selectedIndex)
+    }
 }
