@@ -123,6 +123,7 @@ private final class EULAConsentViewController: UIViewController {
 
         let blur = UIVisualEffectView(effect: UIBlurEffect(style: .systemChromeMaterialDark))
         blur.alpha = 0.8
+        blur.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(cancelTapped)))
         view.addSubview(blur)
         blur.translatesAutoresizingMaskIntoConstraints = false
 
