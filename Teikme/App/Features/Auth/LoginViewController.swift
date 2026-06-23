@@ -133,6 +133,10 @@ private final class EULAConsentViewController: UIViewController {
         let title = UILabel()
         title.attributedText = Theme.attributedTitle("EULA", size: 20)
         title.textAlignment = .center
+
+        let scrollView = UIScrollView()
+        scrollView.alwaysBounceVertical = true
+
         let message = UILabel()
         message.text = """
         Welcome to Teikme! To make a better place, the following content is not allowed in the app in particular.
@@ -167,10 +171,12 @@ private final class EULAConsentViewController: UIViewController {
         agree.layer.cornerRadius = 3
         agree.addTarget(self, action: #selector(agreeTapped), for: .touchUpInside)
 
-        [title, message, close, agree].forEach {
+        [title, scrollView, close, agree].forEach {
             sheet.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
+        scrollView.addSubview(message)
+        message.translatesAutoresizingMaskIntoConstraints = false
 
         NSLayoutConstraint.activate([
             blur.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -183,9 +189,15 @@ private final class EULAConsentViewController: UIViewController {
             sheet.heightAnchor.constraint(equalToConstant: 482),
             title.centerXAnchor.constraint(equalTo: sheet.centerXAnchor),
             title.topAnchor.constraint(equalTo: sheet.topAnchor, constant: 27),
-            message.leadingAnchor.constraint(equalTo: sheet.leadingAnchor, constant: 28),
-            message.trailingAnchor.constraint(equalTo: sheet.trailingAnchor, constant: -28),
-            message.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 18),
+            scrollView.leadingAnchor.constraint(equalTo: sheet.leadingAnchor, constant: 28),
+            scrollView.trailingAnchor.constraint(equalTo: sheet.trailingAnchor, constant: -28),
+            scrollView.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 18),
+            scrollView.bottomAnchor.constraint(equalTo: close.topAnchor, constant: -18),
+            message.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
+            message.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
+            message.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+            message.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
+            message.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
             close.leadingAnchor.constraint(equalTo: sheet.leadingAnchor, constant: 64),
             close.bottomAnchor.constraint(equalTo: sheet.safeAreaLayoutGuide.bottomAnchor, constant: -24),
             close.widthAnchor.constraint(equalToConstant: 40),
