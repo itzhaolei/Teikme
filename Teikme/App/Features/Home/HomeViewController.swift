@@ -66,7 +66,7 @@ final class HomeViewController: BaseViewController {
             categories.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
             categories.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
             categories.topAnchor.constraint(equalTo: rooms.bottomAnchor, constant: 24),
-            categories.heightAnchor.constraint(equalToConstant: 76),
+            categories.heightAnchor.constraint(equalToConstant: 43),
             categoryContent.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
             categoryContent.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
             categoryContent.topAnchor.constraint(equalTo: categories.bottomAnchor, constant: 12),
@@ -250,7 +250,7 @@ final class HomeViewController: BaseViewController {
 private final class CategorySelectorView: UIView {
     private let titles: [String]
     private let onSelection: (Int) -> Void
-    private let indicator = UIImageView(image: UIImage(named: "分组 5"))
+    private let indicator = UIImageView(image: UIImage(named: "画板 11"))
     private var buttons: [UIButton] = []
     private var selectedIndex = 0
 
@@ -295,8 +295,8 @@ private final class CategorySelectorView: UIView {
             if button.tag == selectedIndex { selectedFrame = button.frame }
             itemX += itemWidth
         }
-        let indicatorWidth: CGFloat = 70
-        let indicatorHeight: CGFloat = 42
+        let indicatorWidth: CGFloat = 78
+        let indicatorHeight: CGFloat = 9
         indicator.frame = CGRect(
             x: selectedFrame.midX - indicatorWidth / 2,
             y: bounds.height - indicatorHeight,
