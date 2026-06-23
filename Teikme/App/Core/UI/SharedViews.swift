@@ -433,10 +433,7 @@ final class TabPlusHaloView: UIView {
         super.init(frame: frame)
         backgroundColor = .white
         layer.cornerRadius = 38
-        layer.shadowColor = UIColor.black.cgColor
-        layer.shadowOpacity = 0.14
-        layer.shadowRadius = 10
-        layer.shadowOffset = CGSize(width: 0, height: 4)
+        layer.shadowOpacity = 0
     }
 
     required init?(coder: NSCoder) {

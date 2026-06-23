@@ -91,10 +91,9 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
 
         plusButton.backgroundColor = Theme.orange
         plusButton.layer.cornerRadius = 31
-        plusButton.layer.shadowColor = UIColor.black.cgColor
-        plusButton.layer.shadowOpacity = 0.11
-        plusButton.layer.shadowRadius = 5
-        plusButton.layer.shadowOffset = CGSize(width: 0, height: 2)
+        plusButton.layer.borderColor = UIColor.white.cgColor
+        plusButton.layer.borderWidth = 3
+        plusButton.layer.shadowOpacity = 0
         plusButton.addTarget(self, action: #selector(openCreate), for: .touchUpInside)
         plusMark.backgroundColor = .clear
         plusMark.strokeColor = .black
