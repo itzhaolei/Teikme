@@ -135,11 +135,17 @@ private final class EULAConsentViewController: UIViewController {
         title.textAlignment = .center
         let message = UILabel()
         message.text = """
-        Welcome to Teikme! To make a better place,the following content is not allowed in the app in particular.
+        Welcome to Teikme! To make a better place, the following content is not allowed in the app in particular.
 
-        1.Any content about child harm,pornography related detrimental to children.
+        1. Any content about child harm, pornography related detrimental to children.
+
         2. Fake and harmful messages about recent or current events.
-        3. Any violence,bullying content publicly.
+
+        3. Any violence, bullying content, publicly promotes pornography and other content.
+
+        If we find any content including and not limited to the above violations, your content will be deleted and account will be banned.
+
+        By clicking the above button, you agree to the Terms of Use and Privacy Policy.
         """
         message.textColor = .white
         message.font = Theme.bodyFont(13)
