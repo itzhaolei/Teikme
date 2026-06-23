@@ -42,6 +42,8 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
         agreementRow.translatesAutoresizingMaskIntoConstraints = false
 
         let login = SlantButton(title: "LOGIN")
+        login.slant = 0
+        login.showsInnerLine = true
         login.addTarget(self, action: #selector(loginTapped), for: .touchUpInside)
         view.addSubview(login)
         login.translatesAutoresizingMaskIntoConstraints = false
