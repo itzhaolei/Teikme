@@ -17,6 +17,64 @@ final class GradientBackgroundView: UIView {
     }
 }
 
+final class TopNavigationBar: UIView {
+    private let onLeftTap: (() -> Void)?
+    private let onRightTap: (() -> Void)?
+
+    init(
+        title: String,
+        leftImage: UIImage? = nil,
+        rightImage: UIImage? = nil,
+        onLeftTap: (() -> Void)? = nil,
+        onRightTap: (() -> Void)? = nil
+    ) {
+        self.onLeftTap = onLeftTap
+        self.onRightTap = onRightTap
+        super.init(frame: .zero)
+        backgroundColor = .black
+
+        let titleLabel = UILabel()
+        titleLabel.attributedText = Theme.attributedTitle(title, size: 20)
+        titleLabel.textAlignment = .center
+
+        let leftButton = makeButton(image: leftImage, action: #selector(leftTapped))
+        let rightButton = makeButton(image: rightImage, action: #selector(rightTapped))
+        leftButton.isHidden = leftImage == nil
+        rightButton.isHidden = rightImage == nil
+
+        [titleLabel, leftButton, rightButton].forEach {
+            addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        NSLayoutConstraint.activate([
+            titleLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
+            titleLabel.centerYAnchor.constraint(equalTo: bottomAnchor, constant: -22),
+            leftButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
+            leftButton.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
+            leftButton.widthAnchor.constraint(equalToConstant: 34),
+            leftButton.heightAnchor.constraint(equalToConstant: 34),
+            rightButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            rightButton.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
+            rightButton.widthAnchor.constraint(equalToConstant: 34),
+            rightButton.heightAnchor.constraint(equalToConstant: 34)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func makeButton(image: UIImage?, action: Selector) -> UIButton {
+        let button = UIButton(type: .custom)
+        button.setBackgroundImage(image, for: .normal)
+        button.addTarget(self, action: action, for: .touchUpInside)
+        return button
+    }
+
+    @objc private func leftTapped() { onLeftTap?() }
+    @objc private func rightTapped() { onRightTap?() }
+}
+
 final class SlantButton: UIButton {
     var slant: CGFloat = 18
     var showsInnerLine = false { didSet { setNeedsLayout() } }

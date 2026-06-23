@@ -11,7 +11,7 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        configureTopNavigationBar()
+        navigationController?.setNavigationBarHidden(true, animated: false)
         viewControllers = [
             HomeViewController(),
             MessagesViewController(),
@@ -24,29 +24,9 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
         viewControllers?.forEach { $0.view.backgroundColor = .clear }
     }
 
-    private func configureTopNavigationBar() {
-        navigationController?.setNavigationBarHidden(false, animated: false)
-        let appearance = UINavigationBarAppearance()
-        appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = .black
-        appearance.shadowColor = .clear
-        appearance.titleTextAttributes = [
-            .foregroundColor: UIColor.white,
-            .font: Theme.titleFont(20)
-        ]
-        navigationController?.navigationBar.standardAppearance = appearance
-        navigationController?.navigationBar.scrollEdgeAppearance = appearance
-
-        navigationItem.title = "TEIKME"
-        let actionButton = UIButton(type: .custom)
-        actionButton.setBackgroundImage(UIImage(named: "画板 6"), for: .normal)
-        actionButton.frame = CGRect(x: 0, y: 0, width: 34, height: 34)
-        actionButton.addTarget(self, action: #selector(openMessagesFromNavigation), for: .touchUpInside)
-        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: actionButton)
-    }
-
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        navigationController?.setNavigationBarHidden(true, animated: animated)
         navigationController?.delegate = self
         updateTabVisibility(animated: false)
     }
@@ -146,10 +126,6 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
         let sheet = CreateSheetViewController()
         sheet.modalPresentationStyle = .overFullScreen
         present(sheet, animated: false)
-    }
-
-    @objc private func openMessagesFromNavigation() {
-        selectTab(1)
     }
 
     func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool) {

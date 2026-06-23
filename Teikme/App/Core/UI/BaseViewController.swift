@@ -115,6 +115,32 @@ class BaseViewController: UIViewController {
         return label
     }
 
+    @discardableResult
+    func addTopNavigationBar(
+        title: String,
+        leftImage: UIImage? = nil,
+        rightImage: UIImage? = nil,
+        onLeftTap: (() -> Void)? = nil,
+        onRightTap: (() -> Void)? = nil
+    ) -> TopNavigationBar {
+        let bar = TopNavigationBar(
+            title: title,
+            leftImage: leftImage,
+            rightImage: rightImage,
+            onLeftTap: onLeftTap,
+            onRightTap: onRightTap
+        )
+        view.addSubview(bar)
+        bar.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            bar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            bar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            bar.topAnchor.constraint(equalTo: view.topAnchor),
+            bar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 44)
+        ])
+        return bar
+    }
+
     func resetRoot(to controller: UIViewController) {
         guard let window = UIApplication.shared.connectedScenes
             .compactMap({ ($0 as? UIWindowScene)?.keyWindow })

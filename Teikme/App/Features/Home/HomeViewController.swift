@@ -10,6 +10,11 @@ final class HomeViewController: BaseViewController {
     }
 
     private func build() {
+        let topNavigationBar = addTopNavigationBar(
+            title: "TEIKME",
+            rightImage: UIImage(named: "画板 6"),
+            onRightTap: { [weak self] in self?.tabBarController?.selectedIndex = 1 }
+        )
         view.addSubview(scroll)
         scroll.addSubview(content)
         scroll.showsVerticalScrollIndicator = false
@@ -33,7 +38,7 @@ final class HomeViewController: BaseViewController {
         NSLayoutConstraint.activate([
             scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scroll.topAnchor.constraint(equalTo: view.topAnchor),
+            scroll.topAnchor.constraint(equalTo: topNavigationBar.bottomAnchor),
             scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             content.leadingAnchor.constraint(equalTo: scroll.leadingAnchor),
             content.trailingAnchor.constraint(equalTo: scroll.trailingAnchor),
