@@ -49,7 +49,7 @@ final class LoginViewController: BaseViewController {
             agreementButton.widthAnchor.constraint(equalToConstant: 16),
             agreementButton.heightAnchor.constraint(equalToConstant: 16),
             agreementRow.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 27),
-            agreementRow.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            agreementRow.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -27),
             agreementRow.bottomAnchor.constraint(equalTo: login.topAnchor, constant: -30),
             login.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 72),
             login.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -72),
