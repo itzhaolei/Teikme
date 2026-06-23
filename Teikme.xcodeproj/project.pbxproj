@@ -26,12 +26,6 @@
 		100000000000000000000117 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000019 /* LaunchScreen.storyboard */; };
 		100000000000000000000118 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000001A /* Assets.xcassets */; };
 		10000000000000000000011B /* pangMenZhengDaoBiaoTiTi.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000001B /* pangMenZhengDaoBiaoTiTi.ttf */; };
-		10000000000000000000011C /* launch_wordmark.png in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000001C /* launch_wordmark.png */; };
-		10000000000000000000011D /* launch_wordmark@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000001D /* launch_wordmark@2x.png */; };
-		10000000000000000000011E /* launch_wordmark@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000001E /* launch_wordmark@3x.png */; };
-		400000000000000000000101 /* launch_background.png in Resources */ = {isa = PBXBuildFile; fileRef = 400000000000000000000001 /* launch_background.png */; };
-		400000000000000000000102 /* launch_background@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 400000000000000000000002 /* launch_background@2x.png */; };
-		400000000000000000000103 /* launch_background@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 400000000000000000000003 /* launch_background@3x.png */; };
 		200000000000000000000101 /* MainTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000001 /* MainTabBarController.swift */; };
 		200000000000000000000102 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000002 /* AppState.swift */; };
 		200000000000000000000103 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000003 /* Theme.swift */; };
@@ -82,12 +76,6 @@
 		100000000000000000000019 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		10000000000000000000001A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		10000000000000000000001B /* pangMenZhengDaoBiaoTiTi.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = pangMenZhengDaoBiaoTiTi.ttf; sourceTree = "<group>"; };
-		10000000000000000000001C /* launch_wordmark.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = launch_wordmark.png; sourceTree = "<group>"; };
-		10000000000000000000001D /* launch_wordmark@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "launch_wordmark@2x.png"; sourceTree = "<group>"; };
-		10000000000000000000001E /* launch_wordmark@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "launch_wordmark@3x.png"; sourceTree = "<group>"; };
-		400000000000000000000001 /* launch_background.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = launch_background.png; sourceTree = "<group>"; };
-		400000000000000000000002 /* launch_background@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "launch_background@2x.png"; sourceTree = "<group>"; };
-		400000000000000000000003 /* launch_background@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "launch_background@3x.png"; sourceTree = "<group>"; };
 		200000000000000000000001 /* MainTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MainTabBarController.swift; path = Teikme/App/MainTabBarController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000002 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppState.swift; path = Teikme/App/Core/AppState.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000003 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Theme.swift; path = Teikme/App/Core/DesignSystem/Theme.swift; sourceTree = SOURCE_ROOT; };
@@ -190,12 +178,6 @@
 				100000000000000000000016 /* onboarding_hero_clean.png */,
 				100000000000000000000017 /* motor_garage_scene_clean.png */,
 				100000000000000000000018 /* rider_scene_clean.png */,
-				10000000000000000000001C /* launch_wordmark.png */,
-				10000000000000000000001D /* launch_wordmark@2x.png */,
-				10000000000000000000001E /* launch_wordmark@3x.png */,
-				400000000000000000000001 /* launch_background.png */,
-				400000000000000000000002 /* launch_background@2x.png */,
-				400000000000000000000003 /* launch_background@3x.png */,
 			);
 			path = Images;
 			sourceTree = "<group>";
@@ -456,12 +438,6 @@
 				100000000000000000000111 /* SourceHanSansCN-Normal.otf in Resources */,
 				10000000000000000000011B /* pangMenZhengDaoBiaoTiTi.ttf in Resources */,
 				100000000000000000000112 /* pangMenZhengDaoBiaoTiTi.woff in Resources */,
-				10000000000000000000011C /* launch_wordmark.png in Resources */,
-				10000000000000000000011D /* launch_wordmark@2x.png in Resources */,
-				10000000000000000000011E /* launch_wordmark@3x.png in Resources */,
-				400000000000000000000101 /* launch_background.png in Resources */,
-				400000000000000000000102 /* launch_background@2x.png in Resources */,
-				400000000000000000000103 /* launch_background@3x.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
