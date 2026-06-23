@@ -290,6 +290,36 @@ final class SlantButton: UIButton {
     }
 }
 
+final class OutlineRectangleButton: UIButton {
+    private let innerLineLayer = CAShapeLayer()
+
+    init(title: String) {
+        super.init(frame: .zero)
+        setTitle(title, for: .normal)
+        setTitleColor(.black, for: .normal)
+        titleLabel?.font = Theme.bodyFont(16, weight: .bold)
+        backgroundColor = Theme.orange
+        layer.borderColor = Theme.orangeDark.cgColor
+        layer.borderWidth = 2
+        layer.cornerRadius = 3
+        layer.addSublayer(innerLineLayer)
+        innerLineLayer.fillColor = UIColor.clear.cgColor
+        innerLineLayer.strokeColor = UIColor.black.cgColor
+        innerLineLayer.lineWidth = 1.2
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let inset: CGFloat = 7
+        innerLineLayer.frame = bounds
+        innerLineLayer.path = UIBezierPath(rect: bounds.insetBy(dx: inset, dy: inset)).cgPath
+    }
+}
+
 final class LogoFlagView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)

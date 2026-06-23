@@ -31,9 +31,9 @@ final class SettingsViewController: BaseViewController {
             stack.addArrangedSubview(button)
             button.heightAnchor.constraint(equalToConstant: 58).isActive = true
         }
-        let logoutButton = SlantButton(title: "Log Out")
+        let logoutButton = OutlineRectangleButton(title: "Log Out")
         logoutButton.addTarget(self, action: #selector(logout), for: .touchUpInside)
-        let deleteButton = SlantButton(title: "Delete Account")
+        let deleteButton = OutlineRectangleButton(title: "Delete Account")
         deleteButton.addTarget(self, action: #selector(deleteAccount), for: .touchUpInside)
         [stack, logoutButton, deleteButton].forEach {
             view.addSubview($0)
