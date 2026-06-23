@@ -299,7 +299,7 @@ private final class CategorySelectorView: UIView {
         let indicatorHeight: CGFloat = 9
         indicator.frame = CGRect(
             x: selectedFrame.midX - indicatorWidth / 2,
-            y: bounds.height - indicatorHeight,
+            y: bounds.height - indicatorHeight - 5,
             width: indicatorWidth,
             height: indicatorHeight
         )
