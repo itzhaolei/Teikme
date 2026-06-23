@@ -137,7 +137,10 @@ private final class EULAConsentViewController: UIViewController {
         let grabber = UIView()
         grabber.backgroundColor = UIColor.white.withAlphaComponent(0.35)
         grabber.layer.cornerRadius = 2
-        grabber.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(cancelTapped)))
+        grabber.isUserInteractionEnabled = false
+
+        let topDismissArea = UIButton(type: .custom)
+        topDismissArea.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
 
         let title = UILabel()
         title.attributedText = Theme.attributedTitle("EULA", size: 20)
@@ -185,7 +188,7 @@ private final class EULAConsentViewController: UIViewController {
         actionRow.alignment = .center
         actionRow.spacing = 16
 
-        [grabber, title, scrollView, actionRow].forEach {
+        [topDismissArea, grabber, title, scrollView, actionRow].forEach {
             sheet.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -201,6 +204,10 @@ private final class EULAConsentViewController: UIViewController {
             sheet.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             sheet.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             sheet.heightAnchor.constraint(equalToConstant: 482),
+            topDismissArea.leadingAnchor.constraint(equalTo: sheet.leadingAnchor),
+            topDismissArea.trailingAnchor.constraint(equalTo: sheet.trailingAnchor),
+            topDismissArea.topAnchor.constraint(equalTo: sheet.topAnchor),
+            topDismissArea.heightAnchor.constraint(equalToConstant: 30),
             grabber.centerXAnchor.constraint(equalTo: sheet.centerXAnchor),
             grabber.topAnchor.constraint(equalTo: sheet.topAnchor, constant: 8),
             grabber.widthAnchor.constraint(equalToConstant: 48),
