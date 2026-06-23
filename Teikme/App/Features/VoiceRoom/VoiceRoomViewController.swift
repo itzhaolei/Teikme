@@ -86,7 +86,7 @@ extension VoiceRoomViewController: UITableViewDataSource, UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        146
+        132
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
@@ -143,7 +143,7 @@ private final class VoiceRoomRoomCell: UITableViewCell {
             card.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             card.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             card.topAnchor.constraint(equalTo: contentView.topAnchor),
-            card.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -14),
+            card.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             backgroundImageView.leadingAnchor.constraint(equalTo: card.leadingAnchor),
             backgroundImageView.trailingAnchor.constraint(equalTo: card.trailingAnchor),
             backgroundImageView.topAnchor.constraint(equalTo: card.topAnchor),
