@@ -357,13 +357,13 @@ final class CustomTabButton: UIControl {
         let imageName: String
         switch (kind, isTabSelected) {
         case (.home, true):
-            imageName = "画板 3"
+            imageName = "tab_home_selected"
         case (.home, false):
-            imageName = "画板 4"
+            imageName = "tab_home_normal"
         case (.message, true):
-            imageName = "画板 7"
+            imageName = "tab_messages_selected"
         case (.message, false):
-            imageName = "画板 8"
+            imageName = "tab_messages_normal"
         }
         icon.image = UIImage(named: imageName)?.withRenderingMode(.alwaysOriginal)
     }

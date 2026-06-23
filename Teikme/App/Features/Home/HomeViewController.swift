@@ -13,7 +13,7 @@ final class HomeViewController: BaseViewController {
 
     private func build() {
         addTopNavigationBar(
-            rightImage: UIImage(named: "画板 6"),
+            rightImage: UIImage(named: "home_nav_action_icon"),
             onRightTap: { [weak self] in self?.tabBarController?.selectedIndex = 1 }
         )
         view.addSubview(scroll)
@@ -260,7 +260,7 @@ private final class CategorySelectorView: UIView {
         super.init(frame: .zero)
 
         addSubview(indicator)
-        indicator.image = UIImage(named: "画板 11")?.resizableImage(
+        indicator.image = UIImage(named: "category_indicator")?.resizableImage(
             withCapInsets: UIEdgeInsets(top: 0, left: 48, bottom: 0, right: 30),
             resizingMode: .stretch
         )
