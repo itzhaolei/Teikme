@@ -130,6 +130,10 @@ private final class EULAConsentViewController: UIViewController {
         view.addSubview(sheet)
         sheet.translatesAutoresizingMaskIntoConstraints = false
 
+        let grabber = UIView()
+        grabber.backgroundColor = UIColor.white.withAlphaComponent(0.35)
+        grabber.layer.cornerRadius = 2
+
         let title = UILabel()
         title.attributedText = Theme.attributedTitle("EULA", size: 20)
         title.textAlignment = .center
@@ -176,7 +180,7 @@ private final class EULAConsentViewController: UIViewController {
         actionRow.alignment = .center
         actionRow.spacing = 16
 
-        [title, scrollView, actionRow].forEach {
+        [grabber, title, scrollView, actionRow].forEach {
             sheet.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -192,6 +196,10 @@ private final class EULAConsentViewController: UIViewController {
             sheet.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             sheet.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             sheet.heightAnchor.constraint(equalToConstant: 482),
+            grabber.centerXAnchor.constraint(equalTo: sheet.centerXAnchor),
+            grabber.topAnchor.constraint(equalTo: sheet.topAnchor, constant: 8),
+            grabber.widthAnchor.constraint(equalToConstant: 48),
+            grabber.heightAnchor.constraint(equalToConstant: 4),
             title.centerXAnchor.constraint(equalTo: sheet.centerXAnchor),
             title.topAnchor.constraint(equalTo: sheet.topAnchor, constant: 27),
             scrollView.leadingAnchor.constraint(equalTo: sheet.leadingAnchor, constant: 28),
