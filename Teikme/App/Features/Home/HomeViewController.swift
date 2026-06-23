@@ -175,7 +175,7 @@ final class HomeViewController: BaseViewController {
     private func refreshCategoryContent(for index: Int) {
         categoryCard?.removeFromSuperview()
         let categories = [
-            ("trends_cell_main_image", "Trends", "A track-focused ride built for the weekend. 🏍️", 123),
+            ("trends_cell_main_image", "Trends", "When performance meets luxury – the ultimate car upgrade. 🔧✨", 123),
             ("rider_scene_clean", "Appearance", "Shape, paint and stance — make it yours.", 86),
             ("bike_detail", "Interior", "Every detail is tuned for the rider.", 54)
         ]
