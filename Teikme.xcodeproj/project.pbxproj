@@ -8,10 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		100000000000000000000101 /* Main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000001 /* Main.swift */; };
-		100000000000000000000102 /* app_icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000002 /* app_icon.png */; };
-		100000000000000000000103 /* app_icon@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000003 /* app_icon@2x.png */; };
-		100000000000000000000104 /* app_icon@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000004 /* app_icon@3x.png */; };
-		100000000000000000000105 /* app_icon_source_image.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000005 /* app_icon_source_image.png */; };
 		100000000000000000000106 /* onboarding_hero.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000006 /* onboarding_hero.png */; };
 		100000000000000000000107 /* motor_garage_scene.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000007 /* motor_garage_scene.png */; };
 		100000000000000000000108 /* rider_portrait.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000008 /* rider_portrait.png */; };
@@ -20,7 +16,6 @@
 		100000000000000000000111 /* SourceHanSansCN-Normal.otf in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000011 /* SourceHanSansCN-Normal.otf */; };
 		100000000000000000000112 /* pangMenZhengDaoBiaoTiTi.woff in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000012 /* pangMenZhengDaoBiaoTiTi.woff */; };
 		100000000000000000000113 /* rider_scene.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000015 /* rider_scene.png */; };
-		100000000000000000000114 /* onboarding_hero_clean.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000016 /* onboarding_hero_clean.png */; };
 		100000000000000000000115 /* motor_garage_scene_clean.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000017 /* motor_garage_scene_clean.png */; };
 		100000000000000000000116 /* rider_scene_clean.png in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000018 /* rider_scene_clean.png */; };
 		100000000000000000000117 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000019 /* LaunchScreen.storyboard */; };
@@ -56,10 +51,6 @@
 
 /* Begin PBXFileReference section */
 		100000000000000000000001 /* Main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Main.swift; sourceTree = "<group>"; };
-		100000000000000000000002 /* app_icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = app_icon.png; sourceTree = "<group>"; };
-		100000000000000000000003 /* app_icon@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "app_icon@2x.png"; sourceTree = "<group>"; };
-		100000000000000000000004 /* app_icon@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "app_icon@3x.png"; sourceTree = "<group>"; };
-		100000000000000000000005 /* app_icon_source_image.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = app_icon_source_image.png; sourceTree = "<group>"; };
 		100000000000000000000006 /* onboarding_hero.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = onboarding_hero.png; sourceTree = "<group>"; };
 		100000000000000000000007 /* motor_garage_scene.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = motor_garage_scene.png; sourceTree = "<group>"; };
 		100000000000000000000008 /* rider_portrait.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = rider_portrait.png; sourceTree = "<group>"; };
@@ -70,7 +61,6 @@
 		100000000000000000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		100000000000000000000014 /* Teikme.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Teikme.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		100000000000000000000015 /* rider_scene.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = rider_scene.png; sourceTree = "<group>"; };
-		100000000000000000000016 /* onboarding_hero_clean.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = onboarding_hero_clean.png; sourceTree = "<group>"; };
 		100000000000000000000017 /* motor_garage_scene_clean.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = motor_garage_scene_clean.png; sourceTree = "<group>"; };
 		100000000000000000000018 /* rider_scene_clean.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = rider_scene_clean.png; sourceTree = "<group>"; };
 		100000000000000000000019 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
@@ -166,16 +156,11 @@
 		100000000000000000000035 /* Images */ = {
 			isa = PBXGroup;
 			children = (
-				100000000000000000000002 /* app_icon.png */,
-				100000000000000000000003 /* app_icon@2x.png */,
-				100000000000000000000004 /* app_icon@3x.png */,
-				100000000000000000000005 /* app_icon_source_image.png */,
 				100000000000000000000006 /* onboarding_hero.png */,
 				100000000000000000000007 /* motor_garage_scene.png */,
 				100000000000000000000008 /* rider_portrait.png */,
 				100000000000000000000009 /* bike_detail.png */,
 				100000000000000000000015 /* rider_scene.png */,
-				100000000000000000000016 /* onboarding_hero_clean.png */,
 				100000000000000000000017 /* motor_garage_scene_clean.png */,
 				100000000000000000000018 /* rider_scene_clean.png */,
 			);
@@ -202,7 +187,6 @@
 				300000000000000000000003 /* Models */,
 				300000000000000000000004 /* UI */,
 			);
-			name = Core;
 			path = Core;
 			sourceTree = "<group>";
 		};
@@ -250,7 +234,6 @@
 				300000000000000000000011 /* VoiceRoom */,
 				300000000000000000000012 /* Wallet */,
 			);
-			name = Features;
 			path = Features;
 			sourceTree = "<group>";
 		};
@@ -422,16 +405,11 @@
 			files = (
 				100000000000000000000118 /* Assets.xcassets in Resources */,
 				100000000000000000000117 /* LaunchScreen.storyboard in Resources */,
-				100000000000000000000102 /* app_icon.png in Resources */,
-				100000000000000000000103 /* app_icon@2x.png in Resources */,
-				100000000000000000000104 /* app_icon@3x.png in Resources */,
-				100000000000000000000105 /* app_icon_source_image.png in Resources */,
 				100000000000000000000106 /* onboarding_hero.png in Resources */,
 				100000000000000000000107 /* motor_garage_scene.png in Resources */,
 				100000000000000000000108 /* rider_portrait.png in Resources */,
 				100000000000000000000109 /* bike_detail.png in Resources */,
 				100000000000000000000113 /* rider_scene.png in Resources */,
-				100000000000000000000114 /* onboarding_hero_clean.png in Resources */,
 				100000000000000000000115 /* motor_garage_scene_clean.png in Resources */,
 				100000000000000000000116 /* rider_scene_clean.png in Resources */,
 				100000000000000000000110 /* Inter-Wght.ttf in Resources */,
@@ -609,6 +587,10 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.teikme.local;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -627,6 +609,10 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.teikme.local;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
