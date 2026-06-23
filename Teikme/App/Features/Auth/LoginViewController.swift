@@ -73,10 +73,13 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
 
     private func inputField(_ placeholder: String) -> UITextField {
         let field = UITextField()
+        field.borderStyle = .none
         field.textColor = .white
         field.font = Theme.bodyFont(13)
         field.backgroundColor = UIColor.white.withAlphaComponent(0.22)
         field.layer.cornerRadius = 4
+        field.layer.borderWidth = 1
+        field.layer.borderColor = UIColor.white.withAlphaComponent(0.32).cgColor
         field.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 1))
         field.leftViewMode = .always
         field.attributedPlaceholder = NSAttributedString(
@@ -120,12 +123,16 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
     @objc private func loginTapped() {
         let email = emailInput.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let password = passwordInput.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        guard !email.isEmpty, !password.isEmpty else {
-            presentInfo(title: "Missing Information", message: "Please enter your email address and password.")
+        if email.isEmpty {
+            presentInfo(title: "Missing Email", message: "Please enter your email address.")
+            return
+        }
+        if password.isEmpty {
+            presentInfo(title: "Missing Password", message: "Please enter your password.")
             return
         }
         guard hasAgreed else {
-            presentInfo(title: "Agreement Required", message: "Please agree to the terms before login.")
+            presentInfo(title: "Agreement Required", message: "Please agree to the Terms of Service and Privacy Policy before login.")
             return
         }
         AppState.shared.isLoggedIn = true
