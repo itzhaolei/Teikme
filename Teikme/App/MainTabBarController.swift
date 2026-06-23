@@ -3,7 +3,7 @@ import UIKit
 final class MainTabBarController: UITabBarController, UINavigationControllerDelegate {
     private let pill = UIView()
     private let homeButton = CustomTabButton(kind: .home)
-    private let messageButton = CustomTabButton(kind: .message)
+    private let profileButton = CustomTabButton(kind: .message)
     private let plusButton = UIButton(type: .custom)
     private let centerIcon = UIImageView()
 
@@ -14,7 +14,6 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
         navigationController?.setNavigationBarHidden(true, animated: false)
         viewControllers = [
             HomeViewController(),
-            MessagesViewController(),
             ProfileViewController()
         ]
         tabBar.isHidden = true
@@ -51,10 +50,10 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
         pill.translatesAutoresizingMaskIntoConstraints = false
 
         configureTabButton(homeButton, tag: 0)
-        configureTabButton(messageButton, tag: 2)
+        configureTabButton(profileButton, tag: 1)
         configurePlusButton()
 
-        [homeButton, messageButton, plusButton].forEach {
+        [homeButton, profileButton, plusButton].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -73,10 +72,10 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
             homeButton.leadingAnchor.constraint(equalTo: pill.leadingAnchor, constant: 36),
             homeButton.widthAnchor.constraint(equalToConstant: 44),
             homeButton.heightAnchor.constraint(equalToConstant: 44),
-            messageButton.centerYAnchor.constraint(equalTo: pill.centerYAnchor),
-            messageButton.trailingAnchor.constraint(equalTo: pill.trailingAnchor, constant: -36),
-            messageButton.widthAnchor.constraint(equalToConstant: 44),
-            messageButton.heightAnchor.constraint(equalToConstant: 44)
+            profileButton.centerYAnchor.constraint(equalTo: pill.centerYAnchor),
+            profileButton.trailingAnchor.constraint(equalTo: pill.trailingAnchor, constant: -36),
+            profileButton.widthAnchor.constraint(equalToConstant: 44),
+            profileButton.heightAnchor.constraint(equalToConstant: 44)
         ])
     }
 
@@ -118,7 +117,7 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
 
     private func updateSelection() {
         homeButton.isTabSelected = selectedIndex == 0
-        messageButton.isTabSelected = selectedIndex == 2
+        profileButton.isTabSelected = selectedIndex == 1
         updateTabVisibility(animated: false)
     }
 
@@ -134,7 +133,7 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
 
     private func updateTabVisibility(animated: Bool) {
         let shouldHide = (navigationController?.viewControllers.count ?? 1) > 1
-        let tabViews = [pill, homeButton, messageButton, plusButton]
+        let tabViews = [pill, homeButton, profileButton, plusButton]
         let changes = {
             tabViews.forEach {
                 $0.alpha = shouldHide ? 0 : 1

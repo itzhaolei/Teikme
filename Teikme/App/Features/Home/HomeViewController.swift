@@ -14,7 +14,7 @@ final class HomeViewController: BaseViewController {
     private func build() {
         addTopNavigationBar(
             rightImage: UIImage(named: "home_nav_action_icon"),
-            onRightTap: { [weak self] in self?.tabBarController?.selectedIndex = 1 }
+            onRightTap: { [weak self] in self?.openMessages() }
         )
         view.addSubview(scroll)
         scroll.addSubview(content)
@@ -216,6 +216,7 @@ final class HomeViewController: BaseViewController {
 
     @objc private func openAI() { UIApplication.shared.topNavigationController?.pushViewController(AIIntroViewController(), animated: true) }
     @objc private func openVoiceRoom() { UIApplication.shared.topNavigationController?.pushViewController(VoiceRoomViewController(), animated: true) }
+    private func openMessages() { UIApplication.shared.topNavigationController?.pushViewController(MessagesViewController(), animated: true) }
     @objc private func openPostDetail() { UIApplication.shared.topNavigationController?.pushViewController(PostDetailViewController(), animated: true) }
 }
 
