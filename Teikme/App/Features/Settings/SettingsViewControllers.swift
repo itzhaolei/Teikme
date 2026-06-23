@@ -19,7 +19,7 @@ final class SettingsViewController: BaseViewController {
             button.layer.cornerRadius = 4
             button.setTitle("  \(text)", for: .normal)
             button.setTitleColor(.white, for: .normal)
-            button.titleLabel?.font = Theme.bodyFont(16)
+            button.titleLabel?.font = Theme.titleFont(16)
             button.contentHorizontalAlignment = .left
             if text == "Blocklist" {
                 button.addTarget(self, action: #selector(blocklist), for: .touchUpInside)
@@ -120,6 +120,7 @@ final class AgreementViewController: BaseViewController {
 
         Please use the app responsibly and respect other riders.
         """, size: 15, color: .white, lines: 0)
+        body.font = Theme.titleFont(15)
         body.backgroundColor = UIColor.black.withAlphaComponent(0.82)
         body.layer.cornerRadius = 4
         body.clipsToBounds = true
@@ -176,12 +177,14 @@ final class ConfirmSheetViewController: UIViewController {
         let body = UILabel()
         body.text = message
         body.textColor = .white
-        body.font = Theme.bodyFont(14)
+        body.font = Theme.titleFont(14)
         body.numberOfLines = 0
         body.textAlignment = .center
         let cancel = SlantButton(title: "Cancel")
+        cancel.titleLabel?.font = Theme.titleFont(14)
         cancel.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
         let confirm = SlantButton(title: confirmTitle)
+        confirm.titleLabel?.font = Theme.titleFont(14)
         confirm.addTarget(self, action: #selector(confirmTapped), for: .touchUpInside)
         [card].forEach {
             view.addSubview($0)

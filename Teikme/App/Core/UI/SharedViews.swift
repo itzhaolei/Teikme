@@ -297,7 +297,7 @@ final class OutlineRectangleButton: UIButton {
         super.init(frame: .zero)
         setTitle(title, for: .normal)
         setTitleColor(.black, for: .normal)
-        titleLabel?.font = Theme.bodyFont(16, weight: .bold)
+        titleLabel?.font = Theme.titleFont(16)
         backgroundColor = Theme.orange
         layer.borderColor = Theme.orangeDark.cgColor
         layer.borderWidth = 2
