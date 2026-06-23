@@ -51,7 +51,7 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
         pill.translatesAutoresizingMaskIntoConstraints = false
 
         configureTabButton(homeButton, tag: 0)
-        configureTabButton(messageButton, tag: 1)
+        configureTabButton(messageButton, tag: 2)
         configurePlusButton()
 
         [homeButton, messageButton, plusButton].forEach {
@@ -118,7 +118,7 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
 
     private func updateSelection() {
         homeButton.isTabSelected = selectedIndex == 0
-        messageButton.isTabSelected = selectedIndex == 1
+        messageButton.isTabSelected = selectedIndex == 2
         updateTabVisibility(animated: false)
     }
 
