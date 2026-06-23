@@ -12,12 +12,20 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         Theme.registerFonts()
         let window = UIWindow(frame: UIScreen.main.bounds)
         let rootController = AppState.shared.isLoggedIn
-            ? UINavigationController(rootViewController: MainTabBarController())
-            : UINavigationController(rootViewController: OnboardingViewController())
+            ? createMainRootController()
+            : createAuthRootController()
         window.rootViewController = rootController
         window.tintColor = Theme.orange
         window.makeKeyAndVisible()
         self.window = window
         return true
+    }
+
+    private func createAuthRootController() -> UIViewController {
+        UINavigationController(rootViewController: OnboardingViewController())
+    }
+
+    private func createMainRootController() -> UIViewController {
+        UINavigationController(rootViewController: MainTabBarController())
     }
 }

@@ -134,14 +134,7 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
             return
         }
         AppState.shared.isLoggedIn = true
-        if let window = UIApplication.shared.connectedScenes
-            .compactMap({ ($0 as? UIWindowScene)?.keyWindow })
-            .first,
-            let nav = window.rootViewController as? UINavigationController {
-            nav.setViewControllers([MainTabBarController()], animated: true)
-        } else {
-            resetRoot(to: UINavigationController(rootViewController: MainTabBarController()))
-        }
+        resetRoot(to: UINavigationController(rootViewController: MainTabBarController()))
     }
 }
 

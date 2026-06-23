@@ -70,11 +70,7 @@ final class SettingsViewController: BaseViewController {
             confirmTitle: "Log Out",
             onConfirm: { [weak self] in
                 AppState.shared.isLoggedIn = false
-                guard let window = UIApplication.shared.connectedScenes
-                    .compactMap({ ($0 as? UIWindowScene)?.keyWindow })
-                    .first,
-                    let nav = window.rootViewController as? UINavigationController else { return }
-                nav.setViewControllers([OnboardingViewController()], animated: true)
+                resetRoot(to: UINavigationController(rootViewController: OnboardingViewController()))
             }
         ), animated: false)
     }
@@ -88,11 +84,7 @@ final class SettingsViewController: BaseViewController {
                 AppState.shared.isLoggedIn = false
                 AppState.shared.walletBalance = 7890
                 AppState.shared.blockedUsers = []
-                guard let window = UIApplication.shared.connectedScenes
-                    .compactMap({ ($0 as? UIWindowScene)?.keyWindow })
-                    .first,
-                    let nav = window.rootViewController as? UINavigationController else { return }
-                nav.setViewControllers([OnboardingViewController()], animated: true)
+                resetRoot(to: UINavigationController(rootViewController: OnboardingViewController()))
             }
         ), animated: false)
     }
