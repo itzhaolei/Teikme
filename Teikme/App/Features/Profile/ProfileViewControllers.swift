@@ -21,7 +21,7 @@ final class ProfileViewController: BaseViewController {
         scrollView.addSubview(contentView)
         contentView.translatesAutoresizingMaskIntoConstraints = false
 
-        let headerBackground = UIImageView(image: UIImage(named: "top_background"))
+        let headerBackground = UIImageView(image: UIImage(named: "profile_header_background"))
         headerBackground.contentMode = .scaleAspectFill
         headerBackground.clipsToBounds = true
         let avatar = UIImageView(image: UIImage(named: "nolly_avatar"))
