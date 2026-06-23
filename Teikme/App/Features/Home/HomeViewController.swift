@@ -310,7 +310,7 @@ private final class CategorySelectorView: UIView {
         let indicatorWidth = max(78, textFrame.width + 30)
         let indicatorHeight: CGFloat = 9
         indicator.frame = CGRect(
-            x: textFrame.minX + 5,
+            x: textFrame.minX,
             y: bounds.height - indicatorHeight - 10,
             width: indicatorWidth,
             height: indicatorHeight
