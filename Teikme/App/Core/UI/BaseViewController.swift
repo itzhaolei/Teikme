@@ -56,7 +56,7 @@ class BaseViewController: UIViewController {
     }
 
     private func configureBackButton() {
-        guard showsCustomBackButton else {
+        guard showsCustomBackButton, topNavigationBar == nil else {
             customBackButton?.removeFromSuperview()
             customBackButton = nil
             return
@@ -142,6 +142,8 @@ class BaseViewController: UIViewController {
         )
         view.addSubview(bar)
         topNavigationBar = bar
+        customBackButton?.removeFromSuperview()
+        customBackButton = nil
         bar.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             bar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
