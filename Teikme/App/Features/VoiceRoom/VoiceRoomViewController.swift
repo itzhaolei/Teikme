@@ -678,6 +678,8 @@ private final class VoiceRoomInputBar: UIView {
         configuration.title = "Hold to speak"
         configuration.imagePadding = 8
         configuration.baseForegroundColor = .black
+        configuration.background.backgroundColor = Theme.orange
+        configuration.background.cornerRadius = 4
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
             attributes.font = Theme.titleFont(12)
