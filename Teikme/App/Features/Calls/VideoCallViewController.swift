@@ -18,15 +18,15 @@ final class VideoCallViewController: BaseViewController {
         hangup.backgroundColor = Theme.orange
         hangup.tintColor = .black
         hangup.setImage(UIImage(systemName: "phone.down.fill"), for: .normal)
-        hangup.layer.cornerRadius = 28
+        hangup.layer.cornerRadius = 5
         hangup.addTarget(self, action: #selector(endCall), for: .touchUpInside)
         view.addSubview(hangup)
         hangup.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             hangup.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             hangup.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -40),
-            hangup.widthAnchor.constraint(equalToConstant: 56),
-            hangup.heightAnchor.constraint(equalToConstant: 56)
+            hangup.widthAnchor.constraint(equalToConstant: 68),
+            hangup.heightAnchor.constraint(equalToConstant: 68)
         ])
     }
 
