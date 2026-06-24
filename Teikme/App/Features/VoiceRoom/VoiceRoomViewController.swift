@@ -477,11 +477,23 @@ private final class VoiceRoomInputBar: UIView {
     var onSend: (() -> Void)?
 
     private let textField = UITextField()
+    private let input = UIView()
+    private let send = UIButton(type: .custom)
+    private let mic = UIButton(type: .custom)
+    private var inputTrailingConstraint: NSLayoutConstraint!
+    private var inputCompactWidthConstraint: NSLayoutConstraint!
+    private var micTrailingConstraint: NSLayoutConstraint!
+    private var micLeadingConstraint: NSLayoutConstraint!
+    private var micWidthConstraint: NSLayoutConstraint!
+    private var sendTrailingConstraint: NSLayoutConstraint!
+    private var sendCenterConstraint: NSLayoutConstraint!
+    private var textFieldLeadingConstraint: NSLayoutConstraint!
+    private var textFieldTrailingConstraint: NSLayoutConstraint!
+    private var isRecordingMode = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
 
-        let input = UIView()
         input.backgroundColor = .black
         input.layer.cornerRadius = 4
 
@@ -498,16 +510,17 @@ private final class VoiceRoomInputBar: UIView {
         textField.returnKeyType = .send
         textField.addTarget(self, action: #selector(sendTapped), for: .editingDidEndOnExit)
 
-        let send = UIButton(type: .custom)
         send.setImage(UIImage(named: "voice_room_send_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
         send.imageView?.contentMode = .scaleAspectFit
         send.addTarget(self, action: #selector(sendTapped), for: .touchUpInside)
 
-        let mic = UIButton(type: .custom)
         mic.backgroundColor = Theme.orange
         mic.layer.cornerRadius = 4
         mic.setImage(UIImage(named: "voice_room_mic_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
         mic.imageView?.contentMode = .scaleAspectFit
+        mic.titleLabel?.font = Theme.bodyFont(12)
+        mic.setTitleColor(.black, for: .normal)
+        mic.addTarget(self, action: #selector(micTapped), for: .touchUpInside)
 
         addSubview(input)
         addSubview(mic)
@@ -518,19 +531,29 @@ private final class VoiceRoomInputBar: UIView {
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
 
+        inputTrailingConstraint = input.trailingAnchor.constraint(equalTo: mic.leadingAnchor, constant: -10)
+        inputCompactWidthConstraint = input.widthAnchor.constraint(equalToConstant: 52)
+        micTrailingConstraint = mic.trailingAnchor.constraint(equalTo: trailingAnchor)
+        micLeadingConstraint = mic.leadingAnchor.constraint(equalTo: input.trailingAnchor, constant: 10)
+        micWidthConstraint = mic.widthAnchor.constraint(equalToConstant: 52)
+        sendTrailingConstraint = send.trailingAnchor.constraint(equalTo: input.trailingAnchor, constant: -18)
+        sendCenterConstraint = send.centerXAnchor.constraint(equalTo: input.centerXAnchor)
+        textFieldLeadingConstraint = textField.leadingAnchor.constraint(equalTo: input.leadingAnchor, constant: 23)
+        textFieldTrailingConstraint = textField.trailingAnchor.constraint(equalTo: send.leadingAnchor, constant: -10)
+
         NSLayoutConstraint.activate([
             input.leadingAnchor.constraint(equalTo: leadingAnchor),
             input.topAnchor.constraint(equalTo: topAnchor),
             input.bottomAnchor.constraint(equalTo: bottomAnchor),
-            input.trailingAnchor.constraint(equalTo: mic.leadingAnchor, constant: -10),
-            mic.trailingAnchor.constraint(equalTo: trailingAnchor),
+            inputTrailingConstraint,
+            micTrailingConstraint,
             mic.topAnchor.constraint(equalTo: topAnchor),
             mic.bottomAnchor.constraint(equalTo: bottomAnchor),
-            mic.widthAnchor.constraint(equalToConstant: 52),
-            textField.leadingAnchor.constraint(equalTo: input.leadingAnchor, constant: 23),
-            textField.trailingAnchor.constraint(equalTo: send.leadingAnchor, constant: -10),
+            micWidthConstraint,
+            textFieldLeadingConstraint,
+            textFieldTrailingConstraint,
             textField.centerYAnchor.constraint(equalTo: input.centerYAnchor),
-            send.trailingAnchor.constraint(equalTo: input.trailingAnchor, constant: -18),
+            sendTrailingConstraint,
             send.centerYAnchor.constraint(equalTo: input.centerYAnchor),
             send.widthAnchor.constraint(equalToConstant: 24),
             send.heightAnchor.constraint(equalToConstant: 24)
@@ -538,8 +561,63 @@ private final class VoiceRoomInputBar: UIView {
     }
 
     @objc private func sendTapped() {
+        if isRecordingMode {
+            setRecordingMode(false, animated: true)
+            return
+        }
         textField.resignFirstResponder()
         onSend?()
+    }
+
+    @objc private func micTapped() {
+        setRecordingMode(!isRecordingMode, animated: true)
+    }
+
+    private func setRecordingMode(_ enabled: Bool, animated: Bool) {
+        guard isRecordingMode != enabled else { return }
+        isRecordingMode = enabled
+
+        inputTrailingConstraint.isActive = !enabled
+        micTrailingConstraint.isActive = !enabled
+        inputCompactWidthConstraint.isActive = enabled
+        micLeadingConstraint.isActive = enabled
+        micWidthConstraint.constant = enabled ? 188 : 52
+        sendTrailingConstraint.isActive = !enabled
+        sendCenterConstraint.isActive = enabled
+        textFieldLeadingConstraint.isActive = !enabled
+        textFieldTrailingConstraint.isActive = !enabled
+
+        send.setImage(
+            UIImage(named: enabled ? "voice_room_keyboard_icon" : "voice_room_send_icon")?.withRenderingMode(.alwaysOriginal),
+            for: .normal
+        )
+        if enabled {
+            var configuration = UIButton.Configuration.plain()
+            configuration.image = UIImage(named: "voice_room_mic_icon")?.withRenderingMode(.alwaysOriginal)
+            configuration.title = "Hold to speak"
+            configuration.imagePadding = 8
+            configuration.baseForegroundColor = .black
+            configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+                var attributes = attributes
+                attributes.font = Theme.bodyFont(12)
+                return attributes
+            }
+            mic.configuration = configuration
+        } else {
+            mic.configuration = nil
+            mic.setImage(UIImage(named: "voice_room_mic_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
+        }
+        textField.resignFirstResponder()
+
+        let updates = {
+            self.textField.alpha = enabled ? 0 : 1
+            self.superview?.layoutIfNeeded()
+        }
+        if animated {
+            UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseInOut], animations: updates)
+        } else {
+            updates()
+        }
     }
 
     required init?(coder: NSCoder) {
