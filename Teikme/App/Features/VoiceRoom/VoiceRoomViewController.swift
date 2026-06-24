@@ -106,10 +106,11 @@ final class VoiceRoomDetailViewController: BaseViewController {
         super.viewDidLoad()
         view.backgroundColor = UIColor(red: 31.0 / 255.0, green: 31.0 / 255.0, blue: 31.0 / 255.0, alpha: 1)
 
-        let darkBackground = UIView()
-        darkBackground.backgroundColor = view.backgroundColor
-        view.insertSubview(darkBackground, aboveSubview: view.subviews.first!)
-        darkBackground.translatesAutoresizingMaskIntoConstraints = false
+        let backgroundImageView = UIImageView(image: UIImage(named: "voice_room_background"))
+        backgroundImageView.contentMode = .scaleAspectFill
+        backgroundImageView.clipsToBounds = true
+        view.insertSubview(backgroundImageView, at: 0)
+        backgroundImageView.translatesAutoresizingMaskIntoConstraints = false
 
         let navigationBar = addTopNavigationBar(
             leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
@@ -144,10 +145,10 @@ final class VoiceRoomDetailViewController: BaseViewController {
         inputBarBottomConstraint = inputBar.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -(view.safeAreaInsets.bottom + 20))
 
         NSLayoutConstraint.activate([
-            darkBackground.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            darkBackground.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            darkBackground.topAnchor.constraint(equalTo: view.topAnchor),
-            darkBackground.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            backgroundImageView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            backgroundImageView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            backgroundImageView.topAnchor.constraint(equalTo: view.topAnchor),
+            backgroundImageView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 
             participants.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             participants.centerYAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: -22),
