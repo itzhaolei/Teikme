@@ -67,8 +67,7 @@ final class AIIntroViewController: BaseViewController {
     }
 
     @objc private func openForm() {
-        // UIApplication.shared.topNavigationController?.pushViewController(AIFormViewController(), animated: true)
-        showInsufficientBalancePrompt()
+        UIApplication.shared.topNavigationController?.pushViewController(AIFormViewController(), animated: true)
     }
 }
 
