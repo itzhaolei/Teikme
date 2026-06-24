@@ -1,20 +1,22 @@
 import UIKit
 
 final class AIIntroViewController: BaseViewController {
+    override var showsCustomBackButton: Bool { false }
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        addLogo()
+        addTopNavigationBar(
+            title: "AI CarFit",
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
+        )
 
         let header = UIView()
-        header.backgroundColor = .black
+        header.backgroundColor = .clear
         header.clipsToBounds = true
-        let bg = UIImageView(image: UIImage(named: "onboarding_hero_clean"))
+        let bg = UIImageView(image: UIImage(named: "top_background"))
         bg.contentMode = .scaleAspectFill
-        bg.alpha = 0.25
-        let title = titleLabel("AI CarFit", size: 22)
-        let rider = UIImageView(image: UIImage(named: "motor_garage_scene_clean"))
-        rider.contentMode = .scaleAspectFit
-        [bg, title, rider].forEach {
+        [bg].forEach {
             header.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -40,17 +42,11 @@ final class AIIntroViewController: BaseViewController {
             header.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             header.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             header.topAnchor.constraint(equalTo: view.topAnchor),
-            header.heightAnchor.constraint(equalToConstant: 232),
+            header.heightAnchor.constraint(equalTo: header.widthAnchor, multiplier: 598.0 / 854.0),
             bg.leadingAnchor.constraint(equalTo: header.leadingAnchor),
             bg.trailingAnchor.constraint(equalTo: header.trailingAnchor),
             bg.topAnchor.constraint(equalTo: header.topAnchor),
             bg.bottomAnchor.constraint(equalTo: header.bottomAnchor),
-            title.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: 42),
-            title.bottomAnchor.constraint(equalTo: header.bottomAnchor, constant: -56),
-            rider.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: 34),
-            rider.bottomAnchor.constraint(equalTo: header.bottomAnchor, constant: 28),
-            rider.widthAnchor.constraint(equalToConstant: 210),
-            rider.heightAnchor.constraint(equalToConstant: 210),
             text.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 72),
             text.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -72),
             text.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 106),
