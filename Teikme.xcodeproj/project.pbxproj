@@ -27,6 +27,7 @@
 		200000000000000000000107 /* BasicListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000007 /* BasicListViewController.swift */; };
 		200000000000000000000108 /* PlaceholderTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000008 /* PlaceholderTextView.swift */; };
 		200000000000000000000109 /* SharedViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000009 /* SharedViews.swift */; };
+		20000000000000000000011B /* InsufficientBalanceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000001B /* InsufficientBalanceViewController.swift */; };
 		20000000000000000000010A /* AICarFitViewControllers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000A /* AICarFitViewControllers.swift */; };
 		20000000000000000000010B /* LoginViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000B /* LoginViewController.swift */; };
 		20000000000000000000010C /* OnboardingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000C /* OnboardingViewController.swift */; };
@@ -69,6 +70,7 @@
 		200000000000000000000007 /* BasicListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BasicListViewController.swift; path = Teikme/App/Core/UI/BasicListViewController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000008 /* PlaceholderTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlaceholderTextView.swift; path = Teikme/App/Core/UI/PlaceholderTextView.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000009 /* SharedViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SharedViews.swift; path = Teikme/App/Core/UI/SharedViews.swift; sourceTree = SOURCE_ROOT; };
+		20000000000000000000001B /* InsufficientBalanceViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = InsufficientBalanceViewController.swift; path = Teikme/App/Core/UI/InsufficientBalanceViewController.swift; sourceTree = SOURCE_ROOT; };
 		20000000000000000000000A /* AICarFitViewControllers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AICarFitViewControllers.swift; path = Teikme/App/Features/AICarFit/AICarFitViewControllers.swift; sourceTree = SOURCE_ROOT; };
 		20000000000000000000000B /* LoginViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LoginViewController.swift; path = Teikme/App/Features/Auth/LoginViewController.swift; sourceTree = SOURCE_ROOT; };
 		20000000000000000000000C /* OnboardingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OnboardingViewController.swift; path = Teikme/App/Features/Auth/OnboardingViewController.swift; sourceTree = SOURCE_ROOT; };
@@ -196,6 +198,7 @@
 				200000000000000000000007 /* BasicListViewController.swift */,
 				200000000000000000000008 /* PlaceholderTextView.swift */,
 				200000000000000000000009 /* SharedViews.swift */,
+				20000000000000000000001B /* InsufficientBalanceViewController.swift */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -416,6 +419,7 @@
 				200000000000000000000107 /* BasicListViewController.swift in Sources */,
 				200000000000000000000108 /* PlaceholderTextView.swift in Sources */,
 				200000000000000000000109 /* SharedViews.swift in Sources */,
+				20000000000000000000011B /* InsufficientBalanceViewController.swift in Sources */,
 				20000000000000000000010A /* AICarFitViewControllers.swift in Sources */,
 				20000000000000000000010B /* LoginViewController.swift in Sources */,
 				20000000000000000000010C /* OnboardingViewController.swift in Sources */,
