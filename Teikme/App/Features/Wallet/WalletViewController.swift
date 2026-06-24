@@ -31,23 +31,34 @@ final class WalletViewController: BaseViewController {
 
     private func walletHeader() -> UIView {
         let card = UIView()
-        card.backgroundColor = .black
         card.layer.cornerRadius = 4
         card.clipsToBounds = true
-        let label = titleLabel("Credits\n\(AppState.shared.walletBalance)", size: 20, lines: 2)
-        let diamond = UIImageView(image: UIImage(named: "rider_portrait"))
-        diamond.contentMode = .scaleAspectFit
-        [label, diamond].forEach {
+
+        let background = UIImageView(image: UIImage(named: "wallet_page_banner_background"))
+        background.contentMode = .scaleAspectFill
+        background.clipsToBounds = true
+
+        let descriptionLabel = bodyLabel("Wallet", size: 16)
+        descriptionLabel.font = Theme.bodyFont(16, weight: .bold)
+
+        let amountLabel = titleLabel("\(AppState.shared.walletBalance)", size: 26)
+
+        [background, descriptionLabel, amountLabel].forEach {
             card.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
+
         NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
-            label.centerYAnchor.constraint(equalTo: card.centerYAnchor),
-            diamond.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: 24),
-            diamond.centerYAnchor.constraint(equalTo: card.centerYAnchor, constant: 8),
-            diamond.widthAnchor.constraint(equalToConstant: 160),
-            diamond.heightAnchor.constraint(equalToConstant: 112)
+            background.leadingAnchor.constraint(equalTo: card.leadingAnchor),
+            background.trailingAnchor.constraint(equalTo: card.trailingAnchor),
+            background.topAnchor.constraint(equalTo: card.topAnchor),
+            background.bottomAnchor.constraint(equalTo: card.bottomAnchor),
+
+            descriptionLabel.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
+            descriptionLabel.topAnchor.constraint(equalTo: card.topAnchor, constant: 20),
+
+            amountLabel.leadingAnchor.constraint(equalTo: descriptionLabel.leadingAnchor),
+            amountLabel.topAnchor.constraint(equalTo: descriptionLabel.bottomAnchor, constant: 8)
         ])
         return card
     }
@@ -57,16 +68,16 @@ final class WalletViewController: BaseViewController {
         all.axis = .vertical
         all.spacing = 8
         let rows = [
-            [(400, "Daily"), (800, "Creator"), (2450, "Garage")],
-            [(2940, "Meetup"), (4900, "Tour"), (8330, "Season")],
-            [(9800, "Club"), (24500, "Build"), (44100, "Legend")],
-            [(49000, "Showcase")]
+            [(400, "$0.99"), (800, "$1.99"), (2450, "$4.99")],
+            [(2940, "$5.99"), (4900, "$9.99"), (8330, "$16.99")],
+            [(9800, "$19.99"), (24500, "$49.99"), (44100, "$89.99")],
+            [(49000, "$99.99")]
         ]
         rows.forEach { items in
             let row = UIStackView()
             row.spacing = 8
             row.distribution = .fillEqually
-            items.forEach { item in row.addArrangedSubview(packageButton(amount: item.0, label: item.1)) }
+            items.forEach { item in row.addArrangedSubview(packageButton(amount: item.0, price: item.1)) }
             if items.count < 3 {
                 (0..<(3 - items.count)).forEach { _ in row.addArrangedSubview(UIView()) }
             }
@@ -76,25 +87,52 @@ final class WalletViewController: BaseViewController {
         return all
     }
 
-    private func packageButton(amount: Int, label: String) -> UIButton {
-        let button = UIButton(type: .system)
+    private func packageButton(amount: Int, price: String) -> UIButton {
+        let button = UIButton(type: .custom)
         button.backgroundColor = .white
         button.layer.cornerRadius = 4
-        button.layer.borderWidth = 1.5
-        button.layer.borderColor = Theme.orange.cgColor
+        button.clipsToBounds = true
         button.tag = amount
-        button.setAttributedTitle(
-            NSAttributedString(
-                string: "+\(amount)\n\(label)",
-                attributes: [
-                    .font: Theme.titleFont(17),
-                    .foregroundColor: UIColor.black
-                ]
-            ),
-            for: .normal
-        )
-        button.titleLabel?.numberOfLines = 2
-        button.titleLabel?.textAlignment = .center
+
+        let innerBorder = UIView()
+        innerBorder.isUserInteractionEnabled = false
+        innerBorder.layer.cornerRadius = 4
+        innerBorder.layer.borderWidth = 1.5
+        innerBorder.layer.borderColor = Theme.orange.cgColor
+
+        let amountLabel = UILabel()
+        amountLabel.text = "+\(amount)"
+        amountLabel.textColor = UIColor(red: 39.0 / 255.0, green: 39.0 / 255.0, blue: 39.0 / 255.0, alpha: 1)
+        amountLabel.font = Theme.titleFont(19)
+        amountLabel.textAlignment = .center
+
+        let priceLabel = UILabel()
+        priceLabel.text = price
+        priceLabel.textColor = UIColor(red: 39.0 / 255.0, green: 39.0 / 255.0, blue: 39.0 / 255.0, alpha: 1)
+        priceLabel.font = Theme.adventorFont(12)
+        priceLabel.textAlignment = .center
+
+        let textStack = UIStackView(arrangedSubviews: [amountLabel, priceLabel])
+        textStack.axis = .vertical
+        textStack.alignment = .center
+        textStack.spacing = 10
+        textStack.isUserInteractionEnabled = false
+
+        [innerBorder, textStack].forEach {
+            button.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            innerBorder.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 4),
+            innerBorder.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -4),
+            innerBorder.topAnchor.constraint(equalTo: button.topAnchor, constant: 4),
+            innerBorder.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: -4),
+
+            textStack.centerXAnchor.constraint(equalTo: button.centerXAnchor),
+            textStack.centerYAnchor.constraint(equalTo: button.centerYAnchor, constant: 1)
+        ])
+
         button.addTarget(self, action: #selector(recharge(_:)), for: .touchUpInside)
         return button
     }
