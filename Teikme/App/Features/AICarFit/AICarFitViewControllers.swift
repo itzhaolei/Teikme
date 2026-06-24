@@ -69,24 +69,29 @@ final class AIIntroViewController: BaseViewController {
 }
 
 final class AIFormViewController: BaseViewController {
+    override var showsCustomBackButton: Bool { false }
     private var modelInput: PlaceholderTextView?
     private var styleInput: PlaceholderTextView?
-
+    private var selectedChip: PaddingLabel?
+    
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "AI CarFit"
-        addLogo()
+        addTopNavigationBar(
+            title: "AI CarFit",
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
+        )
         let form = UIStackView()
         form.axis = .vertical
         form.spacing = 16
-        let model = input("Describe the car brand, model or body shape.")
-        let style = input("Describe the visual concept: wheels, lighting, stance or body kit.")
+        let model = input("Enter your preferred luxury car brand and model (e.g., Ferrari, Lamborghini, BMW).")
+        let style = input("Enter your preferred modifications for Wheels & Rims, including style and color choices. For Lighting, describe your ideal headlight and tail light designs. Create a car that truly represents your vision!")
         modelInput = model
         styleInput = style
         form.addArrangedSubview(section("Car Model", model, height: 86))
         form.addArrangedSubview(chips(title: "Body Kits", values: ["Sporty", "Classic", "Aggressive", "Elegant"]))
-        form.addArrangedSubview(section("Visual Direction", style, height: 110))
-        let ok = SlantButton(title: "Preview")
+        form.addArrangedSubview(section("Customize Your RideCar Model", style, height: 110))
+        let ok = OutlineRectangleButton(title: "OK")
         ok.addTarget(self, action: #selector(generate), for: .touchUpInside)
         form.addArrangedSubview(ok)
         view.addSubview(form)
@@ -120,21 +125,66 @@ final class AIFormViewController: BaseViewController {
     private func chips(title: String, values: [String]) -> UIView {
         let label = titleLabel(title, size: 15)
         let stack = UIStackView()
+        stack.axis = .vertical
         stack.spacing = 8
-        values.forEach {
-            let chip = PaddingLabel()
-            chip.text = $0
-            chip.textColor = .black
-            chip.backgroundColor = .white
-            chip.font = Theme.bodyFont(13, weight: .semibold)
-            chip.layer.cornerRadius = 4
-            chip.clipsToBounds = true
-            stack.addArrangedSubview(chip)
+
+        stride(from: 0, to: values.count, by: 2).forEach { startIndex in
+            let rowValues = Array(values[startIndex..<min(startIndex + 2, values.count)])
+            let row = UIStackView()
+            row.axis = .horizontal
+            row.spacing = 8
+            row.distribution = .fillEqually
+
+            rowValues.forEach { value in
+                let chip = makeChip(value)
+                row.addArrangedSubview(chip)
+            }
+
+            if rowValues.count < 2 {
+                row.addArrangedSubview(UIView())
+            }
+
+            stack.addArrangedSubview(row)
+            row.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
         }
+
         let wrapper = UIStackView(arrangedSubviews: [label, stack])
         wrapper.axis = .vertical
         wrapper.spacing = 8
         return wrapper
+    }
+
+    private func makeChip(_ value: String) -> PaddingLabel {
+        let chip = PaddingLabel()
+        chip.text = value
+        chip.textColor = .white
+        chip.backgroundColor = .clear
+        chip.font = Theme.bodyFont(13, weight: .semibold)
+        chip.layer.cornerRadius = 4
+        chip.layer.borderWidth = 1.5
+        chip.layer.borderColor = UIColor.white.cgColor
+        chip.clipsToBounds = true
+        chip.isUserInteractionEnabled = true
+        chip.numberOfLines = 0
+        chip.lineBreakMode = .byWordWrapping
+        chip.textAlignment = .center
+        chip.insets = UIEdgeInsets(top: 10, left: 12, bottom: 10, right: 12)
+
+        let tap = UITapGestureRecognizer(target: self, action: #selector(chipTapped(_:)))
+        chip.addGestureRecognizer(tap)
+        return chip
+    }
+    
+    @objc private func chipTapped(_ gesture: UITapGestureRecognizer) {
+        guard let chip = gesture.view as? PaddingLabel else { return }
+        
+        if let previousChip = selectedChip {
+            previousChip.backgroundColor = .clear
+            previousChip.textColor = .white
+        }
+        chip.backgroundColor = .white
+        chip.textColor = .black
+        selectedChip = chip
     }
 
     @objc private func generate() {
