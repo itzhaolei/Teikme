@@ -598,7 +598,7 @@ private final class VoiceRoomInputBar: UIView {
             configuration.baseForegroundColor = .black
             configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
                 var attributes = attributes
-                attributes.font = Theme.bodyFont(12)
+                attributes.font = Theme.titleFont(12)
                 return attributes
             }
             mic.configuration = configuration
