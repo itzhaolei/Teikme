@@ -112,6 +112,11 @@ final class VoiceRoomDetailViewController: BaseViewController {
         view.insertSubview(backgroundImageView, at: 0)
         backgroundImageView.translatesAutoresizingMaskIntoConstraints = false
 
+        let topDecorationImageView = UIImageView(image: UIImage(named: "voice_room_top_decoration"))
+        topDecorationImageView.contentMode = .scaleAspectFit
+        view.insertSubview(topDecorationImageView, aboveSubview: backgroundImageView)
+        topDecorationImageView.translatesAutoresizingMaskIntoConstraints = false
+
         let navigationBar = addTopNavigationBar(
             leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
             rightImage: UIImage(named: "voice_room_more_icon")?.withRenderingMode(.alwaysOriginal),
@@ -149,6 +154,9 @@ final class VoiceRoomDetailViewController: BaseViewController {
             backgroundImageView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             backgroundImageView.topAnchor.constraint(equalTo: view.topAnchor),
             backgroundImageView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+            topDecorationImageView.topAnchor.constraint(equalTo: view.topAnchor, constant: 20),
+            topDecorationImageView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
 
             participants.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             participants.centerYAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: -22),
