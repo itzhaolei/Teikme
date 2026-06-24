@@ -93,6 +93,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
     private let messageContentView = UIView()
     private let messageStack = UIStackView()
     private let inputBar = VoiceRoomInputBar()
+    private let recordingIndicator = VoiceRoomRecordingIndicatorView()
     private var inputBarBottomConstraint: NSLayoutConstraint?
 
     private let messages: [VoiceRoomMessage] = [
@@ -138,6 +139,9 @@ final class VoiceRoomDetailViewController: BaseViewController {
         inputBar.onSend = { [weak self] in
             self?.view.endEditing(true)
         }
+        inputBar.onRecordingStateChange = { [weak self] isRecording in
+            self?.recordingIndicator.setRecording(isRecording)
+        }
 
         let dismissKeyboardTap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
         dismissKeyboardTap.cancelsTouchesInView = false
@@ -147,7 +151,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
         messageScrollView.addSubview(messageContentView)
         messageContentView.addSubview(messageStack)
 
-        [participants, messageScrollView, inputBar].forEach {
+        [participants, messageScrollView, inputBar, recordingIndicator].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -189,7 +193,12 @@ final class VoiceRoomDetailViewController: BaseViewController {
             inputBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             inputBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             inputBar.heightAnchor.constraint(equalToConstant: 46),
-            inputBarBottomConstraint!
+            inputBarBottomConstraint!,
+
+            recordingIndicator.centerXAnchor.constraint(equalTo: inputBar.recordingCenterXAnchor),
+            recordingIndicator.bottomAnchor.constraint(equalTo: inputBar.topAnchor, constant: -14),
+            recordingIndicator.widthAnchor.constraint(equalToConstant: 204),
+            recordingIndicator.heightAnchor.constraint(equalToConstant: 110)
         ])
 
         observeKeyboard()
@@ -491,6 +500,9 @@ private final class VoiceWaveBarsView: UIView {
 
 private final class VoiceRoomInputBar: UIView {
     var onSend: (() -> Void)?
+    var onRecordingStateChange: ((Bool) -> Void)?
+
+    var recordingCenterXAnchor: NSLayoutXAxisAnchor { mic.centerXAnchor }
 
     private let textField = UITextField()
     private let input = UIView()
@@ -538,6 +550,9 @@ private final class VoiceRoomInputBar: UIView {
         mic.titleLabel?.font = Theme.bodyFont(12)
         mic.setTitleColor(.black, for: .normal)
         mic.addTarget(self, action: #selector(micTapped), for: .touchUpInside)
+        let recordingPress = UILongPressGestureRecognizer(target: self, action: #selector(recordingPressChanged(_:)))
+        recordingPress.minimumPressDuration = 0.2
+        mic.addGestureRecognizer(recordingPress)
 
         addSubview(input)
         addSubview(mic)
@@ -587,13 +602,29 @@ private final class VoiceRoomInputBar: UIView {
     }
 
     @objc private func micTapped() {
+        guard !isRecordingMode else { return }
         textField.resignFirstResponder()
-        setRecordingMode(!isRecordingMode, animated: true)
+        setRecordingMode(true, animated: true)
+    }
+
+    @objc private func recordingPressChanged(_ recognizer: UILongPressGestureRecognizer) {
+        guard isRecordingMode else { return }
+        switch recognizer.state {
+        case .began:
+            onRecordingStateChange?(true)
+        case .ended, .cancelled, .failed:
+            onRecordingStateChange?(false)
+        default:
+            break
+        }
     }
 
     private func setRecordingMode(_ enabled: Bool, animated: Bool) {
         guard isRecordingMode != enabled else { return }
         isRecordingMode = enabled
+        if !enabled {
+            onRecordingStateChange?(false)
+        }
 
         inputTrailingConstraint.isActive = !enabled
         inputCompactWidthConstraint.isActive = enabled
@@ -658,6 +689,73 @@ private final class VoiceRoomInputBar: UIView {
 private final class ExpandedTouchButton: UIButton {
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         bounds.insetBy(dx: -10, dy: -10).contains(point)
+    }
+}
+
+private final class VoiceRoomRecordingIndicatorView: UIView {
+    private let waveformBars: [UIView]
+
+    override init(frame: CGRect) {
+        let background = UIImageView(image: UIImage(named: "voice_room_recording_bubble"))
+        background.contentMode = .scaleToFill
+
+        let barHeights: [CGFloat] = [8, 14, 20, 12, 17, 24, 16, 12, 19, 11, 7]
+        waveformBars = barHeights.enumerated().map { index, height in
+            let bar = UIView()
+            bar.backgroundColor = index < 5 ? Theme.orange : UIColor.black.withAlphaComponent(0.18)
+            bar.layer.cornerRadius = 1
+            bar.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([
+                bar.widthAnchor.constraint(equalToConstant: 2),
+                bar.heightAnchor.constraint(equalToConstant: height)
+            ])
+            return bar
+        }
+
+        super.init(frame: frame)
+        isHidden = true
+        isUserInteractionEnabled = false
+
+        let waveform = UIStackView(arrangedSubviews: waveformBars)
+        waveform.axis = .horizontal
+        waveform.alignment = .center
+        waveform.spacing = 3
+
+        [background, waveform].forEach {
+            addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        NSLayoutConstraint.activate([
+            background.leadingAnchor.constraint(equalTo: leadingAnchor),
+            background.trailingAnchor.constraint(equalTo: trailingAnchor),
+            background.topAnchor.constraint(equalTo: topAnchor),
+            background.bottomAnchor.constraint(equalTo: bottomAnchor),
+            waveform.centerXAnchor.constraint(equalTo: centerXAnchor),
+            waveform.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -9)
+        ])
+    }
+
+    func setRecording(_ recording: Bool) {
+        isHidden = !recording
+        waveformBars.forEach { bar in
+            bar.layer.removeAnimation(forKey: "voiceWave")
+        }
+        guard recording else { return }
+
+        for (index, bar) in waveformBars.enumerated() {
+            let animation = CABasicAnimation(keyPath: "transform.scale.y")
+            animation.fromValue = 0.45
+            animation.toValue = 1.15
+            animation.duration = 0.34 + Double(index % 4) * 0.06
+            animation.autoreverses = true
+            animation.repeatCount = .infinity
+            animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            bar.layer.add(animation, forKey: "voiceWave")
+        }
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 }
 
