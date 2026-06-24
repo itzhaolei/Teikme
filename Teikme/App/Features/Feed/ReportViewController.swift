@@ -1,6 +1,8 @@
 import UIKit
 
 final class ReportViewController: BaseViewController {
+    override var showsCustomBackButton: Bool { false }
+
     private let reasons = [
         "Political sensitivity",
         "Violent pornography",
@@ -31,9 +33,8 @@ final class ReportViewController: BaseViewController {
         addTopNavigationBar(
             title: "Report",
             leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
-            onLeftTap: { [weak self] in self?.dismiss(animated: true) }
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
         )
-        addLogo(atTop: 58)
 
         reasonButtons = reasons.enumerated().map { index, title in
             makeReasonButton(title: title, isSelected: index == selectedReasonIndex, tag: index)
@@ -114,6 +115,6 @@ final class ReportViewController: BaseViewController {
     @objc private func submitTapped() {
         let reason = reasons[selectedReasonIndex]
         AppState.shared.report(user: targetUser, content: targetContent, reason: reason)
-        dismiss(animated: true)
+        navigationController?.popViewController(animated: true)
     }
 }
