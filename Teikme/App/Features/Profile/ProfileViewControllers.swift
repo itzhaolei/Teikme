@@ -269,15 +269,27 @@ final class EditProfileViewController: BaseViewController {
         let upload = UIView()
         upload.backgroundColor = Theme.orange
         upload.layer.cornerRadius = 4
-        upload.layer.borderWidth = 2
-        upload.layer.borderColor = UIColor.black.cgColor
         upload.clipsToBounds = true
+
+        let innerBorder = UIView()
+        innerBorder.isUserInteractionEnabled = false
+        innerBorder.backgroundColor = .clear
+        innerBorder.layer.cornerRadius = 3
+        innerBorder.layer.borderWidth = 2
+        innerBorder.layer.borderColor = UIColor.black.cgColor
 
         let plus = UIImageView(image: UIImage(named: "edit_profile_add_icon"))
         plus.contentMode = .scaleAspectFit
+        upload.addSubview(innerBorder)
         upload.addSubview(plus)
+        innerBorder.translatesAutoresizingMaskIntoConstraints = false
         plus.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
+            innerBorder.leadingAnchor.constraint(equalTo: upload.leadingAnchor, constant: 3),
+            innerBorder.trailingAnchor.constraint(equalTo: upload.trailingAnchor, constant: -3),
+            innerBorder.topAnchor.constraint(equalTo: upload.topAnchor, constant: 3),
+            innerBorder.bottomAnchor.constraint(equalTo: upload.bottomAnchor, constant: -3),
+
             plus.centerXAnchor.constraint(equalTo: upload.centerXAnchor),
             plus.centerYAnchor.constraint(equalTo: upload.centerYAnchor),
             plus.widthAnchor.constraint(equalToConstant: 36),
