@@ -422,7 +422,7 @@ private final class ChatMessageContentView: UIView {
             ])
         case .voice(let duration):
             backgroundColor = message.isMine ? .white : .black
-            let audio = ChatAudioPill(duration: duration)
+            let audio = ChatAudioPill(duration: duration, tintColor: message.isMine ? .black : .white)
             addSubview(audio)
             audio.translatesAutoresizingMaskIntoConstraints = false
             NSLayoutConstraint.activate([
@@ -442,15 +442,14 @@ private final class ChatMessageContentView: UIView {
 }
 
 private final class ChatAudioPill: UIView {
-    init(duration: String) {
+    init(duration: String, tintColor: UIColor) {
         super.init(frame: .zero)
-        backgroundColor = .white
-        layer.cornerRadius = 12
+        backgroundColor = .clear
 
-        let bars = ChatVoiceWaveBarsView()
+        let bars = ChatVoiceWaveBarsView(tintColor: tintColor)
         let label = UILabel()
         label.text = duration
-        label.textColor = .black
+        label.textColor = tintColor
         label.font = Theme.bodyFont(11)
 
         [bars, label].forEach {
@@ -474,13 +473,13 @@ private final class ChatAudioPill: UIView {
 }
 
 private final class ChatVoiceWaveBarsView: UIView {
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    init(tintColor: UIColor) {
+        super.init(frame: .zero)
         let heights: [CGFloat] = [5, 10, 14, 8, 12, 6]
         var previous: UIView?
         heights.forEach { height in
             let bar = UIView()
-            bar.backgroundColor = .black
+            bar.backgroundColor = tintColor
             bar.layer.cornerRadius = 0.8
             addSubview(bar)
             bar.translatesAutoresizingMaskIntoConstraints = false
