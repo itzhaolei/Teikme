@@ -93,20 +93,30 @@ final class AIFormViewController: BaseViewController {
         form.addArrangedSubview(section("Customize Your RideCar Model", style, height: 110))
         let ok = OutlineRectangleButton(title: "OK")
         ok.addTarget(self, action: #selector(generate), for: .touchUpInside)
+        let cornerPattern = UIImageView(image: UIImage(named: "ai_corner_pattern"))
+        cornerPattern.contentMode = .scaleAspectFit
+        cornerPattern.clipsToBounds = true
+        view.addSubview(cornerPattern)
         view.addSubview(form)
         view.addSubview(ok)
+        cornerPattern.translatesAutoresizingMaskIntoConstraints = false
         form.translatesAutoresizingMaskIntoConstraints = false
         ok.translatesAutoresizingMaskIntoConstraints = false
         ok.heightAnchor.constraint(equalToConstant: 50).isActive = true
 
         NSLayoutConstraint.activate([
+            cornerPattern.topAnchor.constraint(equalTo: view.topAnchor),
+            cornerPattern.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            cornerPattern.widthAnchor.constraint(equalToConstant: 176),
+            cornerPattern.heightAnchor.constraint(equalToConstant: 154),
+
             form.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             form.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             form.topAnchor.constraint(equalTo: view.topAnchor, constant: 132),
 
             ok.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 72),
             ok.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -72),
-            ok.topAnchor.constraint(equalTo: form.bottomAnchor, constant: 16)
+            ok.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -40)
         ])
     }
 
