@@ -338,19 +338,20 @@ private final class ChatMessageContentView: UIView {
         switch message.content {
         case .text(let text):
             backgroundColor = message.isMine ? .white : .black
-            let label = PaddingLabel()
+            let label = UILabel()
             label.text = text
             label.textColor = message.isMine ? .black : .white
             label.font = Theme.bodyFont(12)
             label.numberOfLines = 0
-            label.insets = UIEdgeInsets(top: 10, left: 12, bottom: 10, right: 12)
+            label.preferredMaxLayoutWidth = 136
             addSubview(label)
             label.translatesAutoresizingMaskIntoConstraints = false
             NSLayoutConstraint.activate([
-                label.leadingAnchor.constraint(equalTo: leadingAnchor),
-                label.trailingAnchor.constraint(equalTo: trailingAnchor),
-                label.topAnchor.constraint(equalTo: topAnchor),
-                label.bottomAnchor.constraint(equalTo: bottomAnchor)
+                label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+                label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
+                label.topAnchor.constraint(equalTo: topAnchor, constant: 10),
+                label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
+                label.widthAnchor.constraint(lessThanOrEqualToConstant: 136)
             ])
         case .voice(let duration):
             backgroundColor = .clear
