@@ -48,3 +48,46 @@ class BasicListViewController: BaseViewController {
         ])
     }
 }
+
+class UserActionListViewController: BaseViewController {
+    private let screenTitle: String
+    private let users: [String]
+    private let actionTitle: String
+    private let stack = UIStackView()
+    override var showsCustomBackButton: Bool { false }
+
+    init(title: String, users: [String], actionTitle: String) {
+        screenTitle = title
+        self.users = users
+        self.actionTitle = actionTitle
+        super.init(nibName: nil, bundle: nil)
+        modalPresentationStyle = .pageSheet
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        addTopNavigationBar(
+            title: screenTitle,
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
+        )
+        stack.axis = .vertical
+        stack.spacing = 10
+        view.addSubview(stack)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
+            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
+            stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 126)
+        ])
+        users.forEach { user in
+            let cell = UserActionListCell(name: user, actionTitle: actionTitle)
+            stack.addArrangedSubview(cell)
+            cell.heightAnchor.constraint(equalToConstant: 64).isActive = true
+        }
+    }
+}

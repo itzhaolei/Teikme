@@ -780,3 +780,54 @@ final class CenterLoadingView: UIView {
         isHidden = true
     }
 }
+
+final class UserActionListCell: UIView {
+    init(name: String, actionTitle: String, avatarImageName: String = "blocklist_avatar") {
+        super.init(frame: .zero)
+        backgroundColor = .black
+        layer.cornerRadius = 4
+        clipsToBounds = true
+
+        let avatar = UIImageView(image: UIImage(named: avatarImageName))
+        avatar.contentMode = .scaleAspectFill
+        avatar.layer.cornerRadius = 19
+        avatar.clipsToBounds = true
+
+        let nameLabel = UILabel()
+        nameLabel.text = name
+        nameLabel.textColor = .white
+        nameLabel.font = Theme.adventorFont(15)
+
+        let actionButton = UIButton(type: .custom)
+        actionButton.backgroundColor = Theme.orange
+        actionButton.layer.cornerRadius = 4
+        actionButton.setTitle(actionTitle, for: .normal)
+        actionButton.setTitleColor(.white, for: .normal)
+        actionButton.titleLabel?.font = Theme.adventorFont(12)
+
+        [avatar, nameLabel, actionButton].forEach {
+            addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            avatar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+            avatar.centerYAnchor.constraint(equalTo: centerYAnchor),
+            avatar.widthAnchor.constraint(equalToConstant: 38),
+            avatar.heightAnchor.constraint(equalToConstant: 38),
+
+            nameLabel.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 10),
+            nameLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
+            nameLabel.trailingAnchor.constraint(lessThanOrEqualTo: actionButton.leadingAnchor, constant: -12),
+
+            actionButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            actionButton.centerYAnchor.constraint(equalTo: centerYAnchor),
+            actionButton.widthAnchor.constraint(equalToConstant: 72),
+            actionButton.heightAnchor.constraint(equalToConstant: 34)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}

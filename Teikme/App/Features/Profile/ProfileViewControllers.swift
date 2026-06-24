@@ -30,9 +30,7 @@ final class ProfileViewController: BaseViewController {
         avatar.layer.cornerRadius = 44
         avatar.clipsToBounds = true
         let name = titleLabel("Cylith", size: 24)
-        let stats = statsLabel()
-        stats.isUserInteractionEnabled = true
-        stats.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openFans)))
+        let stats = makeStatsView()
         let bio = bodyLabel("Dedicated to turning stock rides into\nhigh-performance, custom creations.", size: 16, color: .white, lines: 2)
         let wallet = walletCard()
         let works = titleLabel("Works", size: 16)
@@ -101,21 +99,34 @@ final class ProfileViewController: BaseViewController {
         wallet.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openWallet)))
     }
 
-    private func statsLabel() -> UILabel {
-        let label = UILabel()
+    private func makeStatsView() -> UIStackView {
+        let stack = UIStackView()
+        stack.axis = .horizontal
+        stack.spacing = 28
+        stack.alignment = .center
+
+        let following = statsButton(count: "12", label: "Following")
+        following.addTarget(self, action: #selector(openFollowing), for: .touchUpInside)
+
+        let followers = statsButton(count: "123", label: "Followers")
+        followers.addTarget(self, action: #selector(openFollowers), for: .touchUpInside)
+
+        [following, followers].forEach { stack.addArrangedSubview($0) }
+        return stack
+    }
+
+    private func statsButton(count: String, label: String) -> UIButton {
+        let button = UIButton(type: .custom)
         let text = NSMutableAttributedString(
-            string: "12 Following        123 Followers",
+            string: "\(count) \(label)",
             attributes: [
                 .font: Theme.bodyFont(16),
                 .foregroundColor: UIColor.white
             ]
         )
-        text.addAttributes([.font: Theme.titleFont(16)], range: NSRange(location: 0, length: 2))
-        if let range = text.string.range(of: "123") {
-            text.addAttributes([.font: Theme.titleFont(16)], range: NSRange(range, in: text.string))
-        }
-        label.attributedText = text
-        return label
+        text.addAttributes([.font: Theme.titleFont(16)], range: NSRange(location: 0, length: count.count))
+        button.setAttributedTitle(text, for: .normal)
+        return button
     }
 
     private func walletCard() -> UIView {
@@ -124,16 +135,28 @@ final class ProfileViewController: BaseViewController {
 
     @objc private func openWallet() { UIApplication.shared.topNavigationController?.pushViewController(WalletViewController(), animated: true) }
     @objc private func openSettings() { UIApplication.shared.topNavigationController?.pushViewController(SettingsViewController(), animated: true) }
-    @objc private func openFans() { UIApplication.shared.topNavigationController?.pushViewController(FansViewController(), animated: true) }
+    @objc private func openFollowing() { UIApplication.shared.topNavigationController?.pushViewController(FollowingViewController(), animated: true) }
+    @objc private func openFollowers() { UIApplication.shared.topNavigationController?.pushViewController(FollowersViewController(), animated: true) }
     @objc private func openEditProfile() { UIApplication.shared.topNavigationController?.pushViewController(EditProfileViewController(), animated: true) }
 
     @objc private func openPostDetail() {
         UIApplication.shared.topNavigationController?.pushViewController(PostDetailViewController(), animated: true)
     }
 }
-final class FansViewController: BasicListViewController {
+
+final class FollowingViewController: UserActionListViewController {
     init() {
-        super.init(title: "Followers", rows: ["Nolly", "Zara", "Jax", "Lyra", "Ofis"])
+        super.init(title: "Following", users: ["Pyrlen", "Nolly", "Zara", "Jax", "Lyra"], actionTitle: "Unfollow")
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+final class FollowersViewController: UserActionListViewController {
+    init() {
+        super.init(title: "Followers", users: ["Pyrlen", "Nolly", "Zara", "Jax", "Lyra"], actionTitle: "Chat")
     }
 
     required init?(coder: NSCoder) {
