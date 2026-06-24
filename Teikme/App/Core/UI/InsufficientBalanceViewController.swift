@@ -100,7 +100,7 @@ final class InsufficientBalanceViewController: UIViewController {
     }
 
     @objc private func close() {
-        dismiss(animated: true)
+        dismiss(animated: false)
     }
 
     @objc private func wallet() {
