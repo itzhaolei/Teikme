@@ -278,7 +278,7 @@ private final class ChatBubbleRowView: UIView {
 
         let avatar = UIImageView(image: UIImage(named: "message_cell_avatar"))
         avatar.contentMode = .scaleAspectFill
-        avatar.layer.cornerRadius = 15
+        avatar.layer.cornerRadius = 20
         avatar.clipsToBounds = true
 
         let bubble = PaddingLabel()
@@ -304,8 +304,8 @@ private final class ChatBubbleRowView: UIView {
             NSLayoutConstraint.activate([
                 avatar.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -28),
                 avatar.topAnchor.constraint(equalTo: topAnchor),
-                avatar.widthAnchor.constraint(equalToConstant: 30),
-                avatar.heightAnchor.constraint(equalToConstant: 30),
+                avatar.widthAnchor.constraint(equalToConstant: 40),
+                avatar.heightAnchor.constraint(equalToConstant: 40),
                 bubble.trailingAnchor.constraint(equalTo: avatar.leadingAnchor, constant: -10),
                 bubble.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 58),
                 bubble.widthAnchor.constraint(lessThanOrEqualToConstant: 160)
@@ -314,10 +314,10 @@ private final class ChatBubbleRowView: UIView {
             topConstraint = bubble.topAnchor.constraint(equalTo: topAnchor)
             bottomConstraint = bubble.bottomAnchor.constraint(equalTo: bottomAnchor)
             NSLayoutConstraint.activate([
-                avatar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 28),
+                avatar.leadingAnchor.constraint(equalTo: leadingAnchor),
                 avatar.topAnchor.constraint(equalTo: topAnchor),
-                avatar.widthAnchor.constraint(equalToConstant: 30),
-                avatar.heightAnchor.constraint(equalToConstant: 30),
+                avatar.widthAnchor.constraint(equalToConstant: 40),
+                avatar.heightAnchor.constraint(equalToConstant: 40),
                 bubble.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 10),
                 bubble.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -58),
                 bubble.widthAnchor.constraint(lessThanOrEqualToConstant: 160)
