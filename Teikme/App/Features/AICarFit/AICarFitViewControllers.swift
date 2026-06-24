@@ -66,7 +66,12 @@ final class AIIntroViewController: BaseViewController {
         ])
     }
 
-    @objc private func openForm() { UIApplication.shared.topNavigationController?.pushViewController(AIFormViewController(), animated: true) }
+    @objc private func openForm() {
+        // UIApplication.shared.topNavigationController?.pushViewController(AIFormViewController(), animated: true)
+        let insufficientBalance = InsufficientBalanceViewController()
+        insufficientBalance.modalPresentationStyle = .overFullScreen
+        present(insufficientBalance, animated: true)
+    }
 }
 
 final class AIFormViewController: BaseViewController {
@@ -379,7 +384,7 @@ final class InsufficientBalanceViewController: UIViewController {
         title.textAlignment = .center
 
         let text = UILabel()
-        text.text = "Your current balance is\ninsufficient"
+        text.text = "your current balance is\ninsufficient"
         text.textColor = .black
         text.font = Theme.bodyFont(13)
         text.textAlignment = .center
@@ -388,7 +393,7 @@ final class InsufficientBalanceViewController: UIViewController {
         let button = UIButton(type: .system)
         button.backgroundColor = .white
         button.layer.cornerRadius = 5
-        button.setTitle("View Credits", for: .normal)
+        button.setTitle("Recharge", for: .normal)
         button.setTitleColor(.black, for: .normal)
         button.titleLabel?.font = Theme.bodyFont(15, weight: .bold)
         button.addTarget(self, action: #selector(wallet), for: .touchUpInside)
