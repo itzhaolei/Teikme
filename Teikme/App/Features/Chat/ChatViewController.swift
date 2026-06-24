@@ -11,7 +11,7 @@ final class ChatViewController: BaseViewController {
         )
     ]
     private let stack = UIStackView()
-    private let input = UITextField()
+    private let inputBar = ChatInputBar()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -35,9 +35,11 @@ final class ChatViewController: BaseViewController {
         stack.spacing = 12
         scroll.addSubview(stack)
         view.addSubview(scroll)
-        let bar = inputBar()
-        view.addSubview(bar)
-        [scroll, stack, bar].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
+        inputBar.onSend = { [weak self] text in
+            self?.sendMessage(text)
+        }
+        view.addSubview(inputBar)
+        [scroll, stack, inputBar].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
         NSLayoutConstraint.activate([
             video.trailingAnchor.constraint(equalTo: navigationBar.trailingAnchor, constant: -58),
             video.centerYAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: -22),
@@ -46,35 +48,18 @@ final class ChatViewController: BaseViewController {
             scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             scroll.topAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: 34),
-            scroll.bottomAnchor.constraint(equalTo: bar.topAnchor, constant: -12),
+            scroll.bottomAnchor.constraint(equalTo: inputBar.topAnchor, constant: -12),
             stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
             stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
             stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
             stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
-            bar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            bar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            bar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -18),
-            bar.heightAnchor.constraint(equalToConstant: 46)
+            inputBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            inputBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            inputBar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -18),
+            inputBar.heightAnchor.constraint(equalToConstant: 46)
         ])
         reload()
-    }
-
-    private func inputBar() -> UIView {
-        let row = UIStackView()
-        row.spacing = 8
-        input.placeholder = "Type a message"
-        input.textColor = .white
-        input.backgroundColor = .black
-        input.layer.cornerRadius = 4
-        input.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 12, height: 1))
-        input.leftViewMode = .always
-        let sendButton = SlantButton(title: "➤")
-        sendButton.addTarget(self, action: #selector(sendMessage), for: .touchUpInside)
-        row.addArrangedSubview(input)
-        row.addArrangedSubview(sendButton)
-        sendButton.widthAnchor.constraint(equalToConstant: 58).isActive = true
-        return row
     }
 
     private func reload() {
@@ -89,9 +74,8 @@ final class ChatViewController: BaseViewController {
         }
     }
 
-    @objc private func sendMessage() {
-        sections[sections.count - 1].messages.append(ChatMessage(text: input.text?.isEmpty == false ? input.text! : "Looks clean!", isMine: true))
-        input.text = nil
+    private func sendMessage(_ text: String) {
+        sections[sections.count - 1].messages.append(ChatMessage(text: text.isEmpty ? "Looks clean!" : text, isMine: true))
         reload()
     }
 
@@ -110,6 +94,182 @@ final class ChatViewController: BaseViewController {
 private struct ChatSection {
     let title: String
     var messages: [ChatMessage]
+}
+
+private final class ChatInputBar: UIView {
+    var onSend: ((String) -> Void)?
+
+    private let textField = UITextField()
+    private let input = UIView()
+    private let send = ChatExpandedTouchButton(type: .custom)
+    private let mic = UIButton(type: .custom)
+    private var inputTrailingConstraint: NSLayoutConstraint!
+    private var inputCompactWidthConstraint: NSLayoutConstraint!
+    private var micLeadingConstraint: NSLayoutConstraint!
+    private var micWidthConstraint: NSLayoutConstraint!
+    private var sendTrailingConstraint: NSLayoutConstraint!
+    private var sendCenterConstraint: NSLayoutConstraint!
+    private var textFieldLeadingConstraint: NSLayoutConstraint!
+    private var textFieldTrailingConstraint: NSLayoutConstraint!
+    private var isRecordingMode = false
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+
+        input.backgroundColor = .black
+        input.layer.cornerRadius = 4
+
+        textField.attributedPlaceholder = NSAttributedString(
+            string: "Leave a comment",
+            attributes: [
+                .foregroundColor: UIColor.white.withAlphaComponent(0.32),
+                .font: Theme.bodyFont(12)
+            ]
+        )
+        textField.textColor = .white
+        textField.font = Theme.bodyFont(12)
+        textField.tintColor = .white
+        textField.returnKeyType = .send
+        textField.addTarget(self, action: #selector(sendTapped), for: .editingDidEndOnExit)
+
+        send.setImage(UIImage(named: "voice_room_send_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
+        send.imageView?.contentMode = .scaleAspectFit
+        send.addTarget(self, action: #selector(sendTapped), for: .touchUpInside)
+
+        mic.backgroundColor = Theme.orange
+        mic.layer.cornerRadius = 4
+        mic.clipsToBounds = true
+        mic.setImage(UIImage(named: "voice_room_mic_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
+        mic.imageView?.contentMode = .scaleAspectFit
+        mic.titleLabel?.font = Theme.bodyFont(12)
+        mic.setTitleColor(.black, for: .normal)
+        mic.addTarget(self, action: #selector(micTapped), for: .touchUpInside)
+
+        addSubview(input)
+        addSubview(mic)
+        input.translatesAutoresizingMaskIntoConstraints = false
+        mic.translatesAutoresizingMaskIntoConstraints = false
+        [textField, send].forEach {
+            input.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        inputTrailingConstraint = input.trailingAnchor.constraint(equalTo: mic.leadingAnchor, constant: -10)
+        inputCompactWidthConstraint = input.widthAnchor.constraint(equalToConstant: 52)
+        micLeadingConstraint = mic.leadingAnchor.constraint(equalTo: input.trailingAnchor, constant: 10)
+        micWidthConstraint = mic.widthAnchor.constraint(equalToConstant: 52)
+        sendTrailingConstraint = send.trailingAnchor.constraint(equalTo: input.trailingAnchor, constant: -18)
+        sendCenterConstraint = send.centerXAnchor.constraint(equalTo: input.centerXAnchor)
+        textFieldLeadingConstraint = textField.leadingAnchor.constraint(equalTo: input.leadingAnchor, constant: 23)
+        textFieldTrailingConstraint = textField.trailingAnchor.constraint(equalTo: send.leadingAnchor, constant: -10)
+
+        NSLayoutConstraint.activate([
+            input.leadingAnchor.constraint(equalTo: leadingAnchor),
+            input.topAnchor.constraint(equalTo: topAnchor),
+            input.bottomAnchor.constraint(equalTo: bottomAnchor),
+            inputTrailingConstraint,
+            mic.trailingAnchor.constraint(equalTo: trailingAnchor),
+            mic.topAnchor.constraint(equalTo: topAnchor),
+            mic.bottomAnchor.constraint(equalTo: bottomAnchor),
+            micWidthConstraint,
+            textFieldLeadingConstraint,
+            textFieldTrailingConstraint,
+            textField.centerYAnchor.constraint(equalTo: input.centerYAnchor),
+            sendTrailingConstraint,
+            send.centerYAnchor.constraint(equalTo: input.centerYAnchor),
+            send.widthAnchor.constraint(equalToConstant: 24),
+            send.heightAnchor.constraint(equalToConstant: 24)
+        ])
+    }
+
+    @objc private func sendTapped() {
+        if isRecordingMode {
+            setRecordingMode(false, animated: true)
+            return
+        }
+        let text = textField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        textField.text = nil
+        textField.resignFirstResponder()
+        onSend?(text)
+    }
+
+    @objc private func micTapped() {
+        guard !isRecordingMode else { return }
+        textField.resignFirstResponder()
+        setRecordingMode(true, animated: true)
+    }
+
+    private func setRecordingMode(_ enabled: Bool, animated: Bool) {
+        guard isRecordingMode != enabled else { return }
+        isRecordingMode = enabled
+
+        inputTrailingConstraint.isActive = !enabled
+        inputCompactWidthConstraint.isActive = enabled
+        micLeadingConstraint.isActive = enabled
+        micWidthConstraint.isActive = !enabled
+        sendTrailingConstraint.isActive = !enabled
+        sendCenterConstraint.isActive = enabled
+        textFieldLeadingConstraint.isActive = !enabled
+        textFieldTrailingConstraint.isActive = !enabled
+
+        send.setImage(
+            UIImage(named: enabled ? "voice_room_keyboard_icon" : "voice_room_send_icon")?.withRenderingMode(.alwaysOriginal),
+            for: .normal
+        )
+        if !enabled {
+            applyNormalMicAppearance()
+        }
+
+        let updates = {
+            self.textField.alpha = enabled ? 0 : 1
+            self.superview?.layoutIfNeeded()
+        }
+        if animated {
+            UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseInOut], animations: updates) { _ in
+                if enabled {
+                    self.applyRecordingMicAppearance()
+                }
+            }
+        } else {
+            updates()
+            if enabled {
+                applyRecordingMicAppearance()
+            }
+        }
+    }
+
+    private func applyRecordingMicAppearance() {
+        var configuration = UIButton.Configuration.plain()
+        configuration.image = UIImage(named: "voice_room_mic_icon")?.withRenderingMode(.alwaysOriginal)
+        configuration.title = "Hold to speak"
+        configuration.imagePadding = 8
+        configuration.baseForegroundColor = .black
+        configuration.background.backgroundColor = Theme.orange
+        configuration.background.cornerRadius = 4
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            var attributes = attributes
+            attributes.font = Theme.titleFont(12)
+            return attributes
+        }
+        mic.configuration = configuration
+    }
+
+    private func applyNormalMicAppearance() {
+        mic.configuration = nil
+        mic.backgroundColor = Theme.orange
+        mic.layer.cornerRadius = 4
+        mic.setImage(UIImage(named: "voice_room_mic_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+private final class ChatExpandedTouchButton: UIButton {
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        bounds.insetBy(dx: -10, dy: -10).contains(point)
+    }
 }
 
 private final class ChatBubbleRowView: UIView {
