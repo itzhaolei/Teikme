@@ -89,6 +89,10 @@ extension VoiceRoomViewController: UITableViewDataSource, UITableViewDelegate {
 final class VoiceRoomDetailViewController: BaseViewController {
     override var showsCustomBackButton: Bool { false }
 
+    private let messageScrollView = UIScrollView()
+    private let messageContentView = UIView()
+    private let messageStack = UIStackView()
+
     private let messages: [VoiceRoomMessage] = [
         .voice(name: "Yokura", avatarName: "trends_cell_main_image", duration: "12'", width: 139),
         .text(name: "Kolly", avatarName: "blocklist_avatar", text: "Thinking about swapping out my stock exhaust for something louder.", width: 336),
@@ -113,18 +117,25 @@ final class VoiceRoomDetailViewController: BaseViewController {
         )
 
         let participants = VoiceRoomParticipantsView()
-        let stack = UIStackView()
-        stack.axis = .vertical
-        stack.alignment = .leading
-        stack.spacing = 12
-        messages.forEach { stack.addArrangedSubview(VoiceRoomMessageBubbleView(message: $0)) }
+        messageScrollView.showsVerticalScrollIndicator = false
+        messageScrollView.alwaysBounceVertical = true
+
+        messageStack.axis = .vertical
+        messageStack.alignment = .leading
+        messageStack.spacing = 12
+        messages.forEach { messageStack.addArrangedSubview(VoiceRoomMessageBubbleView(message: $0)) }
 
         let inputBar = VoiceRoomInputBar()
 
-        [participants, stack, inputBar].forEach {
+        messageScrollView.addSubview(messageContentView)
+        messageContentView.addSubview(messageStack)
+
+        [participants, messageScrollView, inputBar].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
+        messageContentView.translatesAutoresizingMaskIntoConstraints = false
+        messageStack.translatesAutoresizingMaskIntoConstraints = false
 
         NSLayoutConstraint.activate([
             darkBackground.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -136,9 +147,22 @@ final class VoiceRoomDetailViewController: BaseViewController {
             participants.centerYAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: -22),
             participants.heightAnchor.constraint(equalToConstant: 40),
 
-            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            stack.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -20),
-            stack.bottomAnchor.constraint(equalTo: inputBar.topAnchor, constant: -32),
+            messageScrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            messageScrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            messageScrollView.topAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: 64),
+            messageScrollView.bottomAnchor.constraint(equalTo: inputBar.topAnchor, constant: -32),
+
+            messageContentView.leadingAnchor.constraint(equalTo: messageScrollView.contentLayoutGuide.leadingAnchor),
+            messageContentView.trailingAnchor.constraint(equalTo: messageScrollView.contentLayoutGuide.trailingAnchor),
+            messageContentView.topAnchor.constraint(equalTo: messageScrollView.contentLayoutGuide.topAnchor),
+            messageContentView.bottomAnchor.constraint(equalTo: messageScrollView.contentLayoutGuide.bottomAnchor),
+            messageContentView.widthAnchor.constraint(equalTo: messageScrollView.frameLayoutGuide.widthAnchor),
+            messageContentView.heightAnchor.constraint(greaterThanOrEqualTo: messageScrollView.frameLayoutGuide.heightAnchor),
+
+            messageStack.leadingAnchor.constraint(equalTo: messageContentView.leadingAnchor, constant: 20),
+            messageStack.trailingAnchor.constraint(lessThanOrEqualTo: messageContentView.trailingAnchor, constant: -20),
+            messageStack.topAnchor.constraint(greaterThanOrEqualTo: messageContentView.topAnchor),
+            messageStack.bottomAnchor.constraint(equalTo: messageContentView.bottomAnchor),
 
             inputBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             inputBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
@@ -147,11 +171,24 @@ final class VoiceRoomDetailViewController: BaseViewController {
         ])
     }
 
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        scrollMessagesToBottom()
+    }
+
     @objc private func openMore() {
         let sheet = ReportBlockViewController()
         sheet.modalPresentationStyle = .overFullScreen
         sheet.modalTransitionStyle = .crossDissolve
         present(sheet, animated: true)
+    }
+
+    private func scrollMessagesToBottom() {
+        let bottomOffset = max(
+            -messageScrollView.adjustedContentInset.top,
+            messageScrollView.contentSize.height - messageScrollView.bounds.height + messageScrollView.adjustedContentInset.bottom
+        )
+        messageScrollView.setContentOffset(CGPoint(x: 0, y: bottomOffset), animated: false)
     }
 }
 
