@@ -23,20 +23,20 @@ final class AIIntroViewController: BaseViewController {
         view.addSubview(header)
         header.translatesAutoresizingMaskIntoConstraints = false
 
-        let text = bodyLabel("AI CarFit provides a local\nvisual concept preview for\ncar modification ideas.\nDescribe your preferred\nstyle, wheels, lighting or\nbody kit direction, then\nreview an in-app concept\nusing Teikme visuals before\nyou refine your build plan.", size: 18, color: .white, lines: 0)
+        let text = bodyLabel("I’m AI CarFit, here to help you visualize your car modifications. Simply describe your desired changes — from wheels and rims to lighting and body kits — and I’ll generate a realistic image of your customized ride. Let me bring your car vision to life with ease!", size: 18, color: .white, lines: 0)
         text.textAlignment = .center
         view.addSubview(text)
         text.translatesAutoresizingMaskIntoConstraints = false
 
         let button = SlantButton(title: "Open Preview")
         button.addTarget(self, action: #selector(openForm), for: .touchUpInside)
-        let diamond = UIImageView(image: UIImage(named: "rider_portrait"))
-        diamond.contentMode = .scaleAspectFit
-        diamond.clipsToBounds = true
+        let gem = UIImageView(image: UIImage(named: "ai_intro_button_gem"))
+        gem.contentMode = .scaleAspectFit
+        gem.clipsToBounds = false
         view.addSubview(button)
-        view.addSubview(diamond)
+        view.addSubview(gem)
         button.translatesAutoresizingMaskIntoConstraints = false
-        diamond.translatesAutoresizingMaskIntoConstraints = false
+        gem.translatesAutoresizingMaskIntoConstraints = false
 
         NSLayoutConstraint.activate([
             header.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -49,15 +49,15 @@ final class AIIntroViewController: BaseViewController {
             bg.bottomAnchor.constraint(equalTo: header.bottomAnchor),
             text.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 72),
             text.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -72),
-            text.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 106),
+            text.topAnchor.constraint(equalTo: header.bottomAnchor),
             button.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 72),
             button.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -72),
             button.heightAnchor.constraint(equalToConstant: 50),
             button.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -40),
-            diamond.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 18),
-            diamond.centerYAnchor.constraint(equalTo: button.centerYAnchor),
-            diamond.widthAnchor.constraint(equalToConstant: 54),
-            diamond.heightAnchor.constraint(equalToConstant: 68)
+            gem.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: -24),
+            gem.centerYAnchor.constraint(equalTo: button.topAnchor),
+            gem.widthAnchor.constraint(equalToConstant: 96),
+            gem.heightAnchor.constraint(equalToConstant: 96)
         ])
     }
 
