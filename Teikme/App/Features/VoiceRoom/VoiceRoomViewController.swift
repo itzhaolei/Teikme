@@ -134,7 +134,6 @@ final class VoiceRoomDetailViewController: BaseViewController {
 
             participants.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             participants.centerYAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: -22),
-            participants.widthAnchor.constraint(equalToConstant: 169),
             participants.heightAnchor.constraint(equalToConstant: 40),
 
             stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
@@ -216,7 +215,8 @@ private final class VoiceRoomParticipantsView: UIView {
             third.widthAnchor.constraint(equalToConstant: 24),
             third.heightAnchor.constraint(equalToConstant: 24),
             count.leadingAnchor.constraint(equalTo: third.trailingAnchor, constant: 11),
-            count.centerYAnchor.constraint(equalTo: centerYAnchor)
+            count.centerYAnchor.constraint(equalTo: centerYAnchor),
+            count.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -13)
         ])
     }
 
