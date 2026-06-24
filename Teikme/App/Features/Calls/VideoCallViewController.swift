@@ -4,6 +4,9 @@ final class VideoCallViewController: BaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
+        view.subviews
+            .compactMap { $0 as? GradientBackgroundView }
+            .forEach { $0.isHidden = true }
         addTopNavigationBar(
             leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
             rightImage: UIImage(named: "voice_room_more_icon")?.withRenderingMode(.alwaysOriginal),
