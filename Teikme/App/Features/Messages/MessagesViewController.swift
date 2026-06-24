@@ -16,8 +16,8 @@ final class MessagesViewController: BaseViewController {
         let list = UIStackView()
         list.axis = .vertical
         list.spacing = 10
-        list.addArrangedSubview(messageRow(name: "Pyrlen", message: "Could you give me some suggestions.", imageName: "rider_scene_clean"))
-        list.addArrangedSubview(messageRow(name: "Tom", message: "Clean and classy! Those rims are perfect.", imageName: "onboarding_hero_clean"))
+        list.addArrangedSubview(messageRow(name: "Pyrlen", message: "Could you give me some suggestions."))
+        list.addArrangedSubview(messageRow(name: "Tom", message: "Clean and classy! Those rims are perfect."))
         view.addSubview(avatars)
         view.addSubview(list)
         avatars.translatesAutoresizingMaskIntoConstraints = false
@@ -79,12 +79,12 @@ final class MessagesViewController: BaseViewController {
         return wrapper
     }
 
-    private func messageRow(name: String, message: String, imageName: String) -> UIButton {
+    private func messageRow(name: String, message: String) -> UIButton {
         let row = UIButton(type: .system)
         row.backgroundColor = .black
         row.layer.cornerRadius = 4
         row.addTarget(self, action: #selector(openChat), for: .touchUpInside)
-        let image = UIImageView(image: UIImage(named: imageName))
+        let image = UIImageView(image: UIImage(named: "message_cell_avatar"))
         image.contentMode = .scaleAspectFill
         image.layer.cornerRadius = 20
         image.clipsToBounds = true
