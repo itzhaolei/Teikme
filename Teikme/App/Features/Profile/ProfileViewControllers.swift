@@ -273,15 +273,15 @@ final class EditProfileViewController: BaseViewController {
         upload.layer.borderColor = Theme.orangeDark.cgColor
         upload.clipsToBounds = true
 
-        let plus = PlusMarkView()
-        plus.lineWidth = 3
+        let plus = UIImageView(image: UIImage(named: "edit_profile_add_icon"))
+        plus.contentMode = .scaleAspectFit
         upload.addSubview(plus)
         plus.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             plus.centerXAnchor.constraint(equalTo: upload.centerXAnchor),
             plus.centerYAnchor.constraint(equalTo: upload.centerYAnchor),
-            plus.widthAnchor.constraint(equalToConstant: 38),
-            plus.heightAnchor.constraint(equalToConstant: 38)
+            plus.widthAnchor.constraint(equalToConstant: 36),
+            plus.heightAnchor.constraint(equalToConstant: 36)
         ])
         return upload
     }
@@ -292,18 +292,44 @@ final class EditProfileViewController: BaseViewController {
 }
 
 private final class ProfilePhotoUploadView: UIView {
-    private let badge = RefreshBadgeView()
+    private let avatarIcon = UIImageView(image: UIImage(named: "edit_profile_avatar_icon"))
+    private let refreshBadge = UIView()
+    private let refreshIcon = UIImageView(image: UIImage(named: "edit_profile_refresh_icon"))
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .clear
-        addSubview(badge)
-        badge.translatesAutoresizingMaskIntoConstraints = false
+        layer.cornerRadius = 44
+
+        avatarIcon.contentMode = .scaleAspectFit
+
+        refreshBadge.backgroundColor = .white
+        refreshBadge.layer.cornerRadius = 4
+        refreshBadge.clipsToBounds = true
+
+        refreshIcon.contentMode = .scaleAspectFit
+
+        addSubview(avatarIcon)
+        addSubview(refreshBadge)
+        refreshBadge.addSubview(refreshIcon)
+        avatarIcon.translatesAutoresizingMaskIntoConstraints = false
+        refreshBadge.translatesAutoresizingMaskIntoConstraints = false
+        refreshIcon.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            badge.widthAnchor.constraint(equalToConstant: 30),
-            badge.heightAnchor.constraint(equalToConstant: 30),
-            badge.trailingAnchor.constraint(equalTo: trailingAnchor, constant: 3),
-            badge.bottomAnchor.constraint(equalTo: bottomAnchor, constant: 1)
+            avatarIcon.centerXAnchor.constraint(equalTo: centerXAnchor),
+            avatarIcon.centerYAnchor.constraint(equalTo: centerYAnchor, constant: 1),
+            avatarIcon.widthAnchor.constraint(equalToConstant: 46),
+            avatarIcon.heightAnchor.constraint(equalToConstant: 46),
+
+            refreshBadge.widthAnchor.constraint(equalToConstant: 30),
+            refreshBadge.heightAnchor.constraint(equalToConstant: 30),
+            refreshBadge.trailingAnchor.constraint(equalTo: trailingAnchor, constant: 3),
+            refreshBadge.bottomAnchor.constraint(equalTo: bottomAnchor, constant: 1),
+
+            refreshIcon.centerXAnchor.constraint(equalTo: refreshBadge.centerXAnchor),
+            refreshIcon.centerYAnchor.constraint(equalTo: refreshBadge.centerYAnchor),
+            refreshIcon.widthAnchor.constraint(equalToConstant: 21),
+            refreshIcon.heightAnchor.constraint(equalToConstant: 21)
         ])
     }
 
@@ -315,59 +341,6 @@ private final class ProfilePhotoUploadView: UIView {
         let circleRect = CGRect(x: 2, y: 0, width: 88, height: 88)
         Theme.orange.setFill()
         UIBezierPath(ovalIn: circleRect).fill()
-
-        UIColor.white.setFill()
-        UIBezierPath(ovalIn: CGRect(x: 35, y: 22, width: 22, height: 22)).fill()
-
-        let body = UIBezierPath()
-        body.move(to: CGPoint(x: 24, y: 66))
-        body.addCurve(to: CGPoint(x: 68, y: 66), controlPoint1: CGPoint(x: 27, y: 48), controlPoint2: CGPoint(x: 65, y: 48))
-        body.addLine(to: CGPoint(x: 70, y: 68))
-        body.addLine(to: CGPoint(x: 22, y: 68))
-        body.close()
-        body.fill()
-
-        UIColor.black.setFill()
-        let shadowHead = UIBezierPath(arcCenter: CGPoint(x: 48, y: 33), radius: 12, startAngle: -.pi / 2, endAngle: .pi / 2, clockwise: true)
-        shadowHead.addLine(to: CGPoint(x: 48, y: 45))
-        shadowHead.close()
-        shadowHead.fill()
-
-        let shadowBody = UIBezierPath()
-        shadowBody.move(to: CGPoint(x: 46, y: 45))
-        shadowBody.addCurve(to: CGPoint(x: 70, y: 68), controlPoint1: CGPoint(x: 61, y: 47), controlPoint2: CGPoint(x: 69, y: 56))
-        shadowBody.addLine(to: CGPoint(x: 50, y: 68))
-        shadowBody.addCurve(to: CGPoint(x: 54, y: 48), controlPoint1: CGPoint(x: 50, y: 60), controlPoint2: CGPoint(x: 51, y: 52))
-        shadowBody.close()
-        shadowBody.fill()
-    }
-}
-
-private final class RefreshBadgeView: UIView {
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        backgroundColor = .white
-        layer.cornerRadius = 5
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func draw(_ rect: CGRect) {
-        UIColor.black.setStroke()
-        let path = UIBezierPath(arcCenter: CGPoint(x: rect.midX, y: rect.midY), radius: 7, startAngle: -.pi * 0.15, endAngle: .pi * 1.35, clockwise: true)
-        path.lineWidth = 1.7
-        path.lineCapStyle = .round
-        path.stroke()
-
-        UIColor.black.setFill()
-        let arrow = UIBezierPath()
-        arrow.move(to: CGPoint(x: rect.midX + 8, y: rect.midY - 3))
-        arrow.addLine(to: CGPoint(x: rect.midX + 3, y: rect.midY - 5))
-        arrow.addLine(to: CGPoint(x: rect.midX + 5, y: rect.midY))
-        arrow.close()
-        arrow.fill()
     }
 }
 
