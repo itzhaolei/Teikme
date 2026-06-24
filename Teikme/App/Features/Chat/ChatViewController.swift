@@ -295,7 +295,7 @@ private final class ChatBubbleRowView: UIView {
             topConstraint = bubble.topAnchor.constraint(equalTo: topAnchor)
             bottomConstraint = bubble.bottomAnchor.constraint(equalTo: bottomAnchor)
             NSLayoutConstraint.activate([
-                avatar.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -28),
+                avatar.trailingAnchor.constraint(equalTo: trailingAnchor),
                 avatar.topAnchor.constraint(equalTo: topAnchor),
                 avatar.widthAnchor.constraint(equalToConstant: 40),
                 avatar.heightAnchor.constraint(equalToConstant: 40),
