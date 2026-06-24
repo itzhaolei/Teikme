@@ -120,7 +120,7 @@ private final class ChatInputBar: UIView {
         input.layer.cornerRadius = 4
 
         textField.attributedPlaceholder = NSAttributedString(
-            string: "Leave a comment",
+            string: "Type a message",
             attributes: [
                 .foregroundColor: UIColor.white.withAlphaComponent(0.32),
                 .font: Theme.bodyFont(12)
