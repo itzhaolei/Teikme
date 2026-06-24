@@ -95,9 +95,10 @@ final class SettingsViewController: BaseViewController {
     }
 }
 
-final class AgreementViewController: BaseViewController {
+final class AgreementViewController: BaseViewController, WKNavigationDelegate {
     private let kind: String
     private let webView = WKWebView(frame: .zero)
+    private let loader = CenterLoadingView()
     override var showsCustomBackButton: Bool { false }
 
     init(kind: String) {
@@ -119,16 +120,50 @@ final class AgreementViewController: BaseViewController {
         webView.isOpaque = false
         webView.backgroundColor = .clear
         webView.scrollView.backgroundColor = .clear
+        webView.scrollView.showsVerticalScrollIndicator = false
+        webView.scrollView.showsHorizontalScrollIndicator = false
         webView.scrollView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 24, right: 0)
-        webView.loadHTMLString(agreementHTML(), baseURL: Bundle.main.resourceURL)
-        view.addSubview(webView)
-        webView.translatesAutoresizingMaskIntoConstraints = false
+        webView.navigationDelegate = self
+        webView.alpha = 0
+        [webView, loader].forEach {
+            view.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        loader.startAnimating()
         NSLayoutConstraint.activate([
             webView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             webView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             webView.topAnchor.constraint(equalTo: view.topAnchor, constant: 110),
-            webView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
+            webView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            loader.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            loader.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            loader.widthAnchor.constraint(equalToConstant: 48),
+            loader.heightAnchor.constraint(equalToConstant: 48)
         ])
+        webView.loadHTMLString(agreementHTML(), baseURL: Bundle.main.resourceURL)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        showLoadedContent()
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        showLoadedContent()
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        showLoadedContent()
+    }
+
+    private func showLoadedContent() {
+        guard loader.superview != nil else { return }
+        UIView.animate(withDuration: 0.18) {
+            self.webView.alpha = 1
+            self.loader.alpha = 0
+        } completion: { _ in
+            self.loader.stopAnimating()
+            self.loader.removeFromSuperview()
+        }
     }
 
     private func agreementHTML() -> String {

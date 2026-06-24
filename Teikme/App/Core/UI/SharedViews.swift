@@ -723,3 +723,60 @@ final class GradientOverlayView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 }
+
+final class CenterLoadingView: UIView {
+    private let spinnerLayer = CAShapeLayer()
+    private let rotationKey = "centerLoadingRotation"
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .clear
+        isUserInteractionEnabled = false
+        spinnerLayer.fillColor = UIColor.clear.cgColor
+        spinnerLayer.strokeColor = Theme.orange.cgColor
+        spinnerLayer.lineWidth = 3
+        spinnerLayer.lineCap = .round
+        layer.addSublayer(spinnerLayer)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let side = min(bounds.width, bounds.height) - spinnerLayer.lineWidth
+        let rect = CGRect(
+            x: (bounds.width - side) / 2,
+            y: (bounds.height - side) / 2,
+            width: side,
+            height: side
+        )
+        spinnerLayer.frame = bounds
+        spinnerLayer.path = UIBezierPath(
+            arcCenter: CGPoint(x: bounds.midX, y: bounds.midY),
+            radius: rect.width / 2,
+            startAngle: -.pi / 2,
+            endAngle: .pi * 1.18,
+            clockwise: true
+        ).cgPath
+    }
+
+    func startAnimating() {
+        guard layer.animation(forKey: rotationKey) == nil else { return }
+        let animation = CABasicAnimation(keyPath: "transform.rotation.z")
+        animation.fromValue = 0
+        animation.toValue = CGFloat.pi * 2
+        animation.duration = 0.85
+        animation.repeatCount = .infinity
+        animation.timingFunction = CAMediaTimingFunction(name: .linear)
+        layer.add(animation, forKey: rotationKey)
+        isHidden = false
+        alpha = 1
+    }
+
+    func stopAnimating() {
+        layer.removeAnimation(forKey: rotationKey)
+        isHidden = true
+    }
+}
