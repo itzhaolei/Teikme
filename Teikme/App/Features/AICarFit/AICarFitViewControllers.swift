@@ -88,9 +88,9 @@ final class AIFormViewController: BaseViewController {
         let style = input("Enter your preferred modifications for Wheels & Rims, including style and color choices. For Lighting, describe your ideal headlight and tail light designs. Create a car that truly represents your vision!")
         modelInput = model
         styleInput = style
-        form.addArrangedSubview(section("Car Model", model, height: 86))
+        form.addArrangedSubview(section("Car Model", model, height: 111))
         form.addArrangedSubview(chips(title: "Body Kits", values: ["Sporty", "Classic", "Aggressive", "Elegant"]))
-        form.addArrangedSubview(section("Customize Your RideCar Model", style, height: 110))
+        form.addArrangedSubview(section("Customize Your RideCar Model", style, height: 111))
         let ok = OutlineRectangleButton(title: "OK")
         ok.addTarget(self, action: #selector(generate), for: .touchUpInside)
         let cornerPattern = UIImageView(image: UIImage(named: "ai_corner_pattern"))
@@ -116,7 +116,7 @@ final class AIFormViewController: BaseViewController {
 
             ok.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 72),
             ok.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -72),
-            ok.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -40)
+            ok.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16)
         ])
     }
 
