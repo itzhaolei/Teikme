@@ -5,7 +5,7 @@ final class AIIntroViewController: BaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        addTopNavigationBar(
+        let navigationBar = addTopNavigationBar(
             leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
             onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
         )
@@ -21,6 +21,10 @@ final class AIIntroViewController: BaseViewController {
         }
         view.addSubview(header)
         header.translatesAutoresizingMaskIntoConstraints = false
+
+        let pageTitle = titleLabel("AI CarFit", size: 20)
+        view.addSubview(pageTitle)
+        pageTitle.translatesAutoresizingMaskIntoConstraints = false
 
         let text = bodyLabel("I’m AI CarFit, here to help you visualize your car modifications. Simply describe your desired changes — from wheels and rims to lighting and body kits — and I’ll generate a realistic image of your customized ride. Let me bring your car vision to life with ease!", size: 18, color: .white, lines: 0)
         text.textAlignment = .center
@@ -46,6 +50,8 @@ final class AIIntroViewController: BaseViewController {
             bg.trailingAnchor.constraint(equalTo: header.trailingAnchor),
             bg.topAnchor.constraint(equalTo: header.topAnchor),
             bg.bottomAnchor.constraint(equalTo: header.bottomAnchor),
+            pageTitle.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 40),
+            pageTitle.topAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: 50),
             text.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 80),
             text.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -80),
             text.topAnchor.constraint(equalTo: header.bottomAnchor),
