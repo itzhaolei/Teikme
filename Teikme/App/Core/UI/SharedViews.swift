@@ -629,57 +629,6 @@ final class SlantedPriceBadgeView: UIView {
     }
 }
 
-final class InsufficientPriceBadgeView: UIView {
-    private let maskLayer = CAShapeLayer()
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        backgroundColor = .black
-        layer.shadowColor = UIColor.black.cgColor
-        layer.shadowOpacity = 0.2
-        layer.shadowRadius = 4
-        layer.shadowOffset = CGSize(width: 0, height: 2)
-
-        let gem = FacetedDiamondView()
-        gem.backgroundColor = .clear
-        gem.transform = CGAffineTransform(rotationAngle: -0.08)
-        let label = UILabel()
-        label.text = "*300"
-        label.textColor = .white
-        label.font = Theme.bodyFont(18, weight: .bold)
-
-        [gem, label].forEach {
-            addSubview($0)
-            $0.translatesAutoresizingMaskIntoConstraints = false
-        }
-
-        NSLayoutConstraint.activate([
-            gem.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 22),
-            gem.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -1),
-            gem.widthAnchor.constraint(equalToConstant: 30),
-            gem.heightAnchor.constraint(equalToConstant: 42),
-            label.leadingAnchor.constraint(equalTo: gem.trailingAnchor, constant: 11),
-            label.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -1)
-        ])
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        let path = UIBezierPath()
-        path.move(to: CGPoint(x: 38, y: 0))
-        path.addLine(to: CGPoint(x: bounds.width, y: 0))
-        path.addLine(to: CGPoint(x: bounds.width - 28, y: bounds.height))
-        path.addLine(to: CGPoint(x: 0, y: bounds.height))
-        path.close()
-        maskLayer.path = path.cgPath
-        layer.mask = maskLayer
-    }
-}
-
 final class TabPlusHaloView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)

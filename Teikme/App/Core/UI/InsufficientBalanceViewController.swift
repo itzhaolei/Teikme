@@ -8,6 +8,47 @@ extension UIViewController {
     }
 }
 
+private final class InsufficientBalancePriceBadgeView: UIView {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+
+        let badge = UIImageView(image: UIImage(named: "insufficient_balance_price_badge"))
+        badge.contentMode = .scaleAspectFit
+        badge.clipsToBounds = false
+
+        let gem = UIImageView(image: UIImage(named: "insufficient_balance_gem_icon"))
+        gem.contentMode = .scaleAspectFit
+        gem.clipsToBounds = false
+
+        let label = UILabel()
+        label.text = "*300"
+        label.textColor = .white
+        label.font = Theme.bodyFont(18, weight: .bold)
+
+        [badge, gem, label].forEach {
+            addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            badge.leadingAnchor.constraint(equalTo: leadingAnchor),
+            badge.trailingAnchor.constraint(equalTo: trailingAnchor),
+            badge.topAnchor.constraint(equalTo: topAnchor),
+            badge.bottomAnchor.constraint(equalTo: bottomAnchor),
+            gem.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
+            gem.centerYAnchor.constraint(equalTo: centerYAnchor),
+            gem.widthAnchor.constraint(equalToConstant: 49),
+            gem.heightAnchor.constraint(equalToConstant: 49),
+            label.leadingAnchor.constraint(equalTo: gem.trailingAnchor, constant: 8),
+            label.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
 final class InsufficientBalanceViewController: UIViewController {
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
@@ -37,7 +78,7 @@ final class InsufficientBalanceViewController: UIViewController {
         cardInner.layer.borderWidth = 1.2
         cardInner.layer.cornerRadius = 3
 
-        let price = InsufficientPriceBadgeView()
+        let price = InsufficientBalancePriceBadgeView()
         let title = UILabel()
         title.text = "Sorry"
         title.textColor = .black
@@ -80,8 +121,8 @@ final class InsufficientBalanceViewController: UIViewController {
             card.heightAnchor.constraint(equalToConstant: 218),
             price.centerXAnchor.constraint(equalTo: card.centerXAnchor, constant: 1),
             price.bottomAnchor.constraint(equalTo: card.topAnchor, constant: 20),
-            price.widthAnchor.constraint(equalToConstant: 136),
-            price.heightAnchor.constraint(equalToConstant: 44),
+            price.widthAnchor.constraint(equalToConstant: 137),
+            price.heightAnchor.constraint(equalToConstant: 49),
             cardInner.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 5),
             cardInner.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -5),
             cardInner.topAnchor.constraint(equalTo: card.topAnchor, constant: 5),
