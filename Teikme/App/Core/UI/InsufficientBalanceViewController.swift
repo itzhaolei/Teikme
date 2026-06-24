@@ -23,7 +23,7 @@ private final class InsufficientBalancePriceBadgeView: UIView {
         let label = UILabel()
         label.text = "*300"
         label.textColor = .white
-        label.font = Theme.bodyFont(18, weight: .bold)
+        label.font = UIFont(name: "PangMenZhengDao", size: 18)
 
         [badge, gem, label].forEach {
             addSubview($0)
@@ -35,11 +35,11 @@ private final class InsufficientBalancePriceBadgeView: UIView {
             badge.trailingAnchor.constraint(equalTo: trailingAnchor),
             badge.topAnchor.constraint(equalTo: topAnchor),
             badge.bottomAnchor.constraint(equalTo: bottomAnchor),
-            gem.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
+            gem.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 15),
             gem.centerYAnchor.constraint(equalTo: centerYAnchor),
             gem.widthAnchor.constraint(equalToConstant: 49),
             gem.heightAnchor.constraint(equalToConstant: 49),
-            label.leadingAnchor.constraint(equalTo: gem.trailingAnchor, constant: 8),
+            label.leadingAnchor.constraint(equalTo: gem.trailingAnchor, constant: -2),
             label.centerYAnchor.constraint(equalTo: centerYAnchor)
         ])
     }
@@ -82,13 +82,13 @@ final class InsufficientBalanceViewController: UIViewController {
         let title = UILabel()
         title.text = "Sorry"
         title.textColor = .black
-        title.font = Theme.bodyFont(17, weight: .bold)
+        title.font = UIFont(name: "PangMenZhengDao", size: 17)
         title.textAlignment = .center
 
         let text = UILabel()
         text.text = "your current balance is\ninsufficient"
-        text.textColor = .black
-        text.font = Theme.bodyFont(13)
+        text.textColor = UIColor(red: 32.0/255.0, green: 32.0/255.0, blue: 32.0/255.0, alpha: 1.0)
+        text.font = UIFont(name: "texgyreadventor-regular", size: 13)
         text.textAlignment = .center
         text.numberOfLines = 2
 
@@ -97,7 +97,7 @@ final class InsufficientBalanceViewController: UIViewController {
         button.layer.cornerRadius = 5
         button.setTitle("Recharge", for: .normal)
         button.setTitleColor(.black, for: .normal)
-        button.titleLabel?.font = Theme.bodyFont(15, weight: .bold)
+        button.titleLabel?.font = UIFont(name: "PangMenZhengDao", size: 15)
         button.addTarget(self, action: #selector(wallet), for: .touchUpInside)
 
         [cardInner, title, text, button].forEach {
@@ -120,7 +120,7 @@ final class InsufficientBalanceViewController: UIViewController {
             card.widthAnchor.constraint(equalToConstant: 220),
             card.heightAnchor.constraint(equalToConstant: 218),
             price.centerXAnchor.constraint(equalTo: card.centerXAnchor, constant: 1),
-            price.bottomAnchor.constraint(equalTo: card.topAnchor, constant: 20),
+            price.bottomAnchor.constraint(equalTo: card.topAnchor, constant: 25),
             price.widthAnchor.constraint(equalToConstant: 137),
             price.heightAnchor.constraint(equalToConstant: 49),
             cardInner.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 5),
@@ -145,7 +145,7 @@ final class InsufficientBalanceViewController: UIViewController {
     }
 
     @objc private func wallet() {
-        dismiss(animated: true) {
+        dismiss(animated: false) {
             UIApplication.shared.topNavigationController?.pushViewController(WalletViewController(), animated: true)
         }
     }

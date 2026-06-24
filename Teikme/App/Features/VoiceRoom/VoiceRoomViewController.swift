@@ -55,7 +55,10 @@ final class VoiceRoomViewController: BaseViewController {
     }
 
     @objc private func openMore() {
-        UIApplication.shared.topNavigationController?.pushViewController(GroupMoreViewController(), animated: true)
+        let sheet = ReportBlockViewController()
+sheet.modalPresentationStyle = .overFullScreen
+sheet.modalTransitionStyle = .crossDissolve
+self.present(sheet, animated: true)
     }
 }
 

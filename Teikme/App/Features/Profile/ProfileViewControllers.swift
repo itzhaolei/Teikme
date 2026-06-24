@@ -198,6 +198,7 @@ final class EditProfileViewController: BaseViewController {
         let backgroundUpload = backgroundUploadView()
 
         let confirm = OutlineRectangleButton(title: "Confirm")
+        confirm.layer.borderWidth = 0
         confirm.addTarget(self, action: #selector(saveTapped), for: .touchUpInside)
 
         [avatar, uploadLabel, nameTitle, name, bioTitle, bio, backgroundTitle, backgroundUpload, confirm].forEach {
@@ -274,8 +275,8 @@ final class EditProfileViewController: BaseViewController {
         let innerBorder = UIView()
         innerBorder.isUserInteractionEnabled = false
         innerBorder.backgroundColor = .clear
-        innerBorder.layer.cornerRadius = 3
-        innerBorder.layer.borderWidth = 2
+        innerBorder.layer.cornerRadius = 4
+        innerBorder.layer.borderWidth = 1
         innerBorder.layer.borderColor = UIColor.black.cgColor
 
         let plus = UIImageView(image: UIImage(named: "edit_profile_add_icon"))
@@ -285,10 +286,10 @@ final class EditProfileViewController: BaseViewController {
         innerBorder.translatesAutoresizingMaskIntoConstraints = false
         plus.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            innerBorder.leadingAnchor.constraint(equalTo: upload.leadingAnchor, constant: 3),
-            innerBorder.trailingAnchor.constraint(equalTo: upload.trailingAnchor, constant: -3),
-            innerBorder.topAnchor.constraint(equalTo: upload.topAnchor, constant: 3),
-            innerBorder.bottomAnchor.constraint(equalTo: upload.bottomAnchor, constant: -3),
+            innerBorder.leadingAnchor.constraint(equalTo: upload.leadingAnchor, constant: 5),
+            innerBorder.trailingAnchor.constraint(equalTo: upload.trailingAnchor, constant: -5),
+            innerBorder.topAnchor.constraint(equalTo: upload.topAnchor, constant: 5),
+            innerBorder.bottomAnchor.constraint(equalTo: upload.bottomAnchor, constant: -5),
 
             plus.centerXAnchor.constraint(equalTo: upload.centerXAnchor),
             plus.centerYAnchor.constraint(equalTo: upload.centerYAnchor),
