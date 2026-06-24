@@ -26,17 +26,27 @@ final class VideoCallViewController: BaseViewController {
         hangup.setImage(UIImage(systemName: "phone.down.fill"), for: .normal)
         hangup.layer.cornerRadius = 5
         hangup.addTarget(self, action: #selector(endCall), for: .touchUpInside)
-        view.addSubview(hangup)
-        hangup.translatesAutoresizingMaskIntoConstraints = false
+        let durationLabel = UILabel()
+        durationLabel.text = "04:32"
+        durationLabel.textColor = .white
+        durationLabel.font = Theme.adventorFont(12)
+        durationLabel.textAlignment = .center
+
+        [hangup, durationLabel].forEach {
+            view.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
         NSLayoutConstraint.activate([
             preview.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             preview.topAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: 23),
             preview.widthAnchor.constraint(equalToConstant: 137),
             preview.heightAnchor.constraint(equalToConstant: 163),
             hangup.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            hangup.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -40),
+            hangup.bottomAnchor.constraint(equalTo: durationLabel.topAnchor, constant: -10),
             hangup.widthAnchor.constraint(equalToConstant: 68),
-            hangup.heightAnchor.constraint(equalToConstant: 68)
+            hangup.heightAnchor.constraint(equalToConstant: 68),
+            durationLabel.centerXAnchor.constraint(equalTo: hangup.centerXAnchor),
+            durationLabel.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -40)
         ])
     }
 
