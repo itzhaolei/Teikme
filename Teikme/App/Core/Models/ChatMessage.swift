@@ -1,6 +1,11 @@
 import Foundation
 
 struct ChatMessage {
-    let text: String
+    let content: ChatMessageContent
     let isMine: Bool
+}
+
+enum ChatMessageContent {
+    case text(String)
+    case voice(duration: String)
 }

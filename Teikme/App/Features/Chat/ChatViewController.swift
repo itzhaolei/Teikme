@@ -5,8 +5,9 @@ final class ChatViewController: BaseViewController {
         ChatSection(
             title: "Today",
             messages: [
-                ChatMessage(text: "Ugh, my legs are so sore from practice yesterday! 😖", isMine: true),
-                ChatMessage(text: "Same! Those jumps were no joke. 😂", isMine: false)
+                ChatMessage(content: .text("Ugh, my legs are so sore from practice yesterday! 😖"), isMine: true),
+                ChatMessage(content: .text("Same! Those jumps were no joke. 😂"), isMine: false),
+                ChatMessage(content: .voice(duration: "12'"), isMine: false)
             ]
         )
     ]
@@ -32,7 +33,7 @@ final class ChatViewController: BaseViewController {
 
         let scroll = UIScrollView()
         stack.axis = .vertical
-        stack.spacing = 12
+        stack.spacing = 24
         scroll.addSubview(stack)
         view.addSubview(scroll)
         inputBar.onSend = { [weak self] text in
@@ -75,7 +76,7 @@ final class ChatViewController: BaseViewController {
     }
 
     private func sendMessage(_ text: String) {
-        sections[sections.count - 1].messages.append(ChatMessage(text: text.isEmpty ? "Looks clean!" : text, isMine: true))
+        sections[sections.count - 1].messages.append(ChatMessage(content: .text(text.isEmpty ? "Looks clean!" : text), isMine: true))
         reload()
     }
 
@@ -281,15 +282,7 @@ private final class ChatBubbleRowView: UIView {
         avatar.layer.cornerRadius = 20
         avatar.clipsToBounds = true
 
-        let bubble = PaddingLabel()
-        bubble.text = message.text
-        bubble.textColor = message.isMine ? .black : .white
-        bubble.backgroundColor = message.isMine ? .white : .black
-        bubble.font = Theme.bodyFont(10)
-        bubble.numberOfLines = 0
-        bubble.layer.cornerRadius = 3
-        bubble.clipsToBounds = true
-        bubble.insets = UIEdgeInsets(top: 10, left: 12, bottom: 10, right: 12)
+        let bubble = ChatMessageContentView(message: message)
 
         [avatar, bubble].forEach {
             addSubview($0)
@@ -329,6 +322,112 @@ private final class ChatBubbleRowView: UIView {
             bottomConstraint,
             heightAnchor.constraint(greaterThanOrEqualToConstant: 38)
         ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+private final class ChatMessageContentView: UIView {
+    init(message: ChatMessage) {
+        super.init(frame: .zero)
+        layer.cornerRadius = 3
+        clipsToBounds = true
+
+        switch message.content {
+        case .text(let text):
+            backgroundColor = message.isMine ? .white : .black
+            let label = PaddingLabel()
+            label.text = text
+            label.textColor = message.isMine ? .black : .white
+            label.font = Theme.bodyFont(12)
+            label.numberOfLines = 0
+            label.insets = UIEdgeInsets(top: 10, left: 12, bottom: 10, right: 12)
+            addSubview(label)
+            label.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([
+                label.leadingAnchor.constraint(equalTo: leadingAnchor),
+                label.trailingAnchor.constraint(equalTo: trailingAnchor),
+                label.topAnchor.constraint(equalTo: topAnchor),
+                label.bottomAnchor.constraint(equalTo: bottomAnchor)
+            ])
+        case .voice(let duration):
+            backgroundColor = .clear
+            let audio = ChatAudioPill(duration: duration)
+            addSubview(audio)
+            audio.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([
+                audio.leadingAnchor.constraint(equalTo: leadingAnchor),
+                audio.trailingAnchor.constraint(equalTo: trailingAnchor),
+                audio.topAnchor.constraint(equalTo: topAnchor),
+                audio.bottomAnchor.constraint(equalTo: bottomAnchor),
+                audio.widthAnchor.constraint(equalToConstant: 66),
+                audio.heightAnchor.constraint(equalToConstant: 24)
+            ])
+        }
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+private final class ChatAudioPill: UIView {
+    init(duration: String) {
+        super.init(frame: .zero)
+        backgroundColor = .white
+        layer.cornerRadius = 12
+
+        let bars = ChatVoiceWaveBarsView()
+        let label = UILabel()
+        label.text = duration
+        label.textColor = .black
+        label.font = Theme.bodyFont(11)
+
+        [bars, label].forEach {
+            addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            bars.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
+            bars.centerYAnchor.constraint(equalTo: centerYAnchor),
+            bars.widthAnchor.constraint(equalToConstant: 24),
+            bars.heightAnchor.constraint(equalToConstant: 14),
+            label.leadingAnchor.constraint(equalTo: bars.trailingAnchor, constant: 5),
+            label.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+private final class ChatVoiceWaveBarsView: UIView {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        let heights: [CGFloat] = [5, 10, 14, 8, 12, 6]
+        var previous: UIView?
+        heights.forEach { height in
+            let bar = UIView()
+            bar.backgroundColor = .black
+            bar.layer.cornerRadius = 0.8
+            addSubview(bar)
+            bar.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([
+                bar.centerYAnchor.constraint(equalTo: centerYAnchor),
+                bar.widthAnchor.constraint(equalToConstant: 1.5),
+                bar.heightAnchor.constraint(equalToConstant: height)
+            ])
+            if let previous {
+                bar.leadingAnchor.constraint(equalTo: previous.trailingAnchor, constant: 3).isActive = true
+            } else {
+                bar.leadingAnchor.constraint(equalTo: leadingAnchor).isActive = true
+            }
+            previous = bar
+        }
     }
 
     required init?(coder: NSCoder) {
