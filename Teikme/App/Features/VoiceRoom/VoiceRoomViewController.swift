@@ -139,6 +139,11 @@ final class VoiceRoomDetailViewController: BaseViewController {
             self?.view.endEditing(true)
         }
 
+        let dismissKeyboardTap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+        dismissKeyboardTap.cancelsTouchesInView = false
+        dismissKeyboardTap.delegate = self
+        view.addGestureRecognizer(dismissKeyboardTap)
+
         messageScrollView.addSubview(messageContentView)
         messageContentView.addSubview(messageStack)
 
@@ -242,7 +247,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
         else { return }
         let keyboardFrame = view.convert(frame, from: nil)
         let overlap = max(0, view.bounds.maxY - keyboardFrame.minY)
-        updateInputBarBottom(overlap > 0 ? -overlap : -(view.safeAreaInsets.bottom + 20), notification: notification)
+        updateInputBarBottom(overlap > 0 ? -(overlap + 10) : -(view.safeAreaInsets.bottom + 20), notification: notification)
     }
 
     @objc private func keyboardWillHide(_ notification: Notification) {
@@ -258,6 +263,17 @@ final class VoiceRoomDetailViewController: BaseViewController {
             self.view.layoutIfNeeded()
             self.scrollMessagesToBottom()
         }
+    }
+
+    @objc private func dismissKeyboard() {
+        view.endEditing(true)
+    }
+}
+
+extension VoiceRoomDetailViewController: UIGestureRecognizerDelegate {
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard let touchedView = touch.view else { return true }
+        return touchedView !== inputBar && !touchedView.isDescendant(of: inputBar)
     }
 }
 
@@ -571,6 +587,7 @@ private final class VoiceRoomInputBar: UIView {
     }
 
     @objc private func micTapped() {
+        textField.resignFirstResponder()
         setRecordingMode(!isRecordingMode, animated: true)
     }
 
