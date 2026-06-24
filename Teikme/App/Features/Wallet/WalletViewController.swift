@@ -39,7 +39,7 @@ final class WalletViewController: BaseViewController {
         background.clipsToBounds = true
 
         let descriptionLabel = bodyLabel("Wallet", size: 16)
-        descriptionLabel.font = Theme.bodyFont(16, weight: .bold)
+        descriptionLabel.font = Theme.titleFont(16)
 
         let amountLabel = titleLabel("\(AppState.shared.walletBalance)", size: 26)
 
