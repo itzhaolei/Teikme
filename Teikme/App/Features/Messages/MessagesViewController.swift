@@ -3,12 +3,13 @@ import UIKit
 final class MessagesViewController: BaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
-        addLogo()
-        let title = titleLabel("Message", size: 18)
+        let navigationBar = addTopNavigationBar(
+            title: "Message",
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
+        )
         let active = titleLabel("Active", size: 17)
-        view.addSubview(title)
         view.addSubview(active)
-        title.translatesAutoresizingMaskIntoConstraints = false
         active.translatesAutoresizingMaskIntoConstraints = false
 
         let avatars = activeRow()
@@ -23,10 +24,8 @@ final class MessagesViewController: BaseViewController {
         list.translatesAutoresizingMaskIntoConstraints = false
 
         NSLayoutConstraint.activate([
-            title.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            title.topAnchor.constraint(equalTo: view.topAnchor, constant: 68),
             active.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            active.topAnchor.constraint(equalTo: view.topAnchor, constant: 130),
+            active.topAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: 34),
             avatars.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             avatars.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             avatars.topAnchor.constraint(equalTo: active.bottomAnchor, constant: 16),

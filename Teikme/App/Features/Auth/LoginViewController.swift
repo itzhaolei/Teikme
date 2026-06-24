@@ -3,7 +3,6 @@ import UIKit
 final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate {
     override var showsCustomBackButton: Bool { true }
     override var customBackButtonBackgroundColor: UIColor { .clear }
-    override var customBackButtonSize: CGFloat { 40 }
 
     private let agreementButton = UIButton(type: .system)
     private var hasAgreed = false

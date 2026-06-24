@@ -10,7 +10,7 @@ class BaseViewController: UIViewController {
     var showsCustomBackButton: Bool { false }
     var customBackButtonBackgroundColor: UIColor { UIColor.black.withAlphaComponent(0.28) }
     var customBackButtonImage: UIImage? { UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal) }
-    var customBackButtonSize: CGFloat { 36 }
+    var customBackButtonSize: CGFloat { 34 }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
