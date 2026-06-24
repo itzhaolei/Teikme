@@ -1,7 +1,7 @@
 import UIKit
 
 extension UIViewController {
-    func showInsufficientBalancePrompt(animated: Bool = true) {
+    func showInsufficientBalancePrompt(animated: Bool = false) {
         let insufficientBalance = InsufficientBalanceViewController()
         insufficientBalance.modalPresentationStyle = .overFullScreen
         present(insufficientBalance, animated: animated)
