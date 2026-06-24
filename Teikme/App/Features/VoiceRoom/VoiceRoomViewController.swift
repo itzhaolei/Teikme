@@ -109,7 +109,9 @@ final class VoiceRoomDetailViewController: BaseViewController {
         let backgroundImageView = UIImageView(image: UIImage(named: "voice_room_background"))
         backgroundImageView.contentMode = .scaleAspectFill
         backgroundImageView.clipsToBounds = true
-        view.insertSubview(backgroundImageView, at: 0)
+        // BaseViewController has a full-screen gradient at index 0, so this
+        // background must sit above it rather than underneath it.
+        view.insertSubview(backgroundImageView, aboveSubview: view.subviews.first!)
         backgroundImageView.translatesAutoresizingMaskIntoConstraints = false
 
         let topDecorationImageView = UIImageView(image: UIImage(named: "voice_room_top_decoration"))
