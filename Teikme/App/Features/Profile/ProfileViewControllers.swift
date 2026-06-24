@@ -270,7 +270,7 @@ final class EditProfileViewController: BaseViewController {
         upload.backgroundColor = Theme.orange
         upload.layer.cornerRadius = 4
         upload.layer.borderWidth = 2
-        upload.layer.borderColor = Theme.orangeDark.cgColor
+        upload.layer.borderColor = UIColor.black.cgColor
         upload.clipsToBounds = true
 
         let plus = UIImageView(image: UIImage(named: "edit_profile_add_icon"))
