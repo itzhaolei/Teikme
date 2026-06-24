@@ -18,19 +18,30 @@ final class ChatViewController: BaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         let navigationBar = addTopNavigationBar(
-            title: "Pyrlen",
             leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
             rightImage: UIImage(named: "voice_room_more_icon")?.withRenderingMode(.alwaysOriginal),
             onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) },
             onRightTap: { [weak self] in self?.openReport() }
         )
 
+        let titleLabel = UILabel()
+        titleLabel.attributedText = Theme.attributedTitle("Pyrlen", size: 20)
+        titleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+
+        let onlineLabel = UILabel()
+        onlineLabel.text = "Online"
+        onlineLabel.textColor = UIColor(red: 0x40 / 255.0, green: 0xED / 255.0, blue: 0x71 / 255.0, alpha: 1)
+        onlineLabel.font = Theme.adventorFont(12)
+        onlineLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+
         let video = UIButton(type: .custom)
         video.setImage(UIImage(named: "chat_video_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
         video.imageView?.contentMode = .scaleAspectFit
         video.addTarget(self, action: #selector(openVideo), for: .touchUpInside)
-        navigationBar.addSubview(video)
-        video.translatesAutoresizingMaskIntoConstraints = false
+        [titleLabel, onlineLabel, video].forEach {
+            navigationBar.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
 
         let scroll = UIScrollView()
         stack.axis = .vertical
@@ -51,6 +62,11 @@ final class ChatViewController: BaseViewController {
         [scroll, stack, inputBar].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
         inputBarBottomConstraint = inputBar.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -(view.safeAreaInsets.bottom + 20))
         NSLayoutConstraint.activate([
+            titleLabel.leadingAnchor.constraint(equalTo: navigationBar.leadingAnchor, constant: 62),
+            titleLabel.centerYAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: -22),
+            onlineLabel.leadingAnchor.constraint(equalTo: titleLabel.trailingAnchor, constant: 12),
+            onlineLabel.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
+            onlineLabel.trailingAnchor.constraint(lessThanOrEqualTo: video.leadingAnchor, constant: -12),
             video.trailingAnchor.constraint(equalTo: navigationBar.trailingAnchor, constant: -58),
             video.centerYAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: -22),
             video.widthAnchor.constraint(equalToConstant: 34),
