@@ -190,14 +190,14 @@ private final class BlocklistUserCell: UIView {
         let nameLabel = UILabel()
         nameLabel.text = name
         nameLabel.textColor = .white
-        nameLabel.font = Theme.titleFont(15)
+        nameLabel.font = Theme.adventorFont(15)
 
         let revokeButton = UIButton(type: .custom)
         revokeButton.backgroundColor = Theme.orange
         revokeButton.layer.cornerRadius = 4
         revokeButton.setTitle("Revocate", for: .normal)
         revokeButton.setTitleColor(.white, for: .normal)
-        revokeButton.titleLabel?.font = Theme.titleFont(12)
+        revokeButton.titleLabel?.font = Theme.adventorFont(12)
 
         [avatar, nameLabel, revokeButton].forEach {
             addSubview($0)

@@ -14,6 +14,10 @@
 		100000000000000000000117 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000019 /* LaunchScreen.storyboard */; };
 		100000000000000000000118 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000001A /* Assets.xcassets */; };
 		10000000000000000000011B /* pangMenZhengDaoBiaoTiTi.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000001B /* pangMenZhengDaoBiaoTiTi.ttf */; };
+		10000000000000000000011C /* texgyreadventor-regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000001C /* texgyreadventor-regular.otf */; };
+		10000000000000000000011D /* texgyreadventor-bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000001D /* texgyreadventor-bold.otf */; };
+		10000000000000000000011E /* texgyreadventor-italic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000001E /* texgyreadventor-italic.otf */; };
+		10000000000000000000011F /* texgyreadventor-bolditalic.otf in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000001F /* texgyreadventor-bolditalic.otf */; };
 		200000000000000000000101 /* MainTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000001 /* MainTabBarController.swift */; };
 		200000000000000000000102 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000002 /* AppState.swift */; };
 		200000000000000000000103 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000003 /* Theme.swift */; };
@@ -52,6 +56,10 @@
 		100000000000000000000019 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		10000000000000000000001A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		10000000000000000000001B /* pangMenZhengDaoBiaoTiTi.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = pangMenZhengDaoBiaoTiTi.ttf; sourceTree = "<group>"; };
+		10000000000000000000001C /* texgyreadventor-regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "texgyreadventor-regular.otf"; sourceTree = "<group>"; };
+		10000000000000000000001D /* texgyreadventor-bold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "texgyreadventor-bold.otf"; sourceTree = "<group>"; };
+		10000000000000000000001E /* texgyreadventor-italic.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "texgyreadventor-italic.otf"; sourceTree = "<group>"; };
+		10000000000000000000001F /* texgyreadventor-bolditalic.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "texgyreadventor-bolditalic.otf"; sourceTree = "<group>"; };
 		200000000000000000000001 /* MainTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MainTabBarController.swift; path = Teikme/App/MainTabBarController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000002 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppState.swift; path = Teikme/App/Core/AppState.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000003 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Theme.swift; path = Teikme/App/Core/DesignSystem/Theme.swift; sourceTree = SOURCE_ROOT; };
@@ -145,6 +153,10 @@
 				100000000000000000000011 /* SourceHanSansCN-Normal.otf */,
 				10000000000000000000001B /* pangMenZhengDaoBiaoTiTi.ttf */,
 				100000000000000000000012 /* pangMenZhengDaoBiaoTiTi.woff */,
+				10000000000000000000001C /* texgyreadventor-regular.otf */,
+				10000000000000000000001D /* texgyreadventor-bold.otf */,
+				10000000000000000000001E /* texgyreadventor-italic.otf */,
+				10000000000000000000001F /* texgyreadventor-bolditalic.otf */,
 			);
 			path = Fonts;
 			sourceTree = "<group>";
@@ -380,6 +392,10 @@
 				100000000000000000000111 /* SourceHanSansCN-Normal.otf in Resources */,
 				10000000000000000000011B /* pangMenZhengDaoBiaoTiTi.ttf in Resources */,
 				100000000000000000000112 /* pangMenZhengDaoBiaoTiTi.woff in Resources */,
+				10000000000000000000011C /* texgyreadventor-regular.otf in Resources */,
+				10000000000000000000011D /* texgyreadventor-bold.otf in Resources */,
+				10000000000000000000011E /* texgyreadventor-italic.otf in Resources */,
+				10000000000000000000011F /* texgyreadventor-bolditalic.otf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -11,7 +11,15 @@ enum Theme {
     static let white70 = UIColor.white.withAlphaComponent(0.7)
 
     static func registerFonts() {
-        ["Inter-Wght", "SourceHanSansCN-Normal", "pangMenZhengDaoBiaoTiTi"].forEach { name in
+        [
+            "Inter-Wght",
+            "SourceHanSansCN-Normal",
+            "pangMenZhengDaoBiaoTiTi",
+            "texgyreadventor-regular",
+            "texgyreadventor-bold",
+            "texgyreadventor-italic",
+            "texgyreadventor-bolditalic"
+        ].forEach { name in
             ["ttf", "otf", "woff"].forEach { ext in
                 guard let url = Bundle.main.url(forResource: name, withExtension: ext) else { return }
                 CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
@@ -31,6 +39,19 @@ enum Theme {
             ?? UIFont(name: "Inter-Regular", size: size)
             ?? UIFont(name: "SourceHanSansCN-Normal", size: size)
             ?? .systemFont(ofSize: size, weight: weight)
+    }
+
+    static func adventorFont(_ size: CGFloat, weight: UIFont.Weight = .regular) -> UIFont {
+        let preferredName: String
+        switch weight {
+        case .bold, .heavy, .black, .semibold:
+            preferredName = "TeXGyreAdventor-Bold"
+        default:
+            preferredName = "TeXGyreAdventor-Regular"
+        }
+        return UIFont(name: preferredName, size: size)
+            ?? UIFont(name: "TeXGyreAdventor-Regular", size: size)
+            ?? bodyFont(size, weight: weight)
     }
 
     static func attributedTitle(_ text: String, size: CGFloat, kern: CGFloat = -0.4) -> NSAttributedString {

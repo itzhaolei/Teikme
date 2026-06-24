@@ -16,4 +16,9 @@ Fonts observed from the js.design UI page:
   - Source observed in js.design: `https://img.js.design/assets/font/SourceHanSansCN-Normal.otf`
   - Intended use: Chinese fallback text if needed.
 
+- `texgyreadventor-regular.otf`, `texgyreadventor-bold.otf`, `texgyreadventor-italic.otf`, `texgyreadventor-bolditalic.otf`
+  - Design name: `Tex Gyre Adventor`
+  - Source: CTAN official TeX Gyre font package, `https://mirrors.ctan.org/fonts/tex-gyre.zip`
+  - Intended use: Blocklist user name and action button text where the design specifies Tex Gyre Adventor.
+
 Text layers should not be exported as image assets. Recreate text in UIKit using `UILabel`, `UIButton`, or text fields with the matching font, size, weight, color, alignment, and line height from js.design.
