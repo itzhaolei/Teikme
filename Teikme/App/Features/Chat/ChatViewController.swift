@@ -424,15 +424,15 @@ private final class ChatMessageContentView: UIView {
                 label.widthAnchor.constraint(lessThanOrEqualToConstant: 136)
             ])
         case .voice(let duration):
-            backgroundColor = .clear
+            backgroundColor = message.isMine ? .white : .black
             let audio = ChatAudioPill(duration: duration)
             addSubview(audio)
             audio.translatesAutoresizingMaskIntoConstraints = false
             NSLayoutConstraint.activate([
-                audio.leadingAnchor.constraint(equalTo: leadingAnchor),
-                audio.trailingAnchor.constraint(equalTo: trailingAnchor),
-                audio.topAnchor.constraint(equalTo: topAnchor),
-                audio.bottomAnchor.constraint(equalTo: bottomAnchor),
+                audio.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+                audio.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
+                audio.topAnchor.constraint(equalTo: topAnchor, constant: 7),
+                audio.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -7),
                 audio.widthAnchor.constraint(equalToConstant: 66),
                 audio.heightAnchor.constraint(equalToConstant: 24)
             ])
