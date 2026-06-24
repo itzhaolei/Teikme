@@ -138,7 +138,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
 
             stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             stack.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -20),
-            stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 323),
+            stack.bottomAnchor.constraint(equalTo: inputBar.topAnchor, constant: -32),
 
             inputBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             inputBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
@@ -380,15 +380,14 @@ private final class VoiceRoomInputBar: UIView {
         placeholder.textColor = UIColor.white.withAlphaComponent(0.32)
         placeholder.font = Theme.bodyFont(12)
 
-        let send = UIImageView(image: UIImage(systemName: "paperplane.fill"))
-        send.tintColor = .white
+        let send = UIImageView(image: UIImage(named: "voice_room_send_icon")?.withRenderingMode(.alwaysOriginal))
         send.contentMode = .scaleAspectFit
 
         let mic = UIButton(type: .custom)
         mic.backgroundColor = Theme.orange
         mic.layer.cornerRadius = 4
-        mic.setImage(UIImage(systemName: "mic.fill"), for: .normal)
-        mic.tintColor = .black
+        mic.setImage(UIImage(named: "voice_room_mic_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
+        mic.imageView?.contentMode = .scaleAspectFit
 
         addSubview(input)
         addSubview(mic)
