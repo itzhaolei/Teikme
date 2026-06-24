@@ -175,10 +175,15 @@ final class FollowersViewController: UserActionListViewController {
 }
 
 final class EditProfileViewController: BaseViewController {
+    override var showsCustomBackButton: Bool { false }
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        addLogo()
-        let title = titleLabel("Edit Profile", size: 20)
+        addTopNavigationBar(
+            title: "Edit Profile",
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
+        )
         let avatar = UIImageView(image: UIImage(named: "onboarding_hero_clean"))
         avatar.contentMode = .scaleAspectFill
         avatar.layer.cornerRadius = 48
@@ -187,15 +192,13 @@ final class EditProfileViewController: BaseViewController {
         let bio = textView("Dedicated to turning stock rides into high-performance, custom creations.")
         let save = SlantButton(title: "Save")
         save.addTarget(self, action: #selector(saveTapped), for: .touchUpInside)
-        [title, avatar, name, bio, save].forEach {
+        [avatar, name, bio, save].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         NSLayoutConstraint.activate([
-            title.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            title.topAnchor.constraint(equalTo: view.topAnchor, constant: 70),
             avatar.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            avatar.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 36),
+            avatar.topAnchor.constraint(equalTo: view.topAnchor, constant: 126),
             avatar.widthAnchor.constraint(equalToConstant: 96),
             avatar.heightAnchor.constraint(equalToConstant: 96),
             name.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
