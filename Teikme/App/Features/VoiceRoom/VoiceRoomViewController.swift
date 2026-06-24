@@ -92,6 +92,8 @@ final class VoiceRoomDetailViewController: BaseViewController {
     private let messageScrollView = UIScrollView()
     private let messageContentView = UIView()
     private let messageStack = UIStackView()
+    private let inputBar = VoiceRoomInputBar()
+    private var inputBarBottomConstraint: NSLayoutConstraint?
 
     private let messages: [VoiceRoomMessage] = [
         .voice(name: "Yokura", avatarName: "trends_cell_main_image", duration: "12'", width: 139),
@@ -125,7 +127,9 @@ final class VoiceRoomDetailViewController: BaseViewController {
         messageStack.spacing = 12
         messages.forEach { messageStack.addArrangedSubview(VoiceRoomMessageBubbleView(message: $0)) }
 
-        let inputBar = VoiceRoomInputBar()
+        inputBar.onSend = { [weak self] in
+            self?.view.endEditing(true)
+        }
 
         messageScrollView.addSubview(messageContentView)
         messageContentView.addSubview(messageStack)
@@ -136,6 +140,8 @@ final class VoiceRoomDetailViewController: BaseViewController {
         }
         messageContentView.translatesAutoresizingMaskIntoConstraints = false
         messageStack.translatesAutoresizingMaskIntoConstraints = false
+
+        inputBarBottomConstraint = inputBar.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -(view.safeAreaInsets.bottom + 20))
 
         NSLayoutConstraint.activate([
             darkBackground.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -167,13 +173,26 @@ final class VoiceRoomDetailViewController: BaseViewController {
             inputBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             inputBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             inputBar.heightAnchor.constraint(equalToConstant: 46),
-            inputBar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20)
+            inputBarBottomConstraint!
         ])
+
+        observeKeyboard()
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         scrollMessagesToBottom()
+    }
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        if view.window?.isKeyWindow == true {
+            inputBarBottomConstraint?.constant = -(view.safeAreaInsets.bottom + 20)
+        }
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
 
     @objc private func openMore() {
@@ -189,6 +208,45 @@ final class VoiceRoomDetailViewController: BaseViewController {
             messageScrollView.contentSize.height - messageScrollView.bounds.height + messageScrollView.adjustedContentInset.bottom
         )
         messageScrollView.setContentOffset(CGPoint(x: 0, y: bottomOffset), animated: false)
+    }
+
+    private func observeKeyboard() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardWillChangeFrame(_:)),
+            name: UIResponder.keyboardWillChangeFrameNotification,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardWillHide(_:)),
+            name: UIResponder.keyboardWillHideNotification,
+            object: nil
+        )
+    }
+
+    @objc private func keyboardWillChangeFrame(_ notification: Notification) {
+        guard
+            let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+        else { return }
+        let keyboardFrame = view.convert(frame, from: nil)
+        let overlap = max(0, view.bounds.maxY - keyboardFrame.minY)
+        updateInputBarBottom(overlap > 0 ? -overlap : -(view.safeAreaInsets.bottom + 20), notification: notification)
+    }
+
+    @objc private func keyboardWillHide(_ notification: Notification) {
+        updateInputBarBottom(-(view.safeAreaInsets.bottom + 20), notification: notification)
+    }
+
+    private func updateInputBarBottom(_ constant: CGFloat, notification: Notification) {
+        inputBarBottomConstraint?.constant = constant
+        let duration = notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? TimeInterval ?? 0.25
+        let curveRaw = notification.userInfo?[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt ?? UIView.AnimationOptions.curveEaseInOut.rawValue
+        let options = UIView.AnimationOptions(rawValue: curveRaw << 16)
+        UIView.animate(withDuration: duration, delay: 0, options: options) {
+            self.view.layoutIfNeeded()
+            self.scrollMessagesToBottom()
+        }
     }
 }
 
@@ -405,6 +463,10 @@ private final class VoiceWaveBarsView: UIView {
 }
 
 private final class VoiceRoomInputBar: UIView {
+    var onSend: (() -> Void)?
+
+    private let textField = UITextField()
+
     override init(frame: CGRect) {
         super.init(frame: frame)
 
@@ -412,13 +474,23 @@ private final class VoiceRoomInputBar: UIView {
         input.backgroundColor = .black
         input.layer.cornerRadius = 4
 
-        let placeholder = UILabel()
-        placeholder.text = "Leave a comment"
-        placeholder.textColor = UIColor.white.withAlphaComponent(0.32)
-        placeholder.font = Theme.bodyFont(12)
+        textField.attributedPlaceholder = NSAttributedString(
+            string: "Leave a comment",
+            attributes: [
+                .foregroundColor: UIColor.white.withAlphaComponent(0.32),
+                .font: Theme.bodyFont(12)
+            ]
+        )
+        textField.textColor = .white
+        textField.font = Theme.bodyFont(12)
+        textField.tintColor = .white
+        textField.returnKeyType = .send
+        textField.addTarget(self, action: #selector(sendTapped), for: .editingDidEndOnExit)
 
-        let send = UIImageView(image: UIImage(named: "voice_room_send_icon")?.withRenderingMode(.alwaysOriginal))
-        send.contentMode = .scaleAspectFit
+        let send = UIButton(type: .custom)
+        send.setImage(UIImage(named: "voice_room_send_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
+        send.imageView?.contentMode = .scaleAspectFit
+        send.addTarget(self, action: #selector(sendTapped), for: .touchUpInside)
 
         let mic = UIButton(type: .custom)
         mic.backgroundColor = Theme.orange
@@ -430,7 +502,7 @@ private final class VoiceRoomInputBar: UIView {
         addSubview(mic)
         input.translatesAutoresizingMaskIntoConstraints = false
         mic.translatesAutoresizingMaskIntoConstraints = false
-        [placeholder, send].forEach {
+        [textField, send].forEach {
             input.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -439,18 +511,24 @@ private final class VoiceRoomInputBar: UIView {
             input.leadingAnchor.constraint(equalTo: leadingAnchor),
             input.topAnchor.constraint(equalTo: topAnchor),
             input.bottomAnchor.constraint(equalTo: bottomAnchor),
-            input.trailingAnchor.constraint(equalTo: mic.leadingAnchor, constant: -8),
+            input.trailingAnchor.constraint(equalTo: mic.leadingAnchor, constant: -10),
             mic.trailingAnchor.constraint(equalTo: trailingAnchor),
             mic.topAnchor.constraint(equalTo: topAnchor),
             mic.bottomAnchor.constraint(equalTo: bottomAnchor),
             mic.widthAnchor.constraint(equalToConstant: 52),
-            placeholder.leadingAnchor.constraint(equalTo: input.leadingAnchor, constant: 23),
-            placeholder.centerYAnchor.constraint(equalTo: input.centerYAnchor),
+            textField.leadingAnchor.constraint(equalTo: input.leadingAnchor, constant: 23),
+            textField.trailingAnchor.constraint(equalTo: send.leadingAnchor, constant: -10),
+            textField.centerYAnchor.constraint(equalTo: input.centerYAnchor),
             send.trailingAnchor.constraint(equalTo: input.trailingAnchor, constant: -18),
             send.centerYAnchor.constraint(equalTo: input.centerYAnchor),
             send.widthAnchor.constraint(equalToConstant: 24),
             send.heightAnchor.constraint(equalToConstant: 24)
         ])
+    }
+
+    @objc private func sendTapped() {
+        textField.resignFirstResponder()
+        onSend?()
     }
 
     required init?(coder: NSCoder) {
