@@ -10,22 +10,20 @@ final class ChatViewController: BaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        addLogo()
-        let title = titleLabel("Pyrlen", size: 18)
-        let video = UIButton(type: .system)
-        video.setImage(UIImage(systemName: "video.fill"), for: .normal)
-        video.tintColor = .white
+        let navigationBar = addTopNavigationBar(
+            title: "Pyrlen",
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            rightImage: UIImage(named: "voice_room_more_icon")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) },
+            onRightTap: { [weak self] in self?.openReport() }
+        )
+
+        let video = UIButton(type: .custom)
+        video.setImage(UIImage(named: "chat_video_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
+        video.imageView?.contentMode = .scaleAspectFit
         video.addTarget(self, action: #selector(openVideo), for: .touchUpInside)
-        let more = UIButton(type: .system)
-        more.setImage(UIImage(systemName: "ellipsis"), for: .normal)
-        more.tintColor = .white
-        more.addTarget(self, action: #selector(openReport), for: .touchUpInside)
-        view.addSubview(title)
-        view.addSubview(video)
-        view.addSubview(more)
-        title.translatesAutoresizingMaskIntoConstraints = false
+        navigationBar.addSubview(video)
         video.translatesAutoresizingMaskIntoConstraints = false
-        more.translatesAutoresizingMaskIntoConstraints = false
 
         let scroll = UIScrollView()
         stack.axis = .vertical
@@ -36,19 +34,13 @@ final class ChatViewController: BaseViewController {
         view.addSubview(bar)
         [scroll, stack, bar].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
         NSLayoutConstraint.activate([
-            title.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            title.topAnchor.constraint(equalTo: view.topAnchor, constant: 68),
-            more.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            more.centerYAnchor.constraint(equalTo: title.centerYAnchor),
-            more.widthAnchor.constraint(equalToConstant: 34),
-            more.heightAnchor.constraint(equalToConstant: 34),
-            video.trailingAnchor.constraint(equalTo: more.leadingAnchor, constant: -8),
-            video.centerYAnchor.constraint(equalTo: title.centerYAnchor),
+            video.trailingAnchor.constraint(equalTo: navigationBar.trailingAnchor, constant: -58),
+            video.centerYAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: -22),
             video.widthAnchor.constraint(equalToConstant: 34),
             video.heightAnchor.constraint(equalToConstant: 34),
             scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            scroll.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 34),
+            scroll.topAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: 34),
             scroll.bottomAnchor.constraint(equalTo: bar.topAnchor, constant: -12),
             stack.leadingAnchor.constraint(equalTo: scroll.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: scroll.trailingAnchor),
