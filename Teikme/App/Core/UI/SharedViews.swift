@@ -780,3 +780,28 @@ final class UserActionListCell: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 }
+
+final class BorderedButton: UIButton {
+    private let borderLayer = CAShapeLayer()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupBorder()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func setupBorder() {
+        borderLayer.strokeColor = UIColor.black.cgColor
+        borderLayer.lineWidth = 1
+        borderLayer.fillColor = UIColor.clear.cgColor
+        layer.addSublayer(borderLayer)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        borderLayer.path = UIBezierPath(roundedRect: bounds.insetBy(dx: 5, dy: 5), cornerRadius: layer.cornerRadius).cgPath
+    }
+}

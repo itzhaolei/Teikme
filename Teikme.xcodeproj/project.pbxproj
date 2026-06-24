@@ -36,6 +36,7 @@
 		20000000000000000000010F /* CommentsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000F /* CommentsViewController.swift */; };
 		200000000000000000000110 /* PostDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000010 /* PostDetailViewController.swift */; };
 		200000000000000000000111 /* ReportBlockViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000011 /* ReportBlockViewController.swift */; };
+		200000000000000000000122 /* ReportViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000020 /* ReportViewController.swift */; };
 		200000000000000000000112 /* GroupViewControllers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000012 /* GroupViewControllers.swift */; };
 		200000000000000000000113 /* HomeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000013 /* HomeViewController.swift */; };
 		200000000000000000000114 /* MessagesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000014 /* MessagesViewController.swift */; };
@@ -79,6 +80,7 @@
 		20000000000000000000000F /* CommentsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommentsViewController.swift; path = Teikme/App/Features/Feed/CommentsViewController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000010 /* PostDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PostDetailViewController.swift; path = Teikme/App/Features/Feed/PostDetailViewController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000011 /* ReportBlockViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ReportBlockViewController.swift; path = Teikme/App/Features/Feed/ReportBlockViewController.swift; sourceTree = SOURCE_ROOT; };
+		200000000000000000000020 /* ReportViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ReportViewController.swift; path = Teikme/App/Features/Feed/ReportViewController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000012 /* GroupViewControllers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GroupViewControllers.swift; path = Teikme/App/Features/Groups/GroupViewControllers.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000013 /* HomeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HomeViewController.swift; path = Teikme/App/Features/Home/HomeViewController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000014 /* MessagesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MessagesViewController.swift; path = Teikme/App/Features/Messages/MessagesViewController.swift; sourceTree = SOURCE_ROOT; };
@@ -262,6 +264,7 @@
 				20000000000000000000000F /* CommentsViewController.swift */,
 				200000000000000000000010 /* PostDetailViewController.swift */,
 				200000000000000000000011 /* ReportBlockViewController.swift */,
+				200000000000000000000020 /* ReportViewController.swift */,
 			);
 			path = Feed;
 			sourceTree = "<group>";
@@ -428,6 +431,7 @@
 				20000000000000000000010F /* CommentsViewController.swift in Sources */,
 				200000000000000000000110 /* PostDetailViewController.swift in Sources */,
 				200000000000000000000111 /* ReportBlockViewController.swift in Sources */,
+				200000000000000000000122 /* ReportViewController.swift in Sources */,
 				200000000000000000000112 /* GroupViewControllers.swift in Sources */,
 				200000000000000000000113 /* HomeViewController.swift in Sources */,
 				200000000000000000000114 /* MessagesViewController.swift in Sources */,
