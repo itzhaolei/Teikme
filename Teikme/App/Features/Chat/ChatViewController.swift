@@ -13,6 +13,7 @@ final class ChatViewController: BaseViewController {
     ]
     private let stack = UIStackView()
     private let inputBar = ChatInputBar()
+    private var inputBarBottomConstraint: NSLayoutConstraint?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -37,10 +38,18 @@ final class ChatViewController: BaseViewController {
         scroll.addSubview(stack)
         view.addSubview(scroll)
         inputBar.onSend = { [weak self] text in
+            self?.view.endEditing(true)
             self?.sendMessage(text)
         }
+
+        let dismissKeyboardTap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+        dismissKeyboardTap.cancelsTouchesInView = false
+        dismissKeyboardTap.delegate = self
+        view.addGestureRecognizer(dismissKeyboardTap)
+
         view.addSubview(inputBar)
         [scroll, stack, inputBar].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
+        inputBarBottomConstraint = inputBar.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -(view.safeAreaInsets.bottom + 20))
         NSLayoutConstraint.activate([
             video.trailingAnchor.constraint(equalTo: navigationBar.trailingAnchor, constant: -58),
             video.centerYAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: -22),
@@ -57,10 +66,22 @@ final class ChatViewController: BaseViewController {
             stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
             inputBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             inputBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            inputBar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -18),
+            inputBarBottomConstraint!,
             inputBar.heightAnchor.constraint(equalToConstant: 46)
         ])
         reload()
+        observeKeyboard()
+    }
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        if view.window?.isKeyWindow == true {
+            inputBarBottomConstraint?.constant = -(view.safeAreaInsets.bottom + 20)
+        }
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
 
     private func reload() {
@@ -89,6 +110,55 @@ final class ChatViewController: BaseViewController {
         sheet.modalPresentationStyle = .overFullScreen
         sheet.modalTransitionStyle = .crossDissolve
         present(sheet, animated: true)
+    }
+
+    private func observeKeyboard() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardWillChangeFrame(_:)),
+            name: UIResponder.keyboardWillChangeFrameNotification,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardWillHide(_:)),
+            name: UIResponder.keyboardWillHideNotification,
+            object: nil
+        )
+    }
+
+    @objc private func keyboardWillChangeFrame(_ notification: Notification) {
+        guard
+            let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+        else { return }
+        let keyboardFrame = view.convert(frame, from: nil)
+        let overlap = max(0, view.bounds.maxY - keyboardFrame.minY)
+        updateInputBarBottom(overlap > 0 ? -(overlap + 10) : -(view.safeAreaInsets.bottom + 20), notification: notification)
+    }
+
+    @objc private func keyboardWillHide(_ notification: Notification) {
+        updateInputBarBottom(-(view.safeAreaInsets.bottom + 20), notification: notification)
+    }
+
+    private func updateInputBarBottom(_ constant: CGFloat, notification: Notification) {
+        inputBarBottomConstraint?.constant = constant
+        let duration = notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? TimeInterval ?? 0.25
+        let curveRaw = notification.userInfo?[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt ?? UIView.AnimationOptions.curveEaseInOut.rawValue
+        let options = UIView.AnimationOptions(rawValue: curveRaw << 16)
+        UIView.animate(withDuration: duration, delay: 0, options: options) {
+            self.view.layoutIfNeeded()
+        }
+    }
+
+    @objc private func dismissKeyboard() {
+        view.endEditing(true)
+    }
+}
+
+extension ChatViewController: UIGestureRecognizerDelegate {
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard let touchedView = touch.view else { return true }
+        return touchedView !== inputBar && !touchedView.isDescendant(of: inputBar)
     }
 }
 
