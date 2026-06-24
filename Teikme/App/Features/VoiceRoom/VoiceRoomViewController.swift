@@ -516,6 +516,7 @@ private final class VoiceRoomInputBar: UIView {
 
         mic.backgroundColor = Theme.orange
         mic.layer.cornerRadius = 4
+        mic.clipsToBounds = true
         mic.setImage(UIImage(named: "voice_room_mic_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
         mic.imageView?.contentMode = .scaleAspectFit
         mic.titleLabel?.font = Theme.bodyFont(12)
