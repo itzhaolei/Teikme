@@ -494,7 +494,7 @@ private final class VoiceRoomInputBar: UIView {
 
     private let textField = UITextField()
     private let input = UIView()
-    private let send = UIButton(type: .custom)
+    private let send = ExpandedTouchButton(type: .custom)
     private let mic = UIButton(type: .custom)
     private var inputTrailingConstraint: NSLayoutConstraint!
     private var inputCompactWidthConstraint: NSLayoutConstraint!
@@ -652,6 +652,12 @@ private final class VoiceRoomInputBar: UIView {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+}
+
+private final class ExpandedTouchButton: UIButton {
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        bounds.insetBy(dx: -10, dy: -10).contains(point)
     }
 }
 
