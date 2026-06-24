@@ -25,6 +25,7 @@ final class ProfileViewController: BaseViewController {
         headerBackground.contentMode = .scaleAspectFill
         headerBackground.clipsToBounds = true
         let headerGradient = ProfileHeaderGradientView()
+        let profileIdentityView = UIView()
         let avatar = UIImageView(image: UIImage(named: "nolly_avatar"))
         avatar.contentMode = .scaleAspectFill
         avatar.layer.cornerRadius = 44
@@ -45,8 +46,12 @@ final class ProfileViewController: BaseViewController {
             self?.openPostDetail()
         }
 
-        [headerBackground, headerGradient, avatar, name, stats, bio, wallet, works, worksIndicator, post].forEach {
+        [headerBackground, headerGradient, profileIdentityView, stats, bio, wallet, works, worksIndicator, post].forEach {
             contentView.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        [avatar, name].forEach {
+            profileIdentityView.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
 
@@ -68,8 +73,12 @@ final class ProfileViewController: BaseViewController {
             headerGradient.trailingAnchor.constraint(equalTo: headerBackground.trailingAnchor),
             headerGradient.topAnchor.constraint(equalTo: headerBackground.topAnchor),
             headerGradient.bottomAnchor.constraint(equalTo: headerBackground.bottomAnchor),
-            avatar.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
-            avatar.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 224),
+            profileIdentityView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            profileIdentityView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            profileIdentityView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 224),
+            profileIdentityView.heightAnchor.constraint(equalToConstant: 88),
+            avatar.leadingAnchor.constraint(equalTo: profileIdentityView.leadingAnchor),
+            avatar.topAnchor.constraint(equalTo: profileIdentityView.topAnchor),
             avatar.widthAnchor.constraint(equalToConstant: 88),
             avatar.heightAnchor.constraint(equalToConstant: 88),
             name.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 18),
@@ -96,6 +105,7 @@ final class ProfileViewController: BaseViewController {
             post.heightAnchor.constraint(equalToConstant: 326),
             post.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
         ])
+        profileIdentityView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openEditProfile)))
         wallet.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openWallet)))
     }
 
