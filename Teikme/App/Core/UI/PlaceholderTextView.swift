@@ -5,6 +5,9 @@ final class PlaceholderTextView: UITextView, UITextViewDelegate {
     private let placeholderColor = UIColor.white.withAlphaComponent(0.42)
     private let activeColor = UIColor.white
     private let placeholderLabel = UILabel()
+    private var placeholderLeadingConstraint: NSLayoutConstraint?
+    private var placeholderTrailingConstraint: NSLayoutConstraint?
+    private var placeholderTopConstraint: NSLayoutConstraint?
     private(set) var isShowingPlaceholder = true
 
     init(placeholder: String) {
@@ -18,14 +21,15 @@ final class PlaceholderTextView: UITextView, UITextViewDelegate {
         placeholderLabel.textColor = placeholderColor
         placeholderLabel.font = font
         placeholderLabel.numberOfLines = 0
+        placeholderLabel.lineBreakMode = .byWordWrapping
         placeholderLabel.isUserInteractionEnabled = false
         addSubview(placeholderLabel)
         placeholderLabel.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            placeholderLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: textContainerInset.left + textContainer.lineFragmentPadding),
-            placeholderLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -(textContainerInset.right + textContainer.lineFragmentPadding)),
-            placeholderLabel.topAnchor.constraint(equalTo: topAnchor, constant: textContainerInset.top)
-        ])
+        placeholderLeadingConstraint = placeholderLabel.leadingAnchor.constraint(equalTo: leadingAnchor)
+        placeholderTrailingConstraint = placeholderLabel.trailingAnchor.constraint(equalTo: trailingAnchor)
+        placeholderTopConstraint = placeholderLabel.topAnchor.constraint(equalTo: topAnchor)
+        [placeholderLeadingConstraint, placeholderTrailingConstraint, placeholderTopConstraint].forEach { $0?.isActive = true }
+        updatePlaceholderInset()
         updatePlaceholderVisibility()
     }
 
@@ -50,6 +54,15 @@ final class PlaceholderTextView: UITextView, UITextViewDelegate {
         }
     }
 
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let availableWidth = bounds.width
+            - textContainerInset.left
+            - textContainerInset.right
+            - textContainer.lineFragmentPadding * 2
+        placeholderLabel.preferredMaxLayoutWidth = max(0, availableWidth)
+    }
+
     func textViewDidChange(_ textView: UITextView) {
         updatePlaceholderVisibility()
     }
@@ -69,13 +82,9 @@ final class PlaceholderTextView: UITextView, UITextViewDelegate {
     }
 
     private func updatePlaceholderInset() {
-        placeholderLabel.removeFromSuperview()
-        addSubview(placeholderLabel)
-        placeholderLabel.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            placeholderLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: textContainerInset.left + textContainer.lineFragmentPadding),
-            placeholderLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -(textContainerInset.right + textContainer.lineFragmentPadding)),
-            placeholderLabel.topAnchor.constraint(equalTo: topAnchor, constant: textContainerInset.top)
-        ])
+        placeholderLeadingConstraint?.constant = textContainerInset.left + textContainer.lineFragmentPadding
+        placeholderTrailingConstraint?.constant = -(textContainerInset.right + textContainer.lineFragmentPadding)
+        placeholderTopConstraint?.constant = textContainerInset.top
+        setNeedsLayout()
     }
 }

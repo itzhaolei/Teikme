@@ -93,15 +93,20 @@ final class AIFormViewController: BaseViewController {
         form.addArrangedSubview(section("Customize Your RideCar Model", style, height: 110))
         let ok = OutlineRectangleButton(title: "OK")
         ok.addTarget(self, action: #selector(generate), for: .touchUpInside)
-        form.addArrangedSubview(ok)
         view.addSubview(form)
+        view.addSubview(ok)
         form.translatesAutoresizingMaskIntoConstraints = false
+        ok.translatesAutoresizingMaskIntoConstraints = false
         ok.heightAnchor.constraint(equalToConstant: 50).isActive = true
 
         NSLayoutConstraint.activate([
             form.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             form.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            form.topAnchor.constraint(equalTo: view.topAnchor, constant: 132)
+            form.topAnchor.constraint(equalTo: view.topAnchor, constant: 132),
+
+            ok.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 72),
+            ok.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -72),
+            ok.topAnchor.constraint(equalTo: form.bottomAnchor, constant: 16)
         ])
     }
 
@@ -124,28 +129,15 @@ final class AIFormViewController: BaseViewController {
 
     private func chips(title: String, values: [String]) -> UIView {
         let label = titleLabel(title, size: 15)
-        let stack = UIStackView()
-        stack.axis = .vertical
-        stack.spacing = 8
-
-        stride(from: 0, to: values.count, by: 2).forEach { startIndex in
-            let rowValues = Array(values[startIndex..<min(startIndex + 2, values.count)])
-            let row = UIStackView()
-            row.axis = .horizontal
-            row.spacing = 8
-            row.distribution = .fillEqually
-
-            rowValues.forEach { value in
-                let chip = makeChip(value)
-                row.addArrangedSubview(chip)
+        let stack = WrappingChipView()
+        values.enumerated().forEach { index, value in
+            let chip = makeChip(value)
+            if index == 0 {
+                chip.backgroundColor = .white
+                chip.textColor = .black
+                selectedChip = chip
             }
-
-            if rowValues.count < 2 {
-                row.addArrangedSubview(UIView())
-            }
-
-            stack.addArrangedSubview(row)
-            row.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+            stack.addChip(chip)
         }
 
         let wrapper = UIStackView(arrangedSubviews: [label, stack])
@@ -168,7 +160,7 @@ final class AIFormViewController: BaseViewController {
         chip.numberOfLines = 0
         chip.lineBreakMode = .byWordWrapping
         chip.textAlignment = .center
-        chip.insets = UIEdgeInsets(top: 10, left: 12, bottom: 10, right: 12)
+        chip.insets = UIEdgeInsets(top: 10, left: 19, bottom: 10, right: 19)
 
         let tap = UITapGestureRecognizer(target: self, action: #selector(chipTapped(_:)))
         chip.addGestureRecognizer(tap)
@@ -191,6 +183,79 @@ final class AIFormViewController: BaseViewController {
         let model = modelInput?.effectiveText(default: "custom performance coupe") ?? "custom performance coupe"
         let style = styleInput?.effectiveText(default: "sport wheels, warm lighting and clean body kit") ?? "sport wheels, warm lighting and clean body kit"
         UIApplication.shared.topNavigationController?.pushViewController(AIResultViewController(model: model, style: style), animated: true)
+    }
+}
+
+private final class WrappingChipView: UIView {
+    private let horizontalSpacing: CGFloat = 8
+    private let verticalSpacing: CGFloat = 8
+    private var chips: [UIView] = []
+
+    func addChip(_ chip: UIView) {
+        chips.append(chip)
+        addSubview(chip)
+        invalidateIntrinsicContentSize()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layoutChips(for: bounds.width)
+    }
+
+    override var intrinsicContentSize: CGSize {
+        let fallbackWidth = UIScreen.main.bounds.width - 40
+        let width = bounds.width > 0 ? bounds.width : fallbackWidth
+        return CGSize(width: UIView.noIntrinsicMetric, height: measuredHeight(for: width))
+    }
+
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        CGSize(width: size.width, height: measuredHeight(for: size.width))
+    }
+
+    private func layoutChips(for width: CGFloat) {
+        guard width > 0 else { return }
+        var origin = CGPoint.zero
+        var rowHeight: CGFloat = 0
+
+        chips.forEach { chip in
+            let chipSize = chip.intrinsicContentSize
+            let chipWidth = min(chipSize.width, width)
+            let chipHeight = chipSize.height
+
+            if origin.x > 0, origin.x + chipWidth > width {
+                origin.x = 0
+                origin.y += rowHeight + verticalSpacing
+                rowHeight = 0
+            }
+
+            chip.frame = CGRect(x: origin.x, y: origin.y, width: chipWidth, height: chipHeight)
+            origin.x += chipWidth + horizontalSpacing
+            rowHeight = max(rowHeight, chipHeight)
+        }
+    }
+
+    private func measuredHeight(for width: CGFloat) -> CGFloat {
+        guard width > 0 else { return 0 }
+        var x: CGFloat = 0
+        var totalHeight: CGFloat = 0
+        var rowHeight: CGFloat = 0
+
+        chips.forEach { chip in
+            let chipSize = chip.intrinsicContentSize
+            let chipWidth = min(chipSize.width, width)
+            let chipHeight = chipSize.height
+
+            if x > 0, x + chipWidth > width {
+                totalHeight += rowHeight + verticalSpacing
+                x = 0
+                rowHeight = 0
+            }
+
+            x += chipWidth + horizontalSpacing
+            rowHeight = max(rowHeight, chipHeight)
+        }
+
+        return totalHeight + rowHeight
     }
 }
 
