@@ -138,15 +138,94 @@ final class AgreementViewController: BaseViewController {
     }
 }
 
-final class BlocklistViewController: BasicListViewController {
-    init() {
-        super.init(title: "Blocklist", rows: AppState.shared.blockedUsers.isEmpty ? ["No blocked users"] : AppState.shared.blockedUsers)
+final class BlocklistViewController: BaseViewController {
+    override var showsCustomBackButton: Bool { false }
+    private let stack = UIStackView()
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        addTopNavigationBar(
+            title: "Blocklist",
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
+        )
+        stack.axis = .vertical
+        stack.spacing = 10
+        view.addSubview(stack)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
+            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
+            stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 126)
+        ])
+        reloadRows()
+    }
+
+    private func reloadRows() {
+        stack.arrangedSubviews.forEach {
+            stack.removeArrangedSubview($0)
+            $0.removeFromSuperview()
+        }
+        let users = AppState.shared.blockedUsers.isEmpty ? ["Pyrlen"] : AppState.shared.blockedUsers
+        users.forEach { user in
+            let cell = BlocklistUserCell(name: user)
+            stack.addArrangedSubview(cell)
+            cell.heightAnchor.constraint(equalToConstant: 64).isActive = true
+        }
+    }
+}
+
+private final class BlocklistUserCell: UIView {
+    init(name: String) {
+        super.init(frame: .zero)
+        backgroundColor = .black
+        layer.cornerRadius = 4
+        clipsToBounds = true
+
+        let avatar = UIImageView(image: UIImage(named: "blocklist_avatar"))
+        avatar.contentMode = .scaleAspectFill
+        avatar.layer.cornerRadius = 19
+        avatar.clipsToBounds = true
+
+        let nameLabel = UILabel()
+        nameLabel.text = name
+        nameLabel.textColor = .white
+        nameLabel.font = Theme.titleFont(15)
+
+        let revokeButton = UIButton(type: .custom)
+        revokeButton.backgroundColor = Theme.orange
+        revokeButton.layer.cornerRadius = 4
+        revokeButton.setTitle("Revocate", for: .normal)
+        revokeButton.setTitleColor(.white, for: .normal)
+        revokeButton.titleLabel?.font = Theme.titleFont(12)
+
+        [avatar, nameLabel, revokeButton].forEach {
+            addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            avatar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+            avatar.centerYAnchor.constraint(equalTo: centerYAnchor),
+            avatar.widthAnchor.constraint(equalToConstant: 38),
+            avatar.heightAnchor.constraint(equalToConstant: 38),
+
+            nameLabel.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 10),
+            nameLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
+            nameLabel.trailingAnchor.constraint(lessThanOrEqualTo: revokeButton.leadingAnchor, constant: -12),
+
+            revokeButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            revokeButton.centerYAnchor.constraint(equalTo: centerYAnchor),
+            revokeButton.widthAnchor.constraint(equalToConstant: 72),
+            revokeButton.heightAnchor.constraint(equalToConstant: 34)
+        ])
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 }
+
 final class ConfirmSheetViewController: UIViewController {
     private let message: String
     private let detailMessage: String?
