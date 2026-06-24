@@ -4,6 +4,7 @@ class BaseViewController: UIViewController {
     private let backgroundView = GradientBackgroundView()
     private var customBackButton: UIButton?
     private weak var topNavigationBar: TopNavigationBar?
+    private let legacyCustomBackButtonIdentifier = "legacyCustomBackButton"
     var customBackButtonTopOffset: CGFloat { 10 }
     var customBackButtonLeadingOffset: CGFloat { 18 }
     var showsCustomBackButton: Bool { true }
@@ -15,6 +16,7 @@ class BaseViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        navigationController?.setNavigationBarHidden(true, animated: false)
         view.backgroundColor = Theme.greenTop
         view.insertSubview(backgroundView, at: 0)
         backgroundView.translatesAutoresizingMaskIntoConstraints = false
@@ -29,12 +31,14 @@ class BaseViewController: UIViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        navigationController?.setNavigationBarHidden(true, animated: false)
         configureBackButton()
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         if let topNavigationBar {
+            removeLegacyCustomBackButton()
             view.bringSubviewToFront(topNavigationBar)
         }
     }
@@ -57,8 +61,7 @@ class BaseViewController: UIViewController {
 
     private func configureBackButton() {
         guard showsCustomBackButton, topNavigationBar == nil else {
-            customBackButton?.removeFromSuperview()
-            customBackButton = nil
+            removeLegacyCustomBackButton()
             return
         }
         let isSecondaryPage = (navigationController?.viewControllers.count ?? 0) > 1
@@ -69,6 +72,7 @@ class BaseViewController: UIViewController {
                 button.tintColor = .white
                 button.backgroundColor = customBackButtonBackgroundColor
                 button.layer.cornerRadius = customBackButtonSize / 2
+                button.accessibilityIdentifier = legacyCustomBackButtonIdentifier
                 button.addTarget(self, action: #selector(backTapped), for: .touchUpInside)
                 view.addSubview(button)
                 button.translatesAutoresizingMaskIntoConstraints = false
@@ -82,9 +86,17 @@ class BaseViewController: UIViewController {
             }
             view.bringSubviewToFront(customBackButton!)
         } else {
-            customBackButton?.removeFromSuperview()
-            customBackButton = nil
+            removeLegacyCustomBackButton()
         }
+    }
+
+    private func removeLegacyCustomBackButton() {
+        customBackButton?.removeFromSuperview()
+        customBackButton = nil
+        view.subviews
+            .compactMap { $0 as? UIButton }
+            .filter { $0.accessibilityIdentifier == legacyCustomBackButtonIdentifier }
+            .forEach { $0.removeFromSuperview() }
     }
 
     @objc private func backTapped() {
@@ -142,8 +154,7 @@ class BaseViewController: UIViewController {
         )
         view.addSubview(bar)
         topNavigationBar = bar
-        customBackButton?.removeFromSuperview()
-        customBackButton = nil
+        removeLegacyCustomBackButton()
         bar.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             bar.leadingAnchor.constraint(equalTo: view.leadingAnchor),

@@ -92,8 +92,18 @@ final class TopNavigationBar: UIView {
 
     private func makeButton(image: UIImage?, action: Selector) -> UIButton {
         let button = UIButton(type: .custom)
-        button.setImage(image, for: .normal)
-        button.imageView?.contentMode = .scaleAspectFit
+        let imageView = UIImageView(image: image)
+        imageView.contentMode = .scaleAspectFit
+        imageView.isUserInteractionEnabled = false
+        button.addSubview(imageView)
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            imageView.centerXAnchor.constraint(equalTo: button.centerXAnchor),
+            imageView.centerYAnchor.constraint(equalTo: button.centerYAnchor),
+            imageView.widthAnchor.constraint(lessThanOrEqualTo: button.widthAnchor),
+            imageView.heightAnchor.constraint(lessThanOrEqualTo: button.heightAnchor),
+            imageView.widthAnchor.constraint(equalTo: imageView.heightAnchor)
+        ])
         button.addTarget(self, action: action, for: .touchUpInside)
         return button
     }
