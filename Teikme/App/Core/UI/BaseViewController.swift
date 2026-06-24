@@ -7,7 +7,7 @@ class BaseViewController: UIViewController {
     private let legacyCustomBackButtonIdentifier = "legacyCustomBackButton"
     var customBackButtonTopOffset: CGFloat { 10 }
     var customBackButtonLeadingOffset: CGFloat { 18 }
-    var showsCustomBackButton: Bool { true }
+    var showsCustomBackButton: Bool { false }
     var customBackButtonBackgroundColor: UIColor { UIColor.black.withAlphaComponent(0.28) }
     var customBackButtonImage: UIImage? { UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal) }
     var customBackButtonSize: CGFloat { 36 }
