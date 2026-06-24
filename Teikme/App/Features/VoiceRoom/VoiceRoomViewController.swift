@@ -115,6 +115,11 @@ final class VoiceRoomDetailViewController: BaseViewController {
         view.insertSubview(backgroundImageView, aboveSubview: view.subviews.first!)
         backgroundImageView.translatesAutoresizingMaskIntoConstraints = false
 
+        let backgroundMask = UIView()
+        backgroundMask.backgroundColor = UIColor.black.withAlphaComponent(0.5)
+        view.insertSubview(backgroundMask, aboveSubview: backgroundImageView)
+        backgroundMask.translatesAutoresizingMaskIntoConstraints = false
+
         let topDecorationImageView = UIImageView(image: UIImage(named: "voice_room_top_decoration"))
         topDecorationImageView.contentMode = .scaleAspectFit
         view.insertSubview(topDecorationImageView, aboveSubview: backgroundImageView)
@@ -165,6 +170,11 @@ final class VoiceRoomDetailViewController: BaseViewController {
             backgroundImageView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             backgroundImageView.topAnchor.constraint(equalTo: view.topAnchor),
             backgroundImageView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+            backgroundMask.leadingAnchor.constraint(equalTo: backgroundImageView.leadingAnchor),
+            backgroundMask.trailingAnchor.constraint(equalTo: backgroundImageView.trailingAnchor),
+            backgroundMask.topAnchor.constraint(equalTo: backgroundImageView.topAnchor),
+            backgroundMask.bottomAnchor.constraint(equalTo: backgroundImageView.bottomAnchor),
 
             topDecorationImageView.topAnchor.constraint(equalTo: view.topAnchor, constant: 20),
             topDecorationImageView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
