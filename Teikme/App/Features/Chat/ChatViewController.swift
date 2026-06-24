@@ -26,12 +26,14 @@ final class ChatViewController: BaseViewController {
 
         let titleLabel = UILabel()
         titleLabel.attributedText = Theme.attributedTitle("Pyrlen", size: 20)
+        titleLabel.contentMode = .center
         titleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 
         let onlineLabel = UILabel()
         onlineLabel.text = "Online"
         onlineLabel.textColor = UIColor(red: 0x40 / 255.0, green: 0xED / 255.0, blue: 0x71 / 255.0, alpha: 1)
         onlineLabel.font = Theme.adventorFont(12)
+        onlineLabel.contentMode = .center
         onlineLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 
         let video = UIButton(type: .custom)
@@ -64,8 +66,10 @@ final class ChatViewController: BaseViewController {
         NSLayoutConstraint.activate([
             titleLabel.leadingAnchor.constraint(equalTo: navigationBar.leadingAnchor, constant: 62),
             titleLabel.centerYAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: -22),
+            titleLabel.heightAnchor.constraint(equalToConstant: 34),
             onlineLabel.leadingAnchor.constraint(equalTo: titleLabel.trailingAnchor, constant: 12),
             onlineLabel.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
+            onlineLabel.heightAnchor.constraint(equalTo: titleLabel.heightAnchor),
             onlineLabel.trailingAnchor.constraint(lessThanOrEqualTo: video.leadingAnchor, constant: -12),
             video.trailingAnchor.constraint(equalTo: navigationBar.trailingAnchor, constant: -58),
             video.centerYAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: -22),
