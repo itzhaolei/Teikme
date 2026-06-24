@@ -5,7 +5,7 @@ final class ChatViewController: BaseViewController {
         ChatSection(
             title: "Today",
             messages: [
-                ChatMessage(content: .text("Ugh, my legs are so sore from practice yesterday! 😖"), isMine: true),
+                ChatMessage(content: .text("Ugh, my legs are so sore from practice yesterday! 😩"), isMine: true),
                 ChatMessage(content: .text("Same! Those jumps were no joke. 😂"), isMine: false),
                 ChatMessage(content: .voice(duration: "12'"), isMine: false)
             ]
@@ -300,7 +300,7 @@ private final class ChatBubbleRowView: UIView {
                 avatar.widthAnchor.constraint(equalToConstant: 40),
                 avatar.heightAnchor.constraint(equalToConstant: 40),
                 bubble.trailingAnchor.constraint(equalTo: avatar.leadingAnchor, constant: -10),
-                bubble.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 58),
+                bubble.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 70),
                 bubble.widthAnchor.constraint(lessThanOrEqualToConstant: 160)
             ])
         } else {
@@ -312,7 +312,7 @@ private final class ChatBubbleRowView: UIView {
                 avatar.widthAnchor.constraint(equalToConstant: 40),
                 avatar.heightAnchor.constraint(equalToConstant: 40),
                 bubble.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 10),
-                bubble.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -58),
+                bubble.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -70),
                 bubble.widthAnchor.constraint(lessThanOrEqualToConstant: 160)
             ])
         }
