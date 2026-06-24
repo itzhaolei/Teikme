@@ -27,7 +27,7 @@ final class AIIntroViewController: BaseViewController {
         view.addSubview(text)
         text.translatesAutoresizingMaskIntoConstraints = false
 
-        let button = OutlineRectangleButton(title: "Open Preview")
+        let button = OutlineRectangleButton(title: "300")
         button.addTarget(self, action: #selector(openForm), for: .touchUpInside)
         let gem = UIImageView(image: UIImage(named: "ai_intro_button_gem"))
         gem.contentMode = .scaleAspectFit
@@ -52,9 +52,9 @@ final class AIIntroViewController: BaseViewController {
             button.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 72),
             button.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -72),
             button.heightAnchor.constraint(equalToConstant: 50),
-            button.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -40),
-            gem.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: -24),
-            gem.centerYAnchor.constraint(equalTo: button.topAnchor),
+            button.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+            gem.leadingAnchor.constraint(equalTo: button.leadingAnchor),
+            gem.centerYAnchor.constraint(equalTo: button.centerYAnchor),
             gem.widthAnchor.constraint(equalToConstant: 96),
             gem.heightAnchor.constraint(equalToConstant: 96)
         ])
