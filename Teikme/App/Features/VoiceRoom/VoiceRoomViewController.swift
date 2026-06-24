@@ -91,9 +91,9 @@ final class VoiceRoomDetailViewController: BaseViewController {
 
     private let messages: [VoiceRoomMessage] = [
         .voice(name: "Yokura", avatarName: "trends_cell_main_image", duration: "12'", width: 139),
-        .text(name: "Kolly", avatarName: "blocklist_avatar", text: "Thinking about swapping out my stock\nexhaust for something louder.", width: 336),
+        .text(name: "Kolly", avatarName: "blocklist_avatar", text: "Thinking about swapping out my stock exhaust for something louder.", width: 336),
         .voice(name: "Yokura", avatarName: "trends_cell_main_image", duration: "12'", width: 139),
-        .text(name: "Lucas", avatarName: "room_riders_background", text: "Definitely go for a titanium exhaust. Lightweight\nand sounds amazing!", width: 347)
+        .text(name: "Lucas", avatarName: "room_riders_background", text: "Definitely go for a titanium exhaust. Lightweight and sounds amazing!", width: 347)
     ]
 
     override func viewDidLoad() {
@@ -181,14 +181,6 @@ private enum VoiceRoomMessage {
         }
     }
 
-    var bubbleHeight: CGFloat {
-        switch self {
-        case .voice:
-            return 80
-        case .text:
-            return 91
-        }
-    }
 }
 
 private final class VoiceRoomParticipantsView: UIView {
@@ -280,11 +272,12 @@ private final class VoiceRoomMessageBubbleView: UIView {
             voice.translatesAutoresizingMaskIntoConstraints = false
             constraints += [
                 widthAnchor.constraint(equalToConstant: message.bubbleWidth),
-                heightAnchor.constraint(equalToConstant: message.bubbleHeight),
                 voice.leadingAnchor.constraint(equalTo: nameLabel.leadingAnchor),
                 voice.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 6),
                 voice.widthAnchor.constraint(equalToConstant: 66),
-                voice.heightAnchor.constraint(equalToConstant: 24)
+                voice.heightAnchor.constraint(equalToConstant: 24),
+                voice.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -14),
+                heightAnchor.constraint(greaterThanOrEqualToConstant: 80)
             ]
         case .text(_, _, let text, _):
             let textLabel = UILabel()
@@ -296,10 +289,11 @@ private final class VoiceRoomMessageBubbleView: UIView {
             textLabel.translatesAutoresizingMaskIntoConstraints = false
             constraints += [
                 widthAnchor.constraint(equalToConstant: message.bubbleWidth),
-                heightAnchor.constraint(equalToConstant: message.bubbleHeight),
                 textLabel.leadingAnchor.constraint(equalTo: nameLabel.leadingAnchor),
                 textLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
-                textLabel.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 6)
+                textLabel.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 6),
+                textLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -15),
+                heightAnchor.constraint(greaterThanOrEqualToConstant: 80)
             ]
         }
 
