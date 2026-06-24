@@ -1,13 +1,15 @@
 import UIKit
 
 final class WalletViewController: BaseViewController {
+    override var showsCustomBackButton: Bool { false }
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        addLogo()
-        let title = titleLabel("Experience Credits", size: 18)
-        title.textAlignment = .center
-        view.addSubview(title)
-        title.translatesAutoresizingMaskIntoConstraints = false
+        addTopNavigationBar(
+            title: "My Wallet",
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
+        )
 
         let walletCard = walletHeader()
         let grid = packageGrid()
@@ -17,11 +19,9 @@ final class WalletViewController: BaseViewController {
         grid.translatesAutoresizingMaskIntoConstraints = false
 
         NSLayoutConstraint.activate([
-            title.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            title.topAnchor.constraint(equalTo: view.topAnchor, constant: 68),
             walletCard.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             walletCard.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            walletCard.topAnchor.constraint(equalTo: view.topAnchor, constant: 112),
+            walletCard.topAnchor.constraint(equalTo: view.topAnchor, constant: 126),
             walletCard.heightAnchor.constraint(equalToConstant: 100),
             grid.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             grid.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
