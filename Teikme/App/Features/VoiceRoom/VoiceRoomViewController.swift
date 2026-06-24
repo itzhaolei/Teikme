@@ -578,10 +578,9 @@ private final class VoiceRoomInputBar: UIView {
         isRecordingMode = enabled
 
         inputTrailingConstraint.isActive = !enabled
-        micTrailingConstraint.isActive = !enabled
         inputCompactWidthConstraint.isActive = enabled
         micLeadingConstraint.isActive = enabled
-        micWidthConstraint.constant = enabled ? 188 : 52
+        micWidthConstraint.isActive = !enabled
         sendTrailingConstraint.isActive = !enabled
         sendCenterConstraint.isActive = enabled
         textFieldLeadingConstraint.isActive = !enabled
