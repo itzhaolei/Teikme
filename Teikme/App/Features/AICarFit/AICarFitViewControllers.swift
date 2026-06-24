@@ -22,7 +22,7 @@ final class AIIntroViewController: BaseViewController {
         view.addSubview(header)
         header.translatesAutoresizingMaskIntoConstraints = false
 
-        let pageTitle = titleLabel("AI CarFit", size: 20)
+        let pageTitle = titleLabel("AI CarFit", size: 24)
         view.addSubview(pageTitle)
         pageTitle.translatesAutoresizingMaskIntoConstraints = false
 
