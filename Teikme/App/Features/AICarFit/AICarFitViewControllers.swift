@@ -271,6 +271,7 @@ private final class WrappingChipView: UIView {
 }
 
 final class AIResultViewController: BaseViewController {
+    override var showsCustomBackButton: Bool { false }
     private let model: String
     private let style: String
 
@@ -286,37 +287,58 @@ final class AIResultViewController: BaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        addLogo()
-        let title = titleLabel("Concept Preview", size: 24)
-        let text = bodyLabel("Local visual concept for \(model): \(style).", size: 17, color: .white, lines: 3)
+        addTopNavigationBar(
+            title: "Result",
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            rightImage: UIImage(named: "voice_room_more_icon")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
+        )
+        let background = UIImageView(image: UIImage(named: "ai_result_center_background"))
+        background.contentMode = .scaleAspectFit
+        background.clipsToBounds = false
+        background.isUserInteractionEnabled = false
+        let text = bodyLabel("Here is the generated preview of your luxury car modification", size: 17, color: .white, lines: 3)
         text.textAlignment = .center
-        let image = UIImageView(image: UIImage(named: "onboarding_hero_clean"))
-        image.contentMode = .scaleAspectFill
-        image.layer.cornerRadius = 16
-        image.clipsToBounds = true
-        let done = SlantButton(title: "Done")
+        let image = UIImageView(image: UIImage(named: "ai_result_finished_image"))
+        image.contentMode = .scaleAspectFit
+        image.clipsToBounds = false
+        let download = UIButton(type: .custom)
+        download.backgroundColor = .white
+        download.layer.cornerRadius = 4
+        download.setImage(UIImage(named: "ai_result_download_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
+        download.addTarget(self, action: #selector(downloadTapped), for: .touchUpInside)
+        let done = OutlineRectangleButton(title: "Done")
         done.addTarget(self, action: #selector(doneTapped), for: .touchUpInside)
-        [title, text, image, done].forEach {
+        view.addSubview(background)
+        background.translatesAutoresizingMaskIntoConstraints = false
+        [text, image, download, done].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         NSLayoutConstraint.activate([
-            title.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            title.topAnchor.constraint(equalTo: view.topAnchor, constant: 70),
+            background.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            background.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            background.widthAnchor.constraint(equalTo: view.widthAnchor),
+            background.heightAnchor.constraint(equalTo: background.widthAnchor, multiplier: 500.0 / 375.0),
             text.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 48),
             text.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -48),
-            text.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 56),
+            text.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 96),
             image.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 30),
             image.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -30),
             image.topAnchor.constraint(equalTo: text.bottomAnchor, constant: 32),
             image.heightAnchor.constraint(equalToConstant: 330),
-            done.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 72),
-            done.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -72),
+            download.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28),
+            download.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+            download.widthAnchor.constraint(equalToConstant: 112),
+            download.heightAnchor.constraint(equalToConstant: 50),
+            done.leadingAnchor.constraint(equalTo: download.trailingAnchor, constant: 12),
+            done.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
             done.heightAnchor.constraint(equalToConstant: 50),
-            done.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -40)
+            done.bottomAnchor.constraint(equalTo: download.bottomAnchor)
         ])
     }
 
+    @objc private func downloadTapped() {}
     @objc private func doneTapped() { navigationController?.popToRootViewController(animated: true) }
 }
 
