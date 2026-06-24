@@ -3,6 +3,7 @@ import UIKit
 class BasicListViewController: BaseViewController {
     private let screenTitle: String
     private let rows: [String]
+    override var showsCustomBackButton: Bool { false }
 
     init(title: String, rows: [String]) {
         screenTitle = title
@@ -17,7 +18,11 @@ class BasicListViewController: BaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        let title = titleLabel(screenTitle, size: 20)
+        addTopNavigationBar(
+            title: screenTitle,
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
+        )
         let stack = UIStackView()
         stack.axis = .vertical
         stack.spacing = 10
@@ -26,22 +31,20 @@ class BasicListViewController: BaseViewController {
             label.text = $0
             label.textColor = .white
             label.backgroundColor = .black
-            label.font = Theme.bodyFont(15)
+            label.font = Theme.titleFont(15)
             label.layer.cornerRadius = 4
             label.clipsToBounds = true
             stack.addArrangedSubview(label)
             label.heightAnchor.constraint(equalToConstant: 54).isActive = true
         }
-        [title, stack].forEach {
+        [stack].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         NSLayoutConstraint.activate([
-            title.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            title.topAnchor.constraint(equalTo: view.topAnchor, constant: 58),
             stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            stack.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 34)
+            stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 126)
         ])
     }
 }
