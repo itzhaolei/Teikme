@@ -370,8 +370,7 @@ private final class ChatBubbleRowView: UIView {
                 avatar.widthAnchor.constraint(equalToConstant: 40),
                 avatar.heightAnchor.constraint(equalToConstant: 40),
                 bubble.trailingAnchor.constraint(equalTo: avatar.leadingAnchor, constant: -10),
-                bubble.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 70),
-                bubble.widthAnchor.constraint(lessThanOrEqualToConstant: 160)
+                bubble.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 70)
             ])
         } else {
             topConstraint = bubble.topAnchor.constraint(equalTo: topAnchor)
@@ -382,8 +381,7 @@ private final class ChatBubbleRowView: UIView {
                 avatar.widthAnchor.constraint(equalToConstant: 40),
                 avatar.heightAnchor.constraint(equalToConstant: 40),
                 bubble.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 10),
-                bubble.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -70),
-                bubble.widthAnchor.constraint(lessThanOrEqualToConstant: 160)
+                bubble.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -70)
             ])
         }
 
@@ -413,15 +411,14 @@ private final class ChatMessageContentView: UIView {
             label.textColor = message.isMine ? .black : .white
             label.font = Theme.bodyFont(12)
             label.numberOfLines = 0
-            label.preferredMaxLayoutWidth = 136
+            label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
             addSubview(label)
             label.translatesAutoresizingMaskIntoConstraints = false
             NSLayoutConstraint.activate([
                 label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
                 label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
                 label.topAnchor.constraint(equalTo: topAnchor, constant: 10),
-                label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
-                label.widthAnchor.constraint(lessThanOrEqualToConstant: 136)
+                label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10)
             ])
         case .voice(let duration):
             backgroundColor = message.isMine ? .white : .black
