@@ -41,8 +41,8 @@ final class MessagesViewController: BaseViewController {
         scroll.showsHorizontalScrollIndicator = false
         let stack = UIStackView()
         stack.spacing = 18
-        AppState.shared.visibleUsers(["Josiri", "Nolly", "Zara", "Jax", "Lyra", "Ofis"]).enumerated().forEach { index, name in
-            stack.addArrangedSubview(activeAvatar(name: name, imageName: index.isMultiple(of: 2) ? "rider_scene_clean" : "onboarding_hero_clean"))
+        AppState.shared.visibleUsers(["Josiri", "Nolly", "Zara", "Jax", "Lyra", "Ofis"]).forEach { name in
+            stack.addArrangedSubview(activeAvatar(name: name))
         }
         scroll.addSubview(stack)
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -55,9 +55,9 @@ final class MessagesViewController: BaseViewController {
         return scroll
     }
 
-    private func activeAvatar(name: String, imageName: String) -> UIView {
+    private func activeAvatar(name: String) -> UIView {
         let wrapper = UIView()
-        let image = UIImageView(image: UIImage(named: imageName))
+        let image = UIImageView(image: UIImage(named: "message_cell_avatar"))
         image.contentMode = .scaleAspectFill
         image.layer.cornerRadius = 22
         image.clipsToBounds = true
