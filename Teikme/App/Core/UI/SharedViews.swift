@@ -92,7 +92,8 @@ final class TopNavigationBar: UIView {
 
     private func makeButton(image: UIImage?, action: Selector) -> UIButton {
         let button = UIButton(type: .custom)
-        button.setBackgroundImage(image, for: .normal)
+        button.setImage(image, for: .normal)
+        button.imageView?.contentMode = .scaleAspectFit
         button.addTarget(self, action: action, for: .touchUpInside)
         return button
     }
