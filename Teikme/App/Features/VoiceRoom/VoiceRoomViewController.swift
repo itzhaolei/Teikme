@@ -591,21 +591,8 @@ private final class VoiceRoomInputBar: UIView {
             UIImage(named: enabled ? "voice_room_keyboard_icon" : "voice_room_send_icon")?.withRenderingMode(.alwaysOriginal),
             for: .normal
         )
-        if enabled {
-            var configuration = UIButton.Configuration.plain()
-            configuration.image = UIImage(named: "voice_room_mic_icon")?.withRenderingMode(.alwaysOriginal)
-            configuration.title = "Hold to speak"
-            configuration.imagePadding = 8
-            configuration.baseForegroundColor = .black
-            configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-                var attributes = attributes
-                attributes.font = Theme.titleFont(12)
-                return attributes
-            }
-            mic.configuration = configuration
-        } else {
-            mic.configuration = nil
-            mic.setImage(UIImage(named: "voice_room_mic_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
+        if !enabled {
+            applyNormalMicAppearance()
         }
         textField.resignFirstResponder()
 
@@ -614,10 +601,36 @@ private final class VoiceRoomInputBar: UIView {
             self.superview?.layoutIfNeeded()
         }
         if animated {
-            UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseInOut], animations: updates)
+            UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseInOut], animations: updates) { _ in
+                if enabled {
+                    self.applyRecordingMicAppearance()
+                }
+            }
         } else {
             updates()
+            if enabled {
+                applyRecordingMicAppearance()
+            }
         }
+    }
+
+    private func applyRecordingMicAppearance() {
+        var configuration = UIButton.Configuration.plain()
+        configuration.image = UIImage(named: "voice_room_mic_icon")?.withRenderingMode(.alwaysOriginal)
+        configuration.title = "Hold to speak"
+        configuration.imagePadding = 8
+        configuration.baseForegroundColor = .black
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            var attributes = attributes
+            attributes.font = Theme.titleFont(12)
+            return attributes
+        }
+        mic.configuration = configuration
+    }
+
+    private func applyNormalMicAppearance() {
+        mic.configuration = nil
+        mic.setImage(UIImage(named: "voice_room_mic_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
     }
 
     required init?(coder: NSCoder) {
