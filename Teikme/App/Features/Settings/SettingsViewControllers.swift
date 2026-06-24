@@ -259,7 +259,7 @@ final class ConfirmSheetViewController: UIViewController {
         let detail = UILabel()
         detail.text = detailMessage
         detail.textColor = UIColor.black.withAlphaComponent(0.72)
-        detail.font = Theme.titleFont(12)
+        detail.font = Theme.adventorFont(12)
         detail.numberOfLines = 0
         detail.textAlignment = .center
         detail.isHidden = detailMessage == nil
