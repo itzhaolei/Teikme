@@ -6,7 +6,6 @@ final class AIIntroViewController: BaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         addTopNavigationBar(
-            title: "AI CarFit",
             leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
             onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
         )
