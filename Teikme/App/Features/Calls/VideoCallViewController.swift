@@ -42,7 +42,7 @@ final class VideoCallViewController: BaseViewController {
             preview.widthAnchor.constraint(equalToConstant: 137),
             preview.heightAnchor.constraint(equalToConstant: 163),
             hangup.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            hangup.bottomAnchor.constraint(equalTo: durationLabel.topAnchor, constant: -10),
+            hangup.bottomAnchor.constraint(equalTo: durationLabel.topAnchor, constant: -16),
             hangup.widthAnchor.constraint(equalToConstant: 68),
             hangup.heightAnchor.constraint(equalToConstant: 68),
             durationLabel.centerXAnchor.constraint(equalTo: hangup.centerXAnchor),
