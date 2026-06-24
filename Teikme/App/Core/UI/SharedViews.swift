@@ -305,7 +305,7 @@ final class OutlineRectangleButton: UIButton {
         layer.addSublayer(innerLineLayer)
         innerLineLayer.fillColor = UIColor.clear.cgColor
         innerLineLayer.strokeColor = UIColor.black.cgColor
-        innerLineLayer.lineWidth = 1.2
+        innerLineLayer.lineWidth = 1
     }
 
     required init?(coder: NSCoder) {
@@ -316,7 +316,7 @@ final class OutlineRectangleButton: UIButton {
         super.layoutSubviews()
         let inset: CGFloat = 7
         innerLineLayer.frame = bounds
-        innerLineLayer.path = UIBezierPath(rect: bounds.insetBy(dx: inset, dy: inset)).cgPath
+        innerLineLayer.path = UIBezierPath(roundedRect: bounds.insetBy(dx: inset, dy: inset), cornerRadius: max(3 - inset, 0)).cgPath
     }
 }
 

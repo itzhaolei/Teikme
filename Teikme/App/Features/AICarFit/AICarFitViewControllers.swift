@@ -27,7 +27,7 @@ final class AIIntroViewController: BaseViewController {
         view.addSubview(text)
         text.translatesAutoresizingMaskIntoConstraints = false
 
-        let button = SlantButton(title: "Open Preview")
+        let button = OutlineRectangleButton(title: "Open Preview")
         button.addTarget(self, action: #selector(openForm), for: .touchUpInside)
         let gem = UIImageView(image: UIImage(named: "ai_intro_button_gem"))
         gem.contentMode = .scaleAspectFit
