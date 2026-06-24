@@ -51,6 +51,8 @@ class BaseViewController: UIViewController {
         navigationBar.scrollEdgeAppearance = appearance
         navigationBar.compactAppearance = appearance
         navigationBar.tintColor = .white
+        navigationBar.backIndicatorImage = nil
+        navigationBar.backIndicatorTransitionMaskImage = nil
     }
 
     private func configureBackButton() {

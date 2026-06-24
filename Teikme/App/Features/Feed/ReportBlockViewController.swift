@@ -112,10 +112,11 @@ final class ReportBlockViewController: UIViewController {
     }
 
     @objc private func report() {
-        let vc = ReportViewController(targetUser: targetUser, targetContent: targetContent)
-        vc.modalPresentationStyle = .overFullScreen
-        vc.modalTransitionStyle = .crossDissolve
-        present(vc, animated: true)
+        dismiss(animated: true) { [weak self] in
+            guard let self else { return }
+            let vc = ReportViewController(targetUser: self.targetUser, targetContent: self.targetContent)
+            UIApplication.shared.topNavigationController?.pushViewController(vc, animated: true)
+        }
     }
 
     @objc private func close() {

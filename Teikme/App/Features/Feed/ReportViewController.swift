@@ -36,6 +36,15 @@ final class ReportViewController: BaseViewController {
             onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
         )
 
+        let cornerPattern = UIImageView(image: UIImage(named: "ai_corner_pattern"))
+        cornerPattern.contentMode = .scaleAspectFit
+        view.addSubview(cornerPattern)
+        cornerPattern.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            cornerPattern.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            cornerPattern.topAnchor.constraint(equalTo: view.topAnchor)
+        ])
+
         reasonButtons = reasons.enumerated().map { index, title in
             makeReasonButton(title: title, isSelected: index == selectedReasonIndex, tag: index)
         }
@@ -43,7 +52,7 @@ final class ReportViewController: BaseViewController {
         let titleLabel = UILabel()
         titleLabel.text = "Supplementary description"
         titleLabel.textColor = .white
-        titleLabel.font = Theme.bodyFont(14, weight: .bold)
+        titleLabel.font = Theme.titleFont(14)
 
         descriptionTextView.backgroundColor = UIColor(white: 1, alpha: 0.15)
         descriptionTextView.textColor = .white
@@ -72,7 +81,7 @@ final class ReportViewController: BaseViewController {
         NSLayoutConstraint.activate([
             stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 54),
+            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 64),
 
             titleLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             titleLabel.topAnchor.constraint(equalTo: stack.bottomAnchor, constant: 26),
@@ -82,27 +91,36 @@ final class ReportViewController: BaseViewController {
             descriptionTextView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 14),
             descriptionTextView.heightAnchor.constraint(equalToConstant: 140),
 
-            submitButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 52),
-            submitButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -52),
+            submitButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 72),
+            submitButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -72),
             submitButton.heightAnchor.constraint(equalToConstant: 50),
             submitButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -30)
         ])
     }
 
     private func makeReasonButton(title: String, isSelected: Bool, tag: Int) -> UIButton {
-        let button = BorderedButton(type: .system)
+        let button = UIButton(type: .system)
         button.tag = tag
         button.setTitle(title, for: .normal)
-        button.titleLabel?.font = UIFont(name: "PangMenZhengDao", size: 15)
+        button.titleLabel?.font = Theme.adventorFont(15)
         button.layer.cornerRadius = 4
+        button.heightAnchor.constraint(equalToConstant: 40).isActive = true
         button.addTarget(self, action: #selector(reasonTapped(_:)), for: .touchUpInside)
         updateButton(button, selected: isSelected)
         return button
     }
 
     private func updateButton(_ button: UIButton, selected: Bool) {
-        button.backgroundColor = selected ? Theme.orange : UIColor(white: 1, alpha: 0.25)
-        button.setTitleColor(selected ? .white : .black, for: .normal)
+        if selected {
+            button.backgroundColor = Theme.orange
+            button.layer.borderWidth = 0
+            button.setTitleColor(.black, for: .normal)
+        } else {
+            button.backgroundColor = .clear
+            button.layer.borderWidth = 1
+            button.layer.borderColor = UIColor.white.cgColor
+            button.setTitleColor(.white, for: .normal)
+        }
     }
 
     @objc private func reasonTapped(_ sender: UIButton) {
