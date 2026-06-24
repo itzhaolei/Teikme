@@ -56,9 +56,9 @@ final class VoiceRoomViewController: BaseViewController {
 
     @objc private func openMore() {
         let sheet = ReportBlockViewController()
-sheet.modalPresentationStyle = .overFullScreen
-sheet.modalTransitionStyle = .crossDissolve
-self.present(sheet, animated: true)
+        sheet.modalPresentationStyle = .overFullScreen
+        sheet.modalTransitionStyle = .crossDissolve
+        self.present(sheet, animated: true)
     }
 }
 
@@ -82,7 +82,349 @@ extension VoiceRoomViewController: UITableViewDataSource, UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        toggle()
+        navigationController?.pushViewController(VoiceRoomDetailViewController(), animated: true)
+    }
+}
+
+final class VoiceRoomDetailViewController: BaseViewController {
+    override var showsCustomBackButton: Bool { false }
+
+    private let messages: [VoiceRoomMessage] = [
+        .voice(name: "Yokura", avatarName: "trends_cell_main_image", duration: "12'", width: 139),
+        .text(name: "Kolly", avatarName: "blocklist_avatar", text: "Thinking about swapping out my stock\nexhaust for something louder.", width: 336),
+        .voice(name: "Yokura", avatarName: "trends_cell_main_image", duration: "12'", width: 139),
+        .text(name: "Lucas", avatarName: "room_riders_background", text: "Definitely go for a titanium exhaust. Lightweight\nand sounds amazing!", width: 347)
+    ]
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor(red: 31.0 / 255.0, green: 31.0 / 255.0, blue: 31.0 / 255.0, alpha: 1)
+
+        let darkBackground = UIView()
+        darkBackground.backgroundColor = view.backgroundColor
+        view.insertSubview(darkBackground, aboveSubview: view.subviews.first!)
+        darkBackground.translatesAutoresizingMaskIntoConstraints = false
+
+        let navigationBar = addTopNavigationBar(
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            rightImage: UIImage(named: "voice_room_more_icon")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) },
+            onRightTap: { [weak self] in self?.openMore() }
+        )
+
+        let participants = VoiceRoomParticipantsView()
+        let stack = UIStackView()
+        stack.axis = .vertical
+        stack.alignment = .leading
+        stack.spacing = 12
+        messages.forEach { stack.addArrangedSubview(VoiceRoomMessageBubbleView(message: $0)) }
+
+        let inputBar = VoiceRoomInputBar()
+
+        [participants, stack, inputBar].forEach {
+            view.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            darkBackground.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            darkBackground.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            darkBackground.topAnchor.constraint(equalTo: view.topAnchor),
+            darkBackground.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+            participants.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            participants.centerYAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: -22),
+            participants.widthAnchor.constraint(equalToConstant: 145),
+            participants.heightAnchor.constraint(equalToConstant: 40),
+
+            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -20),
+            stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 323),
+
+            inputBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            inputBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            inputBar.heightAnchor.constraint(equalToConstant: 46),
+            inputBar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20)
+        ])
+    }
+
+    @objc private func openMore() {
+        let sheet = ReportBlockViewController()
+        sheet.modalPresentationStyle = .overFullScreen
+        sheet.modalTransitionStyle = .crossDissolve
+        present(sheet, animated: true)
+    }
+}
+
+private enum VoiceRoomMessage {
+    case voice(name: String, avatarName: String, duration: String, width: CGFloat)
+    case text(name: String, avatarName: String, text: String, width: CGFloat)
+
+    var name: String {
+        switch self {
+        case .voice(let name, _, _, _), .text(let name, _, _, _):
+            return name
+        }
+    }
+
+    var avatarName: String {
+        switch self {
+        case .voice(_, let avatarName, _, _), .text(_, let avatarName, _, _):
+            return avatarName
+        }
+    }
+
+    var bubbleWidth: CGFloat {
+        switch self {
+        case .voice(_, _, _, let width), .text(_, _, _, let width):
+            return width
+        }
+    }
+
+    var bubbleHeight: CGFloat {
+        switch self {
+        case .voice:
+            return 80
+        case .text:
+            return 91
+        }
+    }
+}
+
+private final class VoiceRoomParticipantsView: UIView {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .black
+        layer.cornerRadius = 4
+
+        let first = avatar("nolly_avatar")
+        let second = avatar("blocklist_avatar")
+        let third = avatar("room_riders_background")
+        let count = UILabel()
+        count.text = "+12"
+        count.textColor = .white
+        count.font = Theme.bodyFont(13)
+
+        [first, second, third, count].forEach {
+            addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            first.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 13),
+            first.centerYAnchor.constraint(equalTo: centerYAnchor),
+            first.widthAnchor.constraint(equalToConstant: 24),
+            first.heightAnchor.constraint(equalToConstant: 24),
+            second.leadingAnchor.constraint(equalTo: first.trailingAnchor, constant: -4),
+            second.centerYAnchor.constraint(equalTo: centerYAnchor),
+            second.widthAnchor.constraint(equalToConstant: 24),
+            second.heightAnchor.constraint(equalToConstant: 24),
+            third.leadingAnchor.constraint(equalTo: second.trailingAnchor, constant: -4),
+            third.centerYAnchor.constraint(equalTo: centerYAnchor),
+            third.widthAnchor.constraint(equalToConstant: 24),
+            third.heightAnchor.constraint(equalToConstant: 24),
+            count.leadingAnchor.constraint(equalTo: third.trailingAnchor, constant: 11),
+            count.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func avatar(_ imageName: String) -> UIImageView {
+        let imageView = UIImageView(image: UIImage(named: imageName))
+        imageView.contentMode = .scaleAspectFill
+        imageView.layer.cornerRadius = 12
+        imageView.clipsToBounds = true
+        imageView.layer.borderColor = UIColor.black.cgColor
+        imageView.layer.borderWidth = 1
+        return imageView
+    }
+}
+
+private final class VoiceRoomMessageBubbleView: UIView {
+    init(message: VoiceRoomMessage) {
+        super.init(frame: .zero)
+        backgroundColor = .black
+        layer.cornerRadius = 4
+
+        let avatar = UIImageView(image: UIImage(named: message.avatarName))
+        avatar.contentMode = .scaleAspectFill
+        avatar.layer.cornerRadius = 20
+        avatar.clipsToBounds = true
+
+        let nameLabel = UILabel()
+        nameLabel.text = message.name
+        nameLabel.textColor = .white
+        nameLabel.font = Theme.bodyFont(17)
+
+        addSubview(avatar)
+        addSubview(nameLabel)
+        avatar.translatesAutoresizingMaskIntoConstraints = false
+        nameLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        var constraints: [NSLayoutConstraint] = [
+            avatar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+            avatar.topAnchor.constraint(equalTo: topAnchor, constant: 14),
+            avatar.widthAnchor.constraint(equalToConstant: 40),
+            avatar.heightAnchor.constraint(equalToConstant: 40),
+            nameLabel.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 8),
+            nameLabel.topAnchor.constraint(equalTo: topAnchor, constant: 18)
+        ]
+
+        switch message {
+        case .voice(_, _, let duration, _):
+            let voice = VoiceRoomAudioPill(duration: duration)
+            addSubview(voice)
+            voice.translatesAutoresizingMaskIntoConstraints = false
+            constraints += [
+                widthAnchor.constraint(equalToConstant: message.bubbleWidth),
+                heightAnchor.constraint(equalToConstant: message.bubbleHeight),
+                voice.leadingAnchor.constraint(equalTo: nameLabel.leadingAnchor),
+                voice.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 6),
+                voice.widthAnchor.constraint(equalToConstant: 66),
+                voice.heightAnchor.constraint(equalToConstant: 24)
+            ]
+        case .text(_, _, let text, _):
+            let textLabel = UILabel()
+            textLabel.text = text
+            textLabel.textColor = .white
+            textLabel.font = Theme.bodyFont(13)
+            textLabel.numberOfLines = 0
+            addSubview(textLabel)
+            textLabel.translatesAutoresizingMaskIntoConstraints = false
+            constraints += [
+                widthAnchor.constraint(equalToConstant: message.bubbleWidth),
+                heightAnchor.constraint(equalToConstant: message.bubbleHeight),
+                textLabel.leadingAnchor.constraint(equalTo: nameLabel.leadingAnchor),
+                textLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+                textLabel.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 6)
+            ]
+        }
+
+        NSLayoutConstraint.activate(constraints)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+private final class VoiceRoomAudioPill: UIView {
+    init(duration: String) {
+        super.init(frame: .zero)
+        backgroundColor = .white
+        layer.cornerRadius = 12
+
+        let bars = VoiceWaveBarsView()
+        let label = UILabel()
+        label.text = duration
+        label.textColor = .black
+        label.font = Theme.bodyFont(11)
+
+        [bars, label].forEach {
+            addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            bars.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
+            bars.centerYAnchor.constraint(equalTo: centerYAnchor),
+            bars.widthAnchor.constraint(equalToConstant: 24),
+            bars.heightAnchor.constraint(equalToConstant: 14),
+            label.leadingAnchor.constraint(equalTo: bars.trailingAnchor, constant: 5),
+            label.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+private final class VoiceWaveBarsView: UIView {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        let heights: [CGFloat] = [5, 10, 14, 8, 12, 6]
+        var previous: UIView?
+        heights.forEach { height in
+            let bar = UIView()
+            bar.backgroundColor = .black
+            bar.layer.cornerRadius = 0.8
+            addSubview(bar)
+            bar.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([
+                bar.centerYAnchor.constraint(equalTo: centerYAnchor),
+                bar.widthAnchor.constraint(equalToConstant: 1.5),
+                bar.heightAnchor.constraint(equalToConstant: height)
+            ])
+            if let previous {
+                bar.leadingAnchor.constraint(equalTo: previous.trailingAnchor, constant: 3).isActive = true
+            } else {
+                bar.leadingAnchor.constraint(equalTo: leadingAnchor).isActive = true
+            }
+            previous = bar
+        }
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+private final class VoiceRoomInputBar: UIView {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+
+        let input = UIView()
+        input.backgroundColor = .black
+        input.layer.cornerRadius = 4
+
+        let placeholder = UILabel()
+        placeholder.text = "Leave a comment"
+        placeholder.textColor = UIColor.white.withAlphaComponent(0.32)
+        placeholder.font = Theme.bodyFont(12)
+
+        let send = UIImageView(image: UIImage(systemName: "paperplane.fill"))
+        send.tintColor = .white
+        send.contentMode = .scaleAspectFit
+
+        let mic = UIButton(type: .custom)
+        mic.backgroundColor = Theme.orange
+        mic.layer.cornerRadius = 4
+        mic.setImage(UIImage(systemName: "mic.fill"), for: .normal)
+        mic.tintColor = .black
+
+        addSubview(input)
+        addSubview(mic)
+        input.translatesAutoresizingMaskIntoConstraints = false
+        mic.translatesAutoresizingMaskIntoConstraints = false
+        [placeholder, send].forEach {
+            input.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            input.leadingAnchor.constraint(equalTo: leadingAnchor),
+            input.topAnchor.constraint(equalTo: topAnchor),
+            input.bottomAnchor.constraint(equalTo: bottomAnchor),
+            input.trailingAnchor.constraint(equalTo: mic.leadingAnchor, constant: -8),
+            mic.trailingAnchor.constraint(equalTo: trailingAnchor),
+            mic.topAnchor.constraint(equalTo: topAnchor),
+            mic.bottomAnchor.constraint(equalTo: bottomAnchor),
+            mic.widthAnchor.constraint(equalToConstant: 52),
+            placeholder.leadingAnchor.constraint(equalTo: input.leadingAnchor, constant: 23),
+            placeholder.centerYAnchor.constraint(equalTo: input.centerYAnchor),
+            send.trailingAnchor.constraint(equalTo: input.trailingAnchor, constant: -18),
+            send.centerYAnchor.constraint(equalTo: input.centerYAnchor),
+            send.widthAnchor.constraint(equalToConstant: 24),
+            send.heightAnchor.constraint(equalToConstant: 24)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 }
 
