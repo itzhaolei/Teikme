@@ -12,6 +12,9 @@ final class PostDetailViewController: BaseViewController {
         let image = UIImageView(image: UIImage(named: "post_detail_hero_image"))
         image.contentMode = .scaleAspectFill
         image.clipsToBounds = true
+        let imageMask = HorizontalEdgeFadeView()
+        image.addSubview(imageMask)
+        imageMask.translatesAutoresizingMaskIntoConstraints = false
         let caption = bodyLabel("When performance meets luxury – the ultimate car upgrade. 🔧✨ #CustomCars #CarEnthusiast", size: 16, color: .white, lines: 0)
         let like = UIButton(type: .custom)
         like.setImage(UIImage(named: "post_detail_like_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
@@ -33,6 +36,10 @@ final class PostDetailViewController: BaseViewController {
             image.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             image.topAnchor.constraint(equalTo: view.topAnchor),
             image.heightAnchor.constraint(equalTo: image.widthAnchor, multiplier: 1182.0 / 750.0),
+            imageMask.leadingAnchor.constraint(equalTo: image.leadingAnchor),
+            imageMask.trailingAnchor.constraint(equalTo: image.trailingAnchor),
+            imageMask.topAnchor.constraint(equalTo: image.topAnchor),
+            imageMask.bottomAnchor.constraint(equalTo: image.bottomAnchor),
             caption.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             caption.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             caption.topAnchor.constraint(equalTo: image.bottomAnchor, constant: 18),
@@ -67,5 +74,27 @@ final class PostDetailViewController: BaseViewController {
 
     @objc private func openOtherProfile() {
         UIApplication.shared.topNavigationController?.pushViewController(OtherProfileViewController(), animated: true)
+    }
+}
+
+private final class HorizontalEdgeFadeView: UIView {
+    override class var layerClass: AnyClass { CAGradientLayer.self }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        let gradient = layer as! CAGradientLayer
+        gradient.startPoint = CGPoint(x: 0, y: 0.5)
+        gradient.endPoint = CGPoint(x: 1, y: 0.5)
+        gradient.colors = [
+            UIColor.black.withAlphaComponent(0.5).cgColor,
+            UIColor.black.withAlphaComponent(0).cgColor,
+            UIColor.black.withAlphaComponent(0.5).cgColor
+        ]
+        gradient.locations = [0, 0.5, 1]
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 }
