@@ -18,9 +18,13 @@ final class CommentsViewController: UIViewController {
         blur.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(close)))
 
         let sheet = UIView()
-        sheet.backgroundColor = UIColor(red: 0.57, green: 0.64, blue: 0.59, alpha: 0.96)
+        sheet.backgroundColor = .clear
         sheet.layer.cornerRadius = 4
         sheet.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+        sheet.clipsToBounds = true
+
+        let sheetBackground = UIImageView(image: UIImage(named: "report_block_sheet_background"))
+        sheetBackground.contentMode = .scaleAspectFill
 
         let handle = UIButton(type: .system)
         handle.backgroundColor = UIColor.white.withAlphaComponent(0.3)
@@ -42,6 +46,8 @@ final class CommentsViewController: UIViewController {
         commentsStack.addArrangedSubview(commentCard(name: "Tom", message: "Clean and classy! Those rims are perfect.", image: "bike_detail"))
         let input = inputBar()
 
+        sheet.addSubview(sheetBackground)
+        sheetBackground.translatesAutoresizingMaskIntoConstraints = false
         [handle, title, underline, scroll, input].forEach {
             sheet.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
@@ -60,6 +66,10 @@ final class CommentsViewController: UIViewController {
             sheet.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             sheet.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             sheet.heightAnchor.constraint(equalToConstant: 408),
+            sheetBackground.leadingAnchor.constraint(equalTo: sheet.leadingAnchor),
+            sheetBackground.trailingAnchor.constraint(equalTo: sheet.trailingAnchor),
+            sheetBackground.topAnchor.constraint(equalTo: sheet.topAnchor),
+            sheetBackground.bottomAnchor.constraint(equalTo: sheet.bottomAnchor),
             handle.centerXAnchor.constraint(equalTo: sheet.centerXAnchor),
             handle.topAnchor.constraint(equalTo: sheet.topAnchor, constant: 8),
             handle.widthAnchor.constraint(equalToConstant: 64),
