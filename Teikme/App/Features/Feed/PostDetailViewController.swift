@@ -34,9 +34,7 @@ final class PostDetailViewController: BaseViewController {
         let like = UIButton(type: .custom)
         like.setImage(UIImage(named: "post_detail_like_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
         like.imageView?.contentMode = .scaleAspectFit
-        let follow = UIButton(type: .custom)
-        follow.setImage(UIImage(named: "post_detail_follow_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
-        follow.imageView?.contentMode = .scaleAspectFit
+        let follow = FollowActionButton()
         follow.addTarget(self, action: #selector(openOtherProfile), for: .touchUpInside)
         let comment = UIButton(type: .custom)
         comment.setImage(UIImage(named: "post_detail_comment_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
@@ -74,8 +72,8 @@ final class PostDetailViewController: BaseViewController {
             like.heightAnchor.constraint(equalToConstant: 28),
             follow.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             follow.centerYAnchor.constraint(equalTo: like.centerYAnchor),
-            follow.widthAnchor.constraint(equalToConstant: 28),
-            follow.heightAnchor.constraint(equalToConstant: 28),
+            follow.widthAnchor.constraint(equalToConstant: 210),
+            follow.heightAnchor.constraint(equalToConstant: 50),
             comment.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             comment.centerYAnchor.constraint(equalTo: like.centerYAnchor),
             comment.widthAnchor.constraint(equalToConstant: 28),
@@ -99,6 +97,50 @@ final class PostDetailViewController: BaseViewController {
 
     @objc private func openOtherProfile() {
         UIApplication.shared.topNavigationController?.pushViewController(OtherProfileViewController(), animated: true)
+    }
+}
+
+private final class FollowActionButton: UIControl {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = Theme.orange
+        layer.cornerRadius = 4
+
+        let innerStroke = UIView()
+        innerStroke.isUserInteractionEnabled = false
+        innerStroke.layer.borderColor = UIColor.black.withAlphaComponent(0.6).cgColor
+        innerStroke.layer.borderWidth = 1.3
+
+        let plus = PlusMarkView()
+        plus.backgroundColor = .clear
+        plus.lineWidth = 2
+
+        let title = UILabel()
+        title.text = "Follow"
+        title.textColor = .black
+        title.font = Theme.titleFont(16)
+
+        [innerStroke, plus, title].forEach {
+            addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            innerStroke.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+            innerStroke.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            innerStroke.topAnchor.constraint(equalTo: topAnchor, constant: 8),
+            innerStroke.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
+            plus.centerYAnchor.constraint(equalTo: centerYAnchor),
+            plus.trailingAnchor.constraint(equalTo: title.leadingAnchor, constant: -8),
+            plus.widthAnchor.constraint(equalToConstant: 22),
+            plus.heightAnchor.constraint(equalToConstant: 22),
+            title.centerXAnchor.constraint(equalTo: centerXAnchor, constant: 12),
+            title.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 }
 
