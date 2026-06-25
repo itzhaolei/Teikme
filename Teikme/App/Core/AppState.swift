@@ -46,6 +46,10 @@ final class AppState {
         AppDatabase.shared.currentInboundConnectionAliases()
     }
 
+    func removeOutboundPeer(_ alias: String) {
+        AppDatabase.shared.releaseOutboundPeer(alias)
+    }
+
     var riderCreations: [RiderCreationSnapshot] {
         AppDatabase.shared.currentRiderCreations()
     }

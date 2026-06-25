@@ -759,7 +759,10 @@ final class CenterLoadingView: UIView {
 }
 
 final class MemberActionListCell: UIView {
-    init(name: String, actionTitle: String, avatarImageName: String = "restricted_roster_avatar") {
+    private let actionHandler: () -> Void
+
+    init(name: String, actionTitle: String, avatarImageName: String = "restricted_roster_avatar", onAction: @escaping () -> Void = {}) {
+        actionHandler = onAction
         super.init(frame: .zero)
         backgroundColor = .black
         layer.cornerRadius = 4
@@ -781,6 +784,7 @@ final class MemberActionListCell: UIView {
         actionButton.setTitle(actionTitle, for: .normal)
         actionButton.setTitleColor(.white, for: .normal)
         actionButton.titleLabel?.font = Theme.adventorFont(12)
+        actionButton.addTarget(self, action: #selector(actionTapped), for: .touchUpInside)
 
         [avatar, nameLabel, actionButton].forEach {
             addSubview($0)
@@ -806,6 +810,10 @@ final class MemberActionListCell: UIView {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    @objc private func actionTapped() {
+        actionHandler()
     }
 }
 

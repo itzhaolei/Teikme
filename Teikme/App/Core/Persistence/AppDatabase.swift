@@ -623,6 +623,66 @@ final class AppDatabase {
         )
     }
 
+    func releaseOutboundPeer(_ alias: String) {
+        let trimmedAlias = alias.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedAlias.isEmpty else { return }
+
+        do {
+            try writer.write { db in
+                guard let sourceToken = try activeAccountToken(db),
+                      let targetToken = try accountToken(db, displayAlias: trimmedAlias) else {
+                    return
+                }
+
+                let activeCount = try Int.fetchOne(
+                    db,
+                    sql: """
+                    SELECT COUNT(*)
+                    FROM rider_connection
+                    WHERE source_account_token = ?
+                      AND target_account_token = ?
+                      AND state = 'active'
+                    """,
+                    arguments: [sourceToken, targetToken]
+                ) ?? 0
+                guard activeCount > 0 else { return }
+
+                let now = Date()
+                try db.execute(
+                    sql: """
+                    UPDATE rider_connection
+                    SET state = 'revoked',
+                        updated_at = ?
+                    WHERE source_account_token = ?
+                      AND target_account_token = ?
+                      AND state = 'active'
+                    """,
+                    arguments: [now, sourceToken, targetToken]
+                )
+                try db.execute(
+                    sql: """
+                    UPDATE rider_account_stats
+                    SET outbound_connection_count = MAX(outbound_connection_count - 1, 0),
+                        updated_at = ?
+                    WHERE account_token = ?
+                    """,
+                    arguments: [now, sourceToken]
+                )
+                try db.execute(
+                    sql: """
+                    UPDATE rider_account_stats
+                    SET inbound_connection_count = MAX(inbound_connection_count - 1, 0),
+                        updated_at = ?
+                    WHERE account_token = ?
+                    """,
+                    arguments: [now, targetToken]
+                )
+            }
+        } catch {
+            assertionFailure("Unable to release rider link: \(error)")
+        }
+    }
+
     func currentRestrictedAliases() -> [String] {
         (try? writer.read { db in
             guard let accountToken = try activeAccountToken(db) else { return [] }

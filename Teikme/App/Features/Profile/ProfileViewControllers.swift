@@ -328,7 +328,13 @@ private final class ProfileCreationsEmptyView: UIView {
 
 final class ConnectionsViewController: MemberActionListViewController {
     init() {
-        super.init(title: "Following", members: AppState.shared.outboundConnectionAliases, actionTitle: "Unfollow")
+        super.init(
+            title: "Following",
+            membersProvider: { AppState.shared.outboundConnectionAliases },
+            actionTitle: "Unfollow",
+            emptyCopy: "No followed riders yet.",
+            onAction: { AppState.shared.removeOutboundPeer($0) }
+        )
     }
 
     required init?(coder: NSCoder) {
@@ -338,7 +344,13 @@ final class ConnectionsViewController: MemberActionListViewController {
 
 final class AudienceViewController: MemberActionListViewController {
     init() {
-        super.init(title: "Followers", members: AppState.shared.inboundConnectionAliases, actionTitle: "Chat")
+        super.init(
+            title: "Followers",
+            membersProvider: { AppState.shared.inboundConnectionAliases },
+            actionTitle: "Chat",
+            emptyCopy: "No riders are following you yet.",
+            onAction: { _ in UIApplication.shared.topNavigationController?.pushViewController(DialogViewController(), animated: true) }
+        )
     }
 
     required init?(coder: NSCoder) {
