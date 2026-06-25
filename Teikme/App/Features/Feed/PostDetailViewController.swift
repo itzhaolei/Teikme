@@ -9,7 +9,7 @@ final class PostDetailViewController: BaseViewController {
             onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) },
             onRightTap: { [weak self] in self?.reportTapped() }
         )
-        let image = UIImageView(image: UIImage(named: "rider_scene_clean"))
+        let image = UIImageView(image: UIImage(named: "post_detail_hero_image"))
         image.contentMode = .scaleAspectFill
         image.clipsToBounds = true
         let caption = bodyLabel("Nolly\nWhen performance meets luxury - the ultimate car upgrade. 🔧✨\n#CustomCars #CarEnthusiast", size: 16, color: .white, lines: 0)
