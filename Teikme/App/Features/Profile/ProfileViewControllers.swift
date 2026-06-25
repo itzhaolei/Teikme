@@ -172,7 +172,12 @@ final class ProfileViewController: BaseViewController {
         ])
         profileIdentityView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openEditProfile)))
         wallet.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openWallet)))
+        observeCreationChanges()
         reloadRiderIdentity()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -218,6 +223,19 @@ final class ProfileViewController: BaseViewController {
             creationsStack.addArrangedSubview(card)
             card.heightAnchor.constraint(equalToConstant: 326).isActive = true
         }
+    }
+
+    private func observeCreationChanges() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(creationsDidChange),
+            name: .riderCreationsDidChange,
+            object: nil
+        )
+    }
+
+    @objc private func creationsDidChange() {
+        reloadCreations()
     }
 
     private func makeStatsView() -> UIStackView {

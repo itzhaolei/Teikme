@@ -1,5 +1,9 @@
 import Foundation
 
+extension Notification.Name {
+    static let riderCreationsDidChange = Notification.Name("teikme.riderCreationsDidChange")
+}
+
 @MainActor
 final class AppState {
     static let shared = AppState()
@@ -101,13 +105,17 @@ final class AppState {
         styleText: String,
         copyText: String
     ) -> Bool {
-        AppDatabase.shared.addCurrentRiderCreation(
+        let saved = AppDatabase.shared.addCurrentRiderCreation(
             imageResource: imageResource,
             modelText: modelText,
             bodyKit: bodyKit,
             styleText: styleText,
             copyText: copyText
         )
+        if saved {
+            NotificationCenter.default.post(name: .riderCreationsDidChange, object: nil)
+        }
+        return saved
     }
 
     @discardableResult
