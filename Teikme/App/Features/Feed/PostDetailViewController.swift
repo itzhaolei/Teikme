@@ -62,18 +62,18 @@ final class PostDetailViewController: BaseViewController {
             caption.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             caption.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             caption.topAnchor.constraint(equalTo: image.bottomAnchor, constant: 18),
-            like.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            like.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -30),
-            like.widthAnchor.constraint(equalToConstant: 52),
-            like.heightAnchor.constraint(equalToConstant: 52),
+            like.trailingAnchor.constraint(equalTo: follow.leadingAnchor, constant: -8),
+            like.centerYAnchor.constraint(equalTo: follow.centerYAnchor),
+            like.widthAnchor.constraint(equalToConstant: 54),
+            like.heightAnchor.constraint(equalToConstant: 54),
             follow.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            follow.centerYAnchor.constraint(equalTo: like.centerYAnchor),
+            follow.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
             follow.widthAnchor.constraint(equalToConstant: 210),
-            follow.heightAnchor.constraint(equalToConstant: 50),
-            comment.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            comment.centerYAnchor.constraint(equalTo: like.centerYAnchor),
-            comment.widthAnchor.constraint(equalToConstant: 52),
-            comment.heightAnchor.constraint(equalToConstant: 52)
+            follow.heightAnchor.constraint(equalToConstant: 54),
+            comment.leadingAnchor.constraint(equalTo: follow.trailingAnchor, constant: 8),
+            comment.centerYAnchor.constraint(equalTo: follow.centerYAnchor),
+            comment.widthAnchor.constraint(equalToConstant: 54),
+            comment.heightAnchor.constraint(equalToConstant: 54)
         ])
     }
 
