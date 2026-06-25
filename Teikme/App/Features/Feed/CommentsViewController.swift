@@ -71,7 +71,7 @@ final class CommentsViewController: UIViewController {
         }
         view.addSubview(sheet)
         sheet.translatesAutoresizingMaskIntoConstraints = false
-        inputBottomConstraint = input.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -(view.safeAreaInsets.bottom + 30))
+        inputBottomConstraint = input.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -(view.safeAreaInsets.bottom + 16))
 
         NSLayoutConstraint.activate([
             blur.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -111,7 +111,7 @@ final class CommentsViewController: UIViewController {
     override func viewSafeAreaInsetsDidChange() {
         super.viewSafeAreaInsetsDidChange()
         if view.window?.isKeyWindow == true {
-            inputBottomConstraint?.constant = -(view.safeAreaInsets.bottom + 30)
+            inputBottomConstraint?.constant = -(view.safeAreaInsets.bottom + 16)
         }
     }
 
@@ -196,11 +196,11 @@ final class CommentsViewController: UIViewController {
         guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
         let keyboardFrame = view.convert(frame, from: nil)
         let overlap = max(0, view.bounds.maxY - keyboardFrame.minY)
-        updateInputBottom(overlap > 0 ? -(overlap + 10) : -(view.safeAreaInsets.bottom + 30), notification: notification)
+        updateInputBottom(overlap > 0 ? -(overlap + 10) : -(view.safeAreaInsets.bottom + 16), notification: notification)
     }
 
     @objc private func keyboardWillHide(_ notification: Notification) {
-        updateInputBottom(-(view.safeAreaInsets.bottom + 30), notification: notification)
+        updateInputBottom(-(view.safeAreaInsets.bottom + 16), notification: notification)
     }
 
     private func updateInputBottom(_ constant: CGFloat, notification: Notification) {
