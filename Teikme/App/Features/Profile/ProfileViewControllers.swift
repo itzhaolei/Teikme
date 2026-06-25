@@ -392,7 +392,7 @@ final class OtherProfileViewController: BaseViewController {
         let name = titleLabel("Nolly", size: 24)
         let stats = makeStatsView()
         let bio = bodyLabel("Dedicated to turning stock rides into\nhigh-performance, custom creations.", size: 16, color: .white, lines: 2)
-        let wallet = walletCard()
+        let actionBar = otherProfileActionBar()
         let works = titleLabel("Works", size: 16)
         let worksIndicator = UIImageView(image: UIImage(named: "category_indicator"))
         worksIndicator.contentMode = .scaleAspectFit
@@ -405,7 +405,7 @@ final class OtherProfileViewController: BaseViewController {
             self?.openPostDetail()
         }
 
-        [headerBackground, headerGradient, profileIdentityView, stats, bio, wallet, works, worksIndicator, post].forEach {
+        [headerBackground, headerGradient, profileIdentityView, stats, bio, actionBar, works, worksIndicator, post].forEach {
             contentView.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -448,12 +448,12 @@ final class OtherProfileViewController: BaseViewController {
             bio.leadingAnchor.constraint(equalTo: stats.leadingAnchor),
             bio.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
             bio.topAnchor.constraint(equalTo: stats.bottomAnchor, constant: 18),
-            wallet.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
-            wallet.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
-            wallet.topAnchor.constraint(equalTo: bio.bottomAnchor, constant: 18),
-            wallet.heightAnchor.constraint(equalToConstant: 98),
+            actionBar.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            actionBar.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            actionBar.topAnchor.constraint(equalTo: bio.bottomAnchor, constant: 18),
+            actionBar.heightAnchor.constraint(equalToConstant: 54),
             works.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
-            works.topAnchor.constraint(equalTo: wallet.bottomAnchor, constant: 26),
+            works.topAnchor.constraint(equalTo: actionBar.bottomAnchor, constant: 26),
             worksIndicator.leadingAnchor.constraint(equalTo: works.leadingAnchor),
             worksIndicator.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 4),
             worksIndicator.widthAnchor.constraint(equalToConstant: 78),
@@ -497,12 +497,105 @@ final class OtherProfileViewController: BaseViewController {
         return button
     }
 
-    private func walletCard() -> UIView {
-        WalletBalanceBannerView(description: "Wallet", amount: AppState.shared.walletBalance)
+    private func otherProfileActionBar() -> UIView {
+        let bar = UIView()
+        let follow = OtherProfileFollowButton()
+        follow.addTarget(self, action: #selector(followTapped(_:)), for: .touchUpInside)
+
+        let comment = UIButton(type: .custom)
+        comment.backgroundColor = .white
+        comment.layer.cornerRadius = 4
+        comment.setImage(UIImage(named: "post_detail_comment_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
+        comment.imageView?.contentMode = .scaleAspectFit
+        comment.addTarget(self, action: #selector(openChat), for: .touchUpInside)
+
+        [follow, comment].forEach {
+            bar.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            follow.leadingAnchor.constraint(equalTo: bar.leadingAnchor),
+            follow.topAnchor.constraint(equalTo: bar.topAnchor),
+            follow.bottomAnchor.constraint(equalTo: bar.bottomAnchor),
+            follow.trailingAnchor.constraint(equalTo: comment.leadingAnchor, constant: -8),
+            comment.trailingAnchor.constraint(equalTo: bar.trailingAnchor),
+            comment.topAnchor.constraint(equalTo: bar.topAnchor),
+            comment.bottomAnchor.constraint(equalTo: bar.bottomAnchor),
+            comment.widthAnchor.constraint(equalToConstant: 54)
+        ])
+        return bar
     }
 
     @objc private func openPostDetail() {
         UIApplication.shared.topNavigationController?.pushViewController(PostDetailViewController(), animated: true)
+    }
+
+    @objc private func followTapped(_ sender: OtherProfileFollowButton) {
+        sender.isSelected.toggle()
+    }
+
+    @objc private func openChat() {
+        UIApplication.shared.topNavigationController?.pushViewController(ChatViewController(), animated: true)
+    }
+}
+
+private final class OtherProfileFollowButton: UIControl {
+    private let innerStroke = UIView()
+    private let plus = PlusMarkView()
+    private let title = UILabel()
+
+    override var isSelected: Bool {
+        didSet { updateState() }
+    }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        layer.cornerRadius = 4
+        clipsToBounds = true
+
+        innerStroke.isUserInteractionEnabled = false
+        innerStroke.layer.borderColor = UIColor.black.withAlphaComponent(0.65).cgColor
+        innerStroke.layer.borderWidth = 1
+
+        plus.backgroundColor = .clear
+        plus.lineWidth = 2
+        plus.isUserInteractionEnabled = false
+
+        title.font = Theme.titleFont(16)
+        title.isUserInteractionEnabled = false
+
+        [innerStroke, plus, title].forEach {
+            addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            innerStroke.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+            innerStroke.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            innerStroke.topAnchor.constraint(equalTo: topAnchor, constant: 8),
+            innerStroke.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
+            plus.centerYAnchor.constraint(equalTo: centerYAnchor),
+            plus.trailingAnchor.constraint(equalTo: title.leadingAnchor, constant: -8),
+            plus.widthAnchor.constraint(equalToConstant: 22),
+            plus.heightAnchor.constraint(equalToConstant: 22),
+            title.centerXAnchor.constraint(equalTo: centerXAnchor, constant: 12),
+            title.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ])
+        updateState()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func updateState() {
+        backgroundColor = isSelected ? .white : Theme.orange
+        title.text = isSelected ? "Unfollow" : "Follow"
+        title.textColor = isSelected ? Theme.orange : .black
+        innerStroke.isHidden = isSelected
+        plus.isHidden = isSelected
+        plus.strokeColor = .black
     }
 }
 
