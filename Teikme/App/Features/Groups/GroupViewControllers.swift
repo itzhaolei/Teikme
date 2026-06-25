@@ -91,7 +91,7 @@ final class CreateGroupChatViewController: BaseViewController {
             decoration.heightAnchor.constraint(equalToConstant: 224),
 
             upload.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            upload.topAnchor.constraint(equalTo: view.topAnchor, constant: 153),
+            upload.topAnchor.constraint(equalTo: view.topAnchor, constant: 123),
             upload.widthAnchor.constraint(equalToConstant: 136),
             upload.heightAnchor.constraint(equalToConstant: 136),
             uploadStroke.leadingAnchor.constraint(equalTo: upload.leadingAnchor, constant: 4),
