@@ -129,8 +129,15 @@ final class CreateSheetViewController: UIViewController {
         label.textAlignment = .center
         let underline = UIImageView(image: UIImage(named: "create_sheet_checkered_line"))
         underline.contentMode = .scaleAspectFit
-        [innerStroke, icon, label, underline].forEach {
-            button.addSubview($0)
+        let content = UIView()
+        content.isUserInteractionEnabled = false
+        button.addSubview(innerStroke)
+        button.addSubview(content)
+        [icon, label, underline].forEach {
+            content.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        [innerStroke, content].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         NSLayoutConstraint.activate([
@@ -138,16 +145,23 @@ final class CreateSheetViewController: UIViewController {
             innerStroke.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -4),
             innerStroke.topAnchor.constraint(equalTo: button.topAnchor, constant: 4),
             innerStroke.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: -4),
-            icon.centerXAnchor.constraint(equalTo: button.centerXAnchor),
-            icon.centerYAnchor.constraint(equalTo: button.centerYAnchor, constant: -18),
+
+            content.centerXAnchor.constraint(equalTo: button.centerXAnchor),
+            content.centerYAnchor.constraint(equalTo: button.centerYAnchor),
+            content.leadingAnchor.constraint(greaterThanOrEqualTo: button.leadingAnchor, constant: 8),
+            content.trailingAnchor.constraint(lessThanOrEqualTo: button.trailingAnchor, constant: -8),
+
+            icon.centerXAnchor.constraint(equalTo: content.centerXAnchor),
+            icon.topAnchor.constraint(equalTo: content.topAnchor),
             icon.widthAnchor.constraint(equalToConstant: kind == .post ? 60 : 36),
             icon.heightAnchor.constraint(equalToConstant: kind == .post ? 63 : 36),
-            label.centerXAnchor.constraint(equalTo: button.centerXAnchor),
-            label.topAnchor.constraint(equalTo: icon.bottomAnchor, constant: 18),
-            underline.centerXAnchor.constraint(equalTo: button.centerXAnchor),
+            label.centerXAnchor.constraint(equalTo: content.centerXAnchor),
+            label.topAnchor.constraint(equalTo: icon.bottomAnchor, constant: 27),
+            underline.centerXAnchor.constraint(equalTo: content.centerXAnchor),
             underline.topAnchor.constraint(equalTo: label.bottomAnchor, constant: 4),
             underline.widthAnchor.constraint(equalToConstant: 68),
-            underline.heightAnchor.constraint(equalToConstant: 5)
+            underline.heightAnchor.constraint(equalToConstant: 5),
+            underline.bottomAnchor.constraint(equalTo: content.bottomAnchor)
         ])
         return button
     }
