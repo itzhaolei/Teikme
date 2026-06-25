@@ -37,9 +37,9 @@ final class CreatePostViewController: BaseViewController {
         uploadStroke.translatesAutoresizingMaskIntoConstraints = false
         plus.translatesAutoresizingMaskIntoConstraints = false
 
-        let copyTitle = bodyLabel("Caption", size: 15, color: .white)
-        copyTitle.font = Theme.bodyFont(15, weight: .bold)
-        let text = PlaceholderTextView(placeholder: "Share what changed on your ride.")
+        let copyTitle = bodyLabel("copywriter", size: 15, color: .white)
+        copyTitle.font = Theme.titleFont(15)
+        let text = PlaceholderTextView(placeholder: "Enter your preferred luxury car brand and model (e.g., Ferrari, Lamborghini, BMW).")
         text.backgroundColor = UIColor.white.withAlphaComponent(0.23)
         text.font = Theme.bodyFont(12)
         text.layer.cornerRadius = 4
