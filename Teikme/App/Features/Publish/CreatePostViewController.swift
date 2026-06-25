@@ -1,8 +1,6 @@
 import UIKit
 
 final class CreatePostViewController: BaseViewController {
-    override var customBackButtonTopOffset: CGFloat { 52 }
-    override var customBackButtonLeadingOffset: CGFloat { 72 }
     private var uploadTile: UIView?
     private var selectedCategory = "Appearance"
     private var categoryButtons: [UIButton] = []
@@ -10,7 +8,10 @@ final class CreatePostViewController: BaseViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        addLogo(atTop: 58)
+        addTopNavigationBar(
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
+        )
         let upload = UIView()
         upload.backgroundColor = Theme.orange
         upload.layer.borderColor = Theme.orangeDark.cgColor
