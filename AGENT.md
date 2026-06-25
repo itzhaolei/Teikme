@@ -43,6 +43,11 @@ Teikme is a localized native iOS app for a motorcycle customization community. T
 - Seeded rider accounts must keep `wallet_balance = 0`.
 - Seeded rider avatars use resources from `Teikme/Resources/hs`; seeded rider backgrounds use resources from `Teikme/Resources/bg`.
 - Deleting the current account must not delete seeded rider accounts.
+- The active account balance is stored in `rider_account.wallet_balance`; read or update it through `AppState` / `AppDatabase`, not through `UserDefaults`.
+- Feature entry gates:
+  - AI CarFit intro requires a balance of at least `300` before pushing the next step.
+  - The Create action in the publish overlay requires a balance of at least `100` before pushing group creation.
+  - If balance is insufficient, use the reusable `showInsufficientBalancePrompt(requiredAmount:)`; when launched from the publish overlay, dismiss that overlay first and then show the insufficient-balance page.
 - Email sign-in uses `AppState.activateEmailSession(address:secret:)`; visitor mode uses `AppState.activateVisitorSession()`.
 - Sign-in identity reuse is keyed by `email_hash`, `device_token`, and `visitor_token`.
 - Log out only ends the session; deleting the account clears database account records and local binding tokens so the next sign-in creates a new account.

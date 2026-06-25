@@ -2,6 +2,7 @@ import UIKit
 
 final class CreateSheetViewController: UIViewController {
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    private let createRequiredAmount = 100
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -176,6 +177,12 @@ final class CreateSheetViewController: UIViewController {
     }
 
     @objc private func openGroupCreate() {
+        guard AppState.shared.hasEnoughWalletBalance(createRequiredAmount) else {
+            dismiss(animated: false) {
+                UIApplication.shared.topNavigationController?.showInsufficientBalancePrompt(requiredAmount: self.createRequiredAmount)
+            }
+            return
+        }
         dismiss(animated: false) {
             UIApplication.shared.topNavigationController?.pushViewController(CreateGroupDialogViewController(), animated: true)
         }

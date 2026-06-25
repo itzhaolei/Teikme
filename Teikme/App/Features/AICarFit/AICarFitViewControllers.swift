@@ -2,6 +2,7 @@ import UIKit
 
 final class AIIntroViewController: BaseViewController {
     override var showsCustomBackButton: Bool { false }
+    private let requiredAmount = 300
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -67,6 +68,10 @@ final class AIIntroViewController: BaseViewController {
     }
 
     @objc private func openForm() {
+        guard AppState.shared.hasEnoughWalletBalance(requiredAmount) else {
+            showInsufficientBalancePrompt(requiredAmount: requiredAmount)
+            return
+        }
         UIApplication.shared.topNavigationController?.pushViewController(AIFormViewController(), animated: true)
     }
 }

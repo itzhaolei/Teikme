@@ -7,8 +7,8 @@ final class AppState {
     private let defaults = UserDefaults.standard
 
     var walletBalance: Int {
-        get { defaults.object(forKey: "walletBalance") as? Int ?? 7890 }
-        set { defaults.set(newValue, forKey: "walletBalance") }
+        get { AppDatabase.shared.currentWalletBalance() }
+        set { AppDatabase.shared.setCurrentWalletBalance(newValue) }
     }
 
     var isLoggedIn: Bool {
@@ -63,6 +63,14 @@ final class AppState {
         let trimmedContent = content?.trimmingCharacters(in: .whitespacesAndNewlines)
         let summary = trimmedContent?.isEmpty == false ? " - \(trimmedContent!)" : ""
         reportedReasons = reportedReasons + ["\(member): \(reason)\(summary)"]
+    }
+
+    func hasEnoughWalletBalance(_ amount: Int) -> Bool {
+        AppDatabase.shared.currentWalletHasAtLeast(amount)
+    }
+
+    func addWalletBalance(_ amount: Int) {
+        AppDatabase.shared.addCurrentWalletBalance(amount)
     }
 
     func activateEmailSession(address: String, secret: String) {

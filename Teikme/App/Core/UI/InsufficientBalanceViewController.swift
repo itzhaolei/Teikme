@@ -1,16 +1,16 @@
 import UIKit
 
 extension UIViewController {
-    func showInsufficientBalancePrompt(animated: Bool = false) {
-        let insufficientBalance = InsufficientBalanceViewController()
+    func showInsufficientBalancePrompt(requiredAmount: Int = 300, animated: Bool = false) {
+        let insufficientBalance = InsufficientBalanceViewController(requiredAmount: requiredAmount)
         insufficientBalance.modalPresentationStyle = .overFullScreen
         present(insufficientBalance, animated: animated)
     }
 }
 
 private final class InsufficientBalancePriceBadgeView: UIView {
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    init(requiredAmount: Int) {
+        super.init(frame: .zero)
 
         let badge = UIImageView(image: UIImage(named: "insufficient_balance_price_badge"))
         badge.contentMode = .scaleAspectFit
@@ -21,7 +21,7 @@ private final class InsufficientBalancePriceBadgeView: UIView {
         gem.clipsToBounds = false
 
         let label = UILabel()
-        label.text = "*300"
+        label.text = "*\(requiredAmount)"
         label.textColor = .white
         label.font = UIFont(name: "PangMenZhengDao", size: 18)
 
@@ -51,6 +51,16 @@ private final class InsufficientBalancePriceBadgeView: UIView {
 
 final class InsufficientBalanceViewController: UIViewController {
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    private let requiredAmount: Int
+
+    init(requiredAmount: Int = 300) {
+        self.requiredAmount = requiredAmount
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -78,7 +88,7 @@ final class InsufficientBalanceViewController: UIViewController {
         cardInner.layer.borderWidth = 1.2
         cardInner.layer.cornerRadius = 3
 
-        let price = InsufficientBalancePriceBadgeView()
+        let price = InsufficientBalancePriceBadgeView(requiredAmount: requiredAmount)
         let title = UILabel()
         title.text = "Sorry"
         title.textColor = .black

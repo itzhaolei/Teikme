@@ -318,6 +318,59 @@ final class AppDatabase {
         }) ?? "Rider"
     }
 
+    func currentWalletBalance() -> Int {
+        (try? writer.read { db in
+            try Int.fetchOne(
+                db,
+                sql: """
+                SELECT a.wallet_balance
+                FROM rider_account a
+                JOIN local_session s ON s.account_token = a.account_token
+                WHERE s.is_active = 1 AND a.status = 'active'
+                ORDER BY s.id DESC
+                LIMIT 1
+                """
+            )
+        }) ?? 0
+    }
+
+    func setCurrentWalletBalance(_ amount: Int) {
+        do {
+            try writer.write { db in
+                guard let accountToken = try activeAccountToken(db) else { return }
+                try db.execute(
+                    sql: "UPDATE rider_account SET wallet_balance = ?, updated_at = ? WHERE account_token = ?",
+                    arguments: [max(amount, 0), Date(), accountToken]
+                )
+            }
+        } catch {
+            assertionFailure("Unable to update wallet balance: \(error)")
+        }
+    }
+
+    func addCurrentWalletBalance(_ amount: Int) {
+        do {
+            try writer.write { db in
+                guard let accountToken = try activeAccountToken(db) else { return }
+                try db.execute(
+                    sql: """
+                    UPDATE rider_account
+                    SET wallet_balance = MAX(wallet_balance + ?, 0),
+                        updated_at = ?
+                    WHERE account_token = ?
+                    """,
+                    arguments: [amount, Date(), accountToken]
+                )
+            }
+        } catch {
+            assertionFailure("Unable to add wallet balance: \(error)")
+        }
+    }
+
+    func currentWalletHasAtLeast(_ amount: Int) -> Bool {
+        currentWalletBalance() >= amount
+    }
+
     func activateEmailSession(address: String, secret: String) {
         let normalizedAddress = address.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let emailDigest = digest(normalizedAddress)
@@ -417,10 +470,7 @@ final class AppDatabase {
     func clearAccountData() {
         do {
             try writer.write { db in
-                let activeAccountToken = try String.fetchOne(
-                    db,
-                    sql: "SELECT account_token FROM local_session WHERE is_active = 1 ORDER BY id DESC LIMIT 1"
-                )
+                let activeAccountToken = try activeAccountToken(db)
 
                 try db.execute(sql: "DELETE FROM local_session")
 
@@ -454,6 +504,13 @@ final class AppDatabase {
         let token = UUID().uuidString
         defaults.set(token, forKey: key)
         return token
+    }
+
+    private func activeAccountToken(_ db: Database) throws -> String? {
+        try String.fetchOne(
+            db,
+            sql: "SELECT account_token FROM local_session WHERE is_active = 1 ORDER BY id DESC LIMIT 1"
+        )
     }
 
     private func findAccountToken(_ db: Database, emailDigest: String) throws -> String? {

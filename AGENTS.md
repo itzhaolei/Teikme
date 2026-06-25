@@ -45,6 +45,15 @@ Teikme 是一个 UIKit iOS 原型项目，当前主要工作是按即时设计�
 - `merged_account_token`
 - `bind_email_at`
 
+当前账号余额存储在 `rider_account.wallet_balance`。读取和修改余额必须通过 `AppState` / `AppDatabase` 的封装，不要再写回 `UserDefaults`。
+
+余额门槛交互统一规则：
+
+- AI CarFit 入口页底部按钮需要先校验余额是否不少于 `300`，足够才进入下一步。
+- 发布弹窗里的 Create 入口需要先校验余额是否不少于 `100`，足够才进入创建群聊页。
+- 余额不足时统一调用 `showInsufficientBalancePrompt(requiredAmount:)` 展示全局余额不足页。
+- 如果当前页面本身是发布弹窗，余额不足时先关闭发布弹窗，再展示余额不足页。
+
 新增表结构时必须通过 GRDB migration 递增，不要直接在运行时代码里临时建表。
 
 ## 素材与设计还原
