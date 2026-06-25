@@ -12,12 +12,19 @@ final class PostDetailViewController: BaseViewController {
         let image = UIImageView(image: UIImage(named: "post_detail_hero_image"))
         image.contentMode = .scaleAspectFill
         image.clipsToBounds = true
-        let caption = bodyLabel("Nolly\nWhen performance meets luxury - the ultimate car upgrade. 🔧✨\n#CustomCars #CarEnthusiast", size: 16, color: .white, lines: 0)
-        let follow = SlantButton(title: "+ Follow")
+        let caption = bodyLabel("When performance meets luxury – the ultimate car upgrade. 🔧✨ #CustomCars #CarEnthusiast", size: 16, color: .white, lines: 0)
+        let like = UIButton(type: .custom)
+        like.setImage(UIImage(named: "post_detail_like_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
+        like.imageView?.contentMode = .scaleAspectFit
+        let follow = UIButton(type: .custom)
+        follow.setImage(UIImage(named: "post_detail_follow_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
+        follow.imageView?.contentMode = .scaleAspectFit
         follow.addTarget(self, action: #selector(openOtherProfile), for: .touchUpInside)
-        let comment = SlantButton(title: "Comment")
+        let comment = UIButton(type: .custom)
+        comment.setImage(UIImage(named: "post_detail_comment_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
+        comment.imageView?.contentMode = .scaleAspectFit
         comment.addTarget(self, action: #selector(comments), for: .touchUpInside)
-        [image, caption, follow, comment].forEach {
+        [image, caption, like, follow, comment].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -25,18 +32,22 @@ final class PostDetailViewController: BaseViewController {
             image.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             image.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             image.topAnchor.constraint(equalTo: view.topAnchor),
-            image.heightAnchor.constraint(equalToConstant: 520),
+            image.heightAnchor.constraint(equalTo: image.widthAnchor, multiplier: 1182.0 / 750.0),
             caption.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             caption.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             caption.topAnchor.constraint(equalTo: image.bottomAnchor, constant: 18),
-            follow.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            follow.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -30),
-            follow.widthAnchor.constraint(equalToConstant: 120),
-            follow.heightAnchor.constraint(equalToConstant: 46),
+            like.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            like.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -30),
+            like.widthAnchor.constraint(equalToConstant: 28),
+            like.heightAnchor.constraint(equalToConstant: 28),
+            follow.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            follow.centerYAnchor.constraint(equalTo: like.centerYAnchor),
+            follow.widthAnchor.constraint(equalToConstant: 28),
+            follow.heightAnchor.constraint(equalToConstant: 28),
             comment.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            comment.bottomAnchor.constraint(equalTo: follow.bottomAnchor),
-            comment.widthAnchor.constraint(equalToConstant: 120),
-            comment.heightAnchor.constraint(equalToConstant: 46)
+            comment.centerYAnchor.constraint(equalTo: like.centerYAnchor),
+            comment.widthAnchor.constraint(equalToConstant: 28),
+            comment.heightAnchor.constraint(equalToConstant: 28)
         ])
     }
 
