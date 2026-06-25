@@ -48,8 +48,8 @@ final class CreateSheetViewController: UIViewController {
             burst.centerYAnchor.constraint(equalTo: create.centerYAnchor),
             burst.widthAnchor.constraint(equalToConstant: 224),
             burst.heightAnchor.constraint(equalToConstant: 224),
-            price.topAnchor.constraint(equalTo: create.topAnchor, constant: -25),
-            price.trailingAnchor.constraint(equalTo: create.trailingAnchor, constant: 24),
+            price.topAnchor.constraint(equalTo: create.topAnchor, constant: -30),
+            price.trailingAnchor.constraint(equalTo: create.trailingAnchor, constant: 19),
             price.widthAnchor.constraint(equalToConstant: 114),
             price.heightAnchor.constraint(equalToConstant: 36)
         ])
