@@ -9,6 +9,11 @@ struct RiderIdentitySnapshot {
     let backgroundAsset: String?
 }
 
+struct RiderStatsSnapshot {
+    let outboundConnectionCount: Int
+    let inboundConnectionCount: Int
+}
+
 @MainActor
 final class AppDatabase {
     static let shared = AppDatabase()
@@ -427,6 +432,59 @@ final class AppDatabase {
         currentWalletBalance() >= amount
     }
 
+    func currentRiderStats() -> RiderStatsSnapshot {
+        (try? writer.read { db in
+            try Row.fetchOne(
+                db,
+                sql: """
+                SELECT st.outbound_connection_count,
+                       st.inbound_connection_count
+                FROM rider_account_stats st
+                JOIN local_session s ON s.account_token = st.account_token
+                JOIN rider_account a ON a.account_token = st.account_token
+                WHERE s.is_active = 1 AND a.status = 'active'
+                ORDER BY s.id DESC
+                LIMIT 1
+                """
+            ).map {
+                RiderStatsSnapshot(
+                    outboundConnectionCount: $0["outbound_connection_count"] ?? 0,
+                    inboundConnectionCount: $0["inbound_connection_count"] ?? 0
+                )
+            }
+        }) ?? RiderStatsSnapshot(outboundConnectionCount: 0, inboundConnectionCount: 0)
+    }
+
+    func currentOutboundConnectionAliases() -> [String] {
+        currentConnectionAliases(
+            sql: """
+            SELECT target.display_alias
+            FROM rider_connection c
+            JOIN local_session s ON s.account_token = c.source_account_token
+            JOIN rider_account target ON target.account_token = c.target_account_token
+            WHERE s.is_active = 1
+              AND c.state = 'active'
+              AND target.status = 'active'
+            ORDER BY c.created_at DESC
+            """
+        )
+    }
+
+    func currentInboundConnectionAliases() -> [String] {
+        currentConnectionAliases(
+            sql: """
+            SELECT source.display_alias
+            FROM rider_connection c
+            JOIN local_session s ON s.account_token = c.target_account_token
+            JOIN rider_account source ON source.account_token = c.source_account_token
+            WHERE s.is_active = 1
+              AND c.state = 'active'
+              AND source.status = 'active'
+            ORDER BY c.created_at DESC
+            """
+        )
+    }
+
     func activateEmailSession(address: String, secret: String) {
         let normalizedAddress = address.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let emailDigest = digest(normalizedAddress)
@@ -567,6 +625,12 @@ final class AppDatabase {
             db,
             sql: "SELECT account_token FROM local_session WHERE is_active = 1 ORDER BY id DESC LIMIT 1"
         )
+    }
+
+    private func currentConnectionAliases(sql: String) -> [String] {
+        (try? writer.read { db in
+            try String.fetchAll(db, sql: sql)
+        }) ?? []
     }
 
     private func findAccountToken(_ db: Database, emailDigest: String) throws -> String? {

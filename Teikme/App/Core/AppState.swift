@@ -30,6 +30,18 @@ final class AppState {
         AppDatabase.shared.currentRiderIdentity()
     }
 
+    var riderStats: RiderStatsSnapshot {
+        AppDatabase.shared.currentRiderStats()
+    }
+
+    var outboundConnectionAliases: [String] {
+        AppDatabase.shared.currentOutboundConnectionAliases()
+    }
+
+    var inboundConnectionAliases: [String] {
+        AppDatabase.shared.currentInboundConnectionAliases()
+    }
+
     var restrictedMembers: [String] {
         get { defaults.stringArray(forKey: "blockedUsers") ?? [] }
         set { defaults.set(newValue, forKey: "blockedUsers") }

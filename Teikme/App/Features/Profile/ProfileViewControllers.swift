@@ -71,6 +71,8 @@ final class ProfileViewController: BaseViewController {
     private let avatar = UIImageView()
     private let name = UILabel()
     private let bio = UILabel()
+    private let connectionsButton = UIButton(type: .custom)
+    private let audienceButton = UIButton(type: .custom)
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -190,6 +192,9 @@ final class ProfileViewController: BaseViewController {
         avatar.image = riderVisualImage(reference: identity.avatarAsset, fallback: "nolly_avatar")
         name.attributedText = Theme.attributedTitle(identity.displayAlias, size: 24)
         bio.text = identity.bioText.isEmpty ? defaultRiderBio : identity.bioText
+        let stats = AppState.shared.riderStats
+        configureStatsButton(connectionsButton, count: stats.outboundConnectionCount, label: "Following")
+        configureStatsButton(audienceButton, count: stats.inboundConnectionCount, label: "Followers")
     }
 
     private func makeStatsView() -> UIStackView {
@@ -198,28 +203,25 @@ final class ProfileViewController: BaseViewController {
         stack.spacing = 28
         stack.alignment = .center
 
-        let connections = statsButton(count: "12", label: "Following")
-        connections.addTarget(self, action: #selector(openConnections), for: .touchUpInside)
+        connectionsButton.addTarget(self, action: #selector(openConnections), for: .touchUpInside)
 
-        let audience = statsButton(count: "123", label: "Followers")
-        audience.addTarget(self, action: #selector(openAudience), for: .touchUpInside)
+        audienceButton.addTarget(self, action: #selector(openAudience), for: .touchUpInside)
 
-        [connections, audience].forEach { stack.addArrangedSubview($0) }
+        [connectionsButton, audienceButton].forEach { stack.addArrangedSubview($0) }
         return stack
     }
 
-    private func statsButton(count: String, label: String) -> UIButton {
-        let button = UIButton(type: .custom)
+    private func configureStatsButton(_ button: UIButton, count: Int, label: String) {
+        let countText = "\(count)"
         let text = NSMutableAttributedString(
-            string: "\(count) \(label)",
+            string: "\(countText) \(label)",
             attributes: [
                 .font: Theme.bodyFont(16),
                 .foregroundColor: UIColor.white
             ]
         )
-        text.addAttributes([.font: Theme.titleFont(16)], range: NSRange(location: 0, length: count.count))
+        text.addAttributes([.font: Theme.titleFont(16)], range: NSRange(location: 0, length: countText.count))
         button.setAttributedTitle(text, for: .normal)
-        return button
     }
 
     private func walletCard() -> UIView {
@@ -245,7 +247,7 @@ final class ProfileViewController: BaseViewController {
 
 final class ConnectionsViewController: MemberActionListViewController {
     init() {
-        super.init(title: "Following", members: ["Pyrlen", "Nolly", "Zara", "Jax", "Lyra"], actionTitle: "Unfollow")
+        super.init(title: "Following", members: AppState.shared.outboundConnectionAliases, actionTitle: "Unfollow")
     }
 
     required init?(coder: NSCoder) {
@@ -255,7 +257,7 @@ final class ConnectionsViewController: MemberActionListViewController {
 
 final class AudienceViewController: MemberActionListViewController {
     init() {
-        super.init(title: "Followers", members: ["Pyrlen", "Nolly", "Zara", "Jax", "Lyra"], actionTitle: "Chat")
+        super.init(title: "Followers", members: AppState.shared.inboundConnectionAliases, actionTitle: "Chat")
     }
 
     required init?(coder: NSCoder) {
