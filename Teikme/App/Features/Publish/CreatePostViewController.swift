@@ -51,6 +51,8 @@ final class CreatePostViewController: BaseViewController {
         let performance = typeChip("Performance", selected: false)
         let interior = typeChip("Interior", selected: false)
         categoryButtons = [appearance, performance, interior]
+        let typeWrap = WrappingChipView(horizontalSpacing: 15, verticalSpacing: 16, itemHeight: 42)
+        categoryButtons.forEach { typeWrap.addChip($0) }
         let post = UIButton(type: .system)
         post.backgroundColor = Theme.orange
         post.layer.cornerRadius = 4
@@ -65,7 +67,7 @@ final class CreatePostViewController: BaseViewController {
         postInnerStroke.layer.borderWidth = 1.3
         post.addSubview(postInnerStroke)
         postInnerStroke.translatesAutoresizingMaskIntoConstraints = false
-        [upload, copyTitle, text, typeTitle, appearance, performance, interior, post].forEach {
+        [upload, copyTitle, text, typeTitle, typeWrap, post].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -90,18 +92,9 @@ final class CreatePostViewController: BaseViewController {
             text.heightAnchor.constraint(equalToConstant: 111),
             typeTitle.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             typeTitle.topAnchor.constraint(equalTo: text.bottomAnchor, constant: 26),
-            appearance.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            appearance.topAnchor.constraint(equalTo: typeTitle.bottomAnchor, constant: 12),
-            appearance.widthAnchor.constraint(equalToConstant: 126),
-            appearance.heightAnchor.constraint(equalToConstant: 42),
-            performance.leadingAnchor.constraint(equalTo: appearance.trailingAnchor, constant: 15),
-            performance.topAnchor.constraint(equalTo: appearance.topAnchor),
-            performance.widthAnchor.constraint(equalToConstant: 142),
-            performance.heightAnchor.constraint(equalToConstant: 42),
-            interior.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            interior.topAnchor.constraint(equalTo: appearance.bottomAnchor, constant: 16),
-            interior.widthAnchor.constraint(equalToConstant: 88),
-            interior.heightAnchor.constraint(equalToConstant: 42),
+            typeWrap.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            typeWrap.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            typeWrap.topAnchor.constraint(equalTo: typeTitle.bottomAnchor, constant: 12),
             post.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 72),
             post.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -72),
             post.heightAnchor.constraint(equalToConstant: 50),
@@ -123,6 +116,7 @@ final class CreatePostViewController: BaseViewController {
         button.setTitle(title, for: .normal)
         button.setTitleColor(selected ? .black : .white, for: .normal)
         button.titleLabel?.font = Theme.bodyFont(16, weight: selected ? .regular : .medium)
+        button.titleLabel?.lineBreakMode = .byTruncatingTail
         button.addTarget(self, action: #selector(selectCategory(_:)), for: .touchUpInside)
         return button
     }
@@ -145,9 +139,96 @@ final class CreatePostViewController: BaseViewController {
         let caption = postText?.effectiveText(default: "Shared a new \(selectedCategory.lowercased()) update.") ?? "Shared a new \(selectedCategory.lowercased()) update."
         AppState.shared.localPosts = AppState.shared.localPosts + ["\(selectedCategory): \(caption)"]
         let alert = UIAlertController(title: "Post Saved", message: "Your post was added locally to this device.", preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in
             UIApplication.shared.topNavigationController?.popViewController(animated: true)
         })
         present(alert, animated: true)
+    }
+}
+
+private final class WrappingChipView: UIView {
+    private let horizontalSpacing: CGFloat
+    private let verticalSpacing: CGFloat
+    private let itemHeight: CGFloat
+    private var chips: [UIButton] = []
+
+    init(horizontalSpacing: CGFloat, verticalSpacing: CGFloat, itemHeight: CGFloat) {
+        self.horizontalSpacing = horizontalSpacing
+        self.verticalSpacing = verticalSpacing
+        self.itemHeight = itemHeight
+        super.init(frame: .zero)
+    }
+
+    func addChip(_ chip: UIButton) {
+        chips.append(chip)
+        addSubview(chip)
+        invalidateIntrinsicContentSize()
+    }
+
+    override var intrinsicContentSize: CGSize {
+        CGSize(width: UIView.noIntrinsicMetric, height: measuredHeight(for: bounds.width > 0 ? bounds.width : UIScreen.main.bounds.width - 40))
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layoutChips()
+        invalidateIntrinsicContentSize()
+    }
+
+    private func layoutChips() {
+        let maxWidth = max(0, bounds.width)
+        guard maxWidth > 0 else { return }
+
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        chips.forEach { chip in
+            let idealWidth = idealWidth(for: chip)
+            let width = min(ceil(idealWidth), maxWidth)
+            if x > 0, x + width > maxWidth {
+                x = 0
+                y += itemHeight + verticalSpacing
+            }
+            chip.frame = CGRect(x: x, y: y, width: width, height: itemHeight)
+            if width >= maxWidth {
+                x = 0
+                y += itemHeight + verticalSpacing
+            } else {
+                x += width + horizontalSpacing
+            }
+        }
+    }
+
+    private func measuredHeight(for maxWidth: CGFloat) -> CGFloat {
+        guard !chips.isEmpty, maxWidth > 0 else { return 0 }
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        for (index, chip) in chips.enumerated() {
+            let idealWidth = idealWidth(for: chip)
+            let width = min(ceil(idealWidth), maxWidth)
+            if x > 0, x + width > maxWidth {
+                x = 0
+                y += itemHeight + verticalSpacing
+            }
+            if width >= maxWidth {
+                x = 0
+                if index < chips.count - 1 {
+                    y += itemHeight + verticalSpacing
+                }
+            } else {
+                x += width + horizontalSpacing
+            }
+        }
+        return y + itemHeight
+    }
+
+    private func idealWidth(for chip: UIButton) -> CGFloat {
+        let titleWidth = chip.titleLabel?.sizeThatFits(
+            CGSize(width: CGFloat.greatestFiniteMagnitude, height: itemHeight)
+        ).width ?? 0
+        return titleWidth + 38
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 }
