@@ -12,7 +12,7 @@ final class PostDetailViewController: BaseViewController {
         let image = UIImageView(image: UIImage(named: "post_detail_hero_image"))
         image.contentMode = .scaleAspectFill
         image.clipsToBounds = true
-        let imageMask = HorizontalEdgeFadeView()
+        let imageMask = VerticalEdgeFadeView()
         image.addSubview(imageMask)
         imageMask.translatesAutoresizingMaskIntoConstraints = false
         let caption = bodyLabel("When performance meets luxury – the ultimate car upgrade. 🔧✨ #CustomCars #CarEnthusiast", size: 16, color: .white, lines: 0)
@@ -77,15 +77,15 @@ final class PostDetailViewController: BaseViewController {
     }
 }
 
-private final class HorizontalEdgeFadeView: UIView {
+private final class VerticalEdgeFadeView: UIView {
     override class var layerClass: AnyClass { CAGradientLayer.self }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         isUserInteractionEnabled = false
         let gradient = layer as! CAGradientLayer
-        gradient.startPoint = CGPoint(x: 0, y: 0.5)
-        gradient.endPoint = CGPoint(x: 1, y: 0.5)
+        gradient.startPoint = CGPoint(x: 0.5, y: 0)
+        gradient.endPoint = CGPoint(x: 0.5, y: 1)
         gradient.colors = [
             UIColor.black.withAlphaComponent(0.5).cgColor,
             UIColor.black.withAlphaComponent(0).cgColor,
