@@ -9,10 +9,12 @@ extension UIViewController {
         let overlay = UIView()
         overlay.tag = overlayTag
         overlay.backgroundColor = .clear
+        overlay.isUserInteractionEnabled = true
 
         let indicator = CenterLoadingView()
 
         view.addSubview(overlay)
+        view.bringSubviewToFront(overlay)
         overlay.addSubview(indicator)
         overlay.translatesAutoresizingMaskIntoConstraints = false
         indicator.translatesAutoresizingMaskIntoConstraints = false

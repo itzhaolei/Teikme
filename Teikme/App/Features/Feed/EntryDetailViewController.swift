@@ -121,18 +121,26 @@ final class EntryDetailViewController: BaseViewController {
 
     @objc private func acclaimTapped(_ sender: UIControl) {
         guard let entry else {
-            sender.isSelected.toggle()
+            runAfterCenterLoading {
+                sender.isSelected.toggle()
+            }
             return
         }
-        sender.isSelected = AppState.shared.toggleEntryAcclaim(entry.entryToken)
+        runAfterCenterLoading {
+            sender.isSelected = AppState.shared.toggleEntryAcclaim(entry.entryToken)
+        }
     }
 
     @objc private func connectTapped(_ sender: UIControl) {
         guard let entry else {
-            sender.isSelected.toggle()
+            runAfterCenterLoading {
+                sender.isSelected.toggle()
+            }
             return
         }
-        sender.isSelected = AppState.shared.toggleOutboundPeer(accountToken: entry.accountToken)
+        runAfterCenterLoading {
+            sender.isSelected = AppState.shared.toggleOutboundPeer(accountToken: entry.accountToken)
+        }
     }
 
     @objc private func openOtherProfile() {
