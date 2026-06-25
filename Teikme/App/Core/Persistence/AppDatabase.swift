@@ -25,8 +25,10 @@ struct RiderProfileSnapshot {
 }
 
 struct RiderCreationSnapshot {
+    let accountToken: String
     let imageResource: String
     let displayAlias: String
+    let avatarAsset: String?
     let copyText: String
     let acclaimCount: Int
 }
@@ -995,8 +997,10 @@ final class AppDatabase {
             try Row.fetchAll(
                 db,
                 sql: """
-                SELECT c.image_resource,
+                SELECT c.account_token,
+                       c.image_resource,
                        a.display_alias,
+                       a.avatar_asset,
                        c.copy_text,
                        c.acclaim_count
                 FROM rider_creation c
@@ -1007,8 +1011,10 @@ final class AppDatabase {
                 """
             ).map {
                 RiderCreationSnapshot(
+                    accountToken: $0["account_token"],
                     imageResource: $0["image_resource"],
                     displayAlias: $0["display_alias"],
+                    avatarAsset: $0["avatar_asset"],
                     copyText: $0["copy_text"],
                     acclaimCount: $0["acclaim_count"]
                 )
@@ -1054,8 +1060,10 @@ final class AppDatabase {
             try Row.fetchAll(
                 db,
                 sql: """
-                SELECT c.image_resource,
+                SELECT c.account_token,
+                       c.image_resource,
                        a.display_alias,
+                       a.avatar_asset,
                        c.copy_text,
                        c.acclaim_count
                 FROM rider_creation c
@@ -1067,8 +1075,10 @@ final class AppDatabase {
                 arguments: [accountToken]
             ).map {
                 RiderCreationSnapshot(
+                    accountToken: $0["account_token"],
                     imageResource: $0["image_resource"],
                     displayAlias: $0["display_alias"],
+                    avatarAsset: $0["avatar_asset"],
                     copyText: $0["copy_text"],
                     acclaimCount: $0["acclaim_count"]
                 )

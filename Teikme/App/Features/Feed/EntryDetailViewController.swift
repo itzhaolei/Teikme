@@ -1,12 +1,42 @@
 import UIKit
 
+private struct EntryDetailPresentation {
+    let entryToken: String?
+    let accountToken: String?
+    let imageResource: String?
+    let displayAlias: String
+    let avatarAsset: String?
+    let copyText: String
+}
+
 final class EntryDetailViewController: BaseViewController {
-    private let entry: RiderEntrySnapshot?
+    private let presentation: EntryDetailPresentation?
     private var acclaimButton: SquareIconActionButton?
     private var connectButton: ConnectActionButton?
 
     init(entry: RiderEntrySnapshot? = nil) {
-        self.entry = entry
+        presentation = entry.map {
+            EntryDetailPresentation(
+                entryToken: $0.entryToken,
+                accountToken: $0.accountToken,
+                imageResource: $0.imageResource,
+                displayAlias: $0.displayAlias,
+                avatarAsset: $0.avatarAsset,
+                copyText: $0.copyText
+            )
+        }
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    init(creation: RiderCreationSnapshot) {
+        presentation = EntryDetailPresentation(
+            entryToken: nil,
+            accountToken: creation.accountToken,
+            imageResource: creation.imageResource,
+            displayAlias: creation.displayAlias,
+            avatarAsset: creation.avatarAsset,
+            copyText: creation.copyText
+        )
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -22,7 +52,7 @@ final class EntryDetailViewController: BaseViewController {
             onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) },
             onRightTap: { [weak self] in self?.reportTapped() }
         )
-        let image = UIImageView(image: appVisualImage(reference: entry?.imageResource, fallback: "entry_detail_hero_visual"))
+        let image = UIImageView(image: appVisualImage(reference: presentation?.imageResource, fallback: "entry_detail_hero_visual"))
         image.contentMode = .scaleAspectFill
         image.clipsToBounds = true
         image.isUserInteractionEnabled = true
@@ -30,12 +60,12 @@ final class EntryDetailViewController: BaseViewController {
         image.addSubview(imageMask)
         imageMask.translatesAutoresizingMaskIntoConstraints = false
         let authorView = UIView()
-        let avatar = UIImageView(image: appVisualImage(reference: entry?.avatarAsset, fallback: "entry_detail_author_avatar"))
+        let avatar = UIImageView(image: appVisualImage(reference: presentation?.avatarAsset, fallback: "entry_detail_author_avatar"))
         avatar.contentMode = .scaleAspectFill
         avatar.layer.cornerRadius = 32.5
         avatar.clipsToBounds = true
         let name = UILabel()
-        name.text = entry?.displayAlias ?? "Nolly"
+        name.text = presentation?.displayAlias ?? "Nolly"
         name.textColor = .white
         name.font = Theme.titleFont(20)
         image.addSubview(authorView)
@@ -47,7 +77,7 @@ final class EntryDetailViewController: BaseViewController {
         }
         authorView.translatesAutoresizingMaskIntoConstraints = false
         let caption = bodyLabel(
-            entry?.copyText ?? "When performance meets luxury – the ultimate car upgrade. 🔧✨ #CustomCars #CarEnthusiast",
+            presentation?.copyText ?? "When performance meets luxury – the ultimate car upgrade. 🔧✨ #CustomCars #CarEnthusiast",
             size: 16,
             color: .white,
             lines: 0
@@ -60,9 +90,13 @@ final class EntryDetailViewController: BaseViewController {
         remark.addTarget(self, action: #selector(showRemarks), for: .touchUpInside)
         acclaimButton = acclaim
         connectButton = connect
-        if let entry {
-            acclaim.isSelected = AppState.shared.hasAcclaimedEntry(entry.entryToken)
-            connect.isSelected = AppState.shared.hasOutboundPeer(accountToken: entry.accountToken)
+        if let presentation {
+            if let entryToken = presentation.entryToken {
+                acclaim.isSelected = AppState.shared.hasAcclaimedEntry(entryToken)
+            }
+            if let accountToken = presentation.accountToken {
+                connect.isSelected = AppState.shared.hasOutboundPeer(accountToken: accountToken)
+            }
         }
         [image, caption, acclaim, connect, remark].forEach {
             view.addSubview($0)
@@ -120,32 +154,32 @@ final class EntryDetailViewController: BaseViewController {
     }
 
     @objc private func acclaimTapped(_ sender: UIControl) {
-        guard let entry else {
+        guard let entryToken = presentation?.entryToken else {
             runAfterCenterLoading {
                 sender.isSelected.toggle()
             }
             return
         }
         runAfterCenterLoading {
-            sender.isSelected = AppState.shared.toggleEntryAcclaim(entry.entryToken)
+            sender.isSelected = AppState.shared.toggleEntryAcclaim(entryToken)
         }
     }
 
     @objc private func connectTapped(_ sender: UIControl) {
-        guard let entry else {
+        guard let accountToken = presentation?.accountToken else {
             runAfterCenterLoading {
                 sender.isSelected.toggle()
             }
             return
         }
         runAfterCenterLoading {
-            sender.isSelected = AppState.shared.toggleOutboundPeer(accountToken: entry.accountToken)
+            sender.isSelected = AppState.shared.toggleOutboundPeer(accountToken: accountToken)
         }
     }
 
     @objc private func openOtherProfile() {
         UIApplication.shared.topNavigationController?.pushViewController(
-            OtherProfileViewController(accountToken: entry?.accountToken),
+            OtherProfileViewController(accountToken: presentation?.accountToken),
             animated: true
         )
     }

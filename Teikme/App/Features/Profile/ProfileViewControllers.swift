@@ -163,7 +163,7 @@ final class ProfileViewController: BaseViewController {
                 caption: creation.copyText,
                 acclaimCount: creation.acclaimCount
             ) { [weak self] in
-                self?.openEntryDetail()
+                self?.openEntryDetail(creation)
             }
             creationsStack.addArrangedSubview(card)
             card.heightAnchor.constraint(equalToConstant: 326).isActive = true
@@ -236,8 +236,8 @@ final class ProfileViewController: BaseViewController {
         UIApplication.shared.topNavigationController?.pushViewController(editor, animated: true)
     }
 
-    @objc private func openEntryDetail() {
-        UIApplication.shared.topNavigationController?.pushViewController(EntryDetailViewController(), animated: true)
+    private func openEntryDetail(_ creation: RiderCreationSnapshot) {
+        UIApplication.shared.topNavigationController?.pushViewController(EntryDetailViewController(creation: creation), animated: true)
     }
 }
 
@@ -780,7 +780,7 @@ final class OtherProfileViewController: BaseViewController {
                     caption: creation.copyText,
                     acclaimCount: creation.acclaimCount
                 ) { [weak self] in
-                    self?.openEntryDetail()
+                    self?.openEntryDetail(creation)
                 }
                 creationsStack.addArrangedSubview(card)
                 card.heightAnchor.constraint(equalToConstant: 326).isActive = true
@@ -851,8 +851,8 @@ final class OtherProfileViewController: BaseViewController {
         return bar
     }
 
-    @objc private func openEntryDetail() {
-        UIApplication.shared.topNavigationController?.pushViewController(EntryDetailViewController(), animated: true)
+    private func openEntryDetail(_ creation: RiderCreationSnapshot) {
+        UIApplication.shared.topNavigationController?.pushViewController(EntryDetailViewController(creation: creation), animated: true)
     }
 
     @objc private func connectTapped(_ sender: OtherProfileConnectButton) {
