@@ -1,9 +1,17 @@
 import UIKit
 
 final class CommentsViewController: UIViewController {
+    private struct Comment {
+        let name: String
+        let message: String
+    }
+
     private let commentInput = UITextField()
-    private let commentsStack = UIStackView()
-    private weak var commentsScrollView: UIScrollView?
+    private let tableView = UITableView(frame: .zero, style: .plain)
+    private var comments: [Comment] = [
+        Comment(name: "Brycen", message: "That’s a beast! 🔥 What mods did you go for?"),
+        Comment(name: "Tom", message: "Clean and classy! Those rims are perfect.")
+    ]
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
@@ -38,23 +46,23 @@ final class CommentsViewController: UIViewController {
         let underline = UIImageView(image: UIImage(named: "comments_title_decoration"))
         underline.contentMode = .scaleAspectFit
 
-        let scroll = UIScrollView()
-        commentsScrollView = scroll
-        scroll.showsVerticalScrollIndicator = false
-        commentsStack.axis = .vertical
-        commentsStack.spacing = 12
-        commentsStack.addArrangedSubview(commentCard(name: "Brycen", message: "That’s a beast! 🔥 What mods did you go for?"))
-        commentsStack.addArrangedSubview(commentCard(name: "Tom", message: "Clean and classy! Those rims are perfect."))
+        tableView.backgroundColor = .clear
+        tableView.separatorStyle = .none
+        tableView.showsVerticalScrollIndicator = false
+        tableView.rowHeight = UITableView.automaticDimension
+        tableView.estimatedRowHeight = 84
+        tableView.dataSource = self
+        tableView.delegate = self
+        tableView.register(CommentCell.self, forCellReuseIdentifier: CommentCell.reuseIdentifier)
+        tableView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
         let input = inputBar()
 
         sheet.addSubview(sheetBackground)
         sheetBackground.translatesAutoresizingMaskIntoConstraints = false
-        [handle, title, underline, scroll, input].forEach {
+        [handle, title, underline, tableView, input].forEach {
             sheet.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
-        scroll.addSubview(commentsStack)
-        commentsStack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(sheet)
         sheet.translatesAutoresizingMaskIntoConstraints = false
 
@@ -81,61 +89,15 @@ final class CommentsViewController: UIViewController {
             underline.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 2),
             underline.widthAnchor.constraint(equalToConstant: 103),
             underline.heightAnchor.constraint(equalToConstant: 9),
-            scroll.leadingAnchor.constraint(equalTo: sheet.leadingAnchor, constant: 20),
-            scroll.trailingAnchor.constraint(equalTo: sheet.trailingAnchor, constant: -20),
-            scroll.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 28),
-            scroll.bottomAnchor.constraint(equalTo: input.topAnchor, constant: -14),
-            commentsStack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
-            commentsStack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
-            commentsStack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
-            commentsStack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
-            commentsStack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
-            input.leadingAnchor.constraint(equalTo: scroll.leadingAnchor),
-            input.trailingAnchor.constraint(equalTo: scroll.trailingAnchor),
+            tableView.leadingAnchor.constraint(equalTo: sheet.leadingAnchor, constant: 20),
+            tableView.trailingAnchor.constraint(equalTo: sheet.trailingAnchor, constant: -20),
+            tableView.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 28),
+            tableView.bottomAnchor.constraint(equalTo: input.topAnchor, constant: -14),
+            input.leadingAnchor.constraint(equalTo: tableView.leadingAnchor),
+            input.trailingAnchor.constraint(equalTo: tableView.trailingAnchor),
             input.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -30),
             input.heightAnchor.constraint(equalToConstant: 46)
         ])
-    }
-
-    private func commentCard(name: String, message: String) -> UIView {
-        let card = UIView()
-        card.backgroundColor = .black
-        card.layer.cornerRadius = 4
-
-        let avatar = UIImageView(image: UIImage(named: "comments_cell_avatar"))
-        avatar.contentMode = .scaleAspectFill
-        avatar.layer.cornerRadius = 20
-        avatar.clipsToBounds = true
-
-        let nameLabel = UILabel()
-        nameLabel.text = name
-        nameLabel.textColor = .white
-        nameLabel.font = Theme.bodyFont(16)
-
-        let messageLabel = UILabel()
-        messageLabel.text = message
-        messageLabel.textColor = .white
-        messageLabel.font = Theme.bodyFont(13)
-        messageLabel.numberOfLines = 2
-
-        [avatar, nameLabel, messageLabel].forEach {
-            card.addSubview($0)
-            $0.translatesAutoresizingMaskIntoConstraints = false
-        }
-        NSLayoutConstraint.activate([
-            avatar.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 14),
-            avatar.topAnchor.constraint(equalTo: card.topAnchor, constant: 14),
-            avatar.widthAnchor.constraint(equalToConstant: 40),
-            avatar.heightAnchor.constraint(equalToConstant: 40),
-            nameLabel.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 10),
-            nameLabel.topAnchor.constraint(equalTo: card.topAnchor, constant: 16),
-            messageLabel.leadingAnchor.constraint(equalTo: nameLabel.leadingAnchor),
-            messageLabel.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -14),
-            messageLabel.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 8),
-            messageLabel.bottomAnchor.constraint(lessThanOrEqualTo: card.bottomAnchor, constant: -14),
-            card.heightAnchor.constraint(greaterThanOrEqualToConstant: 72)
-        ])
-        return card
     }
 
     private func inputBar() -> UIView {
@@ -184,15 +146,94 @@ final class CommentsViewController: UIViewController {
         guard let text = commentInput.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else {
             return
         }
-        commentsStack.addArrangedSubview(commentCard(name: "You", message: text))
+        comments.append(Comment(name: "You", message: text))
         commentInput.text = nil
         commentInput.resignFirstResponder()
-        view.layoutIfNeeded()
-        let offsetY = max(0, (commentsScrollView?.contentSize.height ?? 0) - (commentsScrollView?.bounds.height ?? 0))
-        commentsScrollView?.setContentOffset(CGPoint(x: 0, y: offsetY), animated: true)
+        let indexPath = IndexPath(row: comments.count - 1, section: 0)
+        tableView.insertRows(at: [indexPath], with: .automatic)
+        tableView.scrollToRow(at: indexPath, at: .bottom, animated: true)
     }
 
     @objc private func close() {
         dismiss(animated: true)
+    }
+}
+
+extension CommentsViewController: UITableViewDataSource, UITableViewDelegate {
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        comments.count
+    }
+
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: CommentCell.reuseIdentifier, for: indexPath) as! CommentCell
+        let comment = comments[indexPath.row]
+        cell.configure(name: comment.name, message: comment.message)
+        return cell
+    }
+}
+
+private final class CommentCell: UITableViewCell {
+    static let reuseIdentifier = "CommentCell"
+
+    private let card = UIView()
+    private let avatar = UIImageView(image: UIImage(named: "comments_cell_avatar"))
+    private let nameLabel = UILabel()
+    private let messageLabel = UILabel()
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        backgroundColor = .clear
+        contentView.backgroundColor = .clear
+        selectionStyle = .none
+
+        card.backgroundColor = .black
+        card.layer.cornerRadius = 4
+
+        avatar.contentMode = .scaleAspectFill
+        avatar.layer.cornerRadius = 20
+        avatar.clipsToBounds = true
+
+        nameLabel.textColor = .white
+        nameLabel.font = Theme.bodyFont(16)
+
+        messageLabel.textColor = .white
+        messageLabel.font = Theme.bodyFont(13)
+        messageLabel.numberOfLines = 0
+
+        contentView.addSubview(card)
+        [avatar, nameLabel, messageLabel].forEach {
+            card.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        card.translatesAutoresizingMaskIntoConstraints = false
+
+        NSLayoutConstraint.activate([
+            card.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            card.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            card.topAnchor.constraint(equalTo: contentView.topAnchor),
+            card.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -12),
+            card.heightAnchor.constraint(greaterThanOrEqualToConstant: 72),
+
+            avatar.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 14),
+            avatar.topAnchor.constraint(equalTo: card.topAnchor, constant: 14),
+            avatar.widthAnchor.constraint(equalToConstant: 40),
+            avatar.heightAnchor.constraint(equalToConstant: 40),
+            nameLabel.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 10),
+            nameLabel.topAnchor.constraint(equalTo: card.topAnchor, constant: 16),
+            nameLabel.trailingAnchor.constraint(lessThanOrEqualTo: card.trailingAnchor, constant: -14),
+            messageLabel.leadingAnchor.constraint(equalTo: nameLabel.leadingAnchor),
+            messageLabel.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -14),
+            messageLabel.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 8),
+            messageLabel.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -14)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func configure(name: String, message: String) {
+        nameLabel.text = name
+        messageLabel.text = message
     }
 }
