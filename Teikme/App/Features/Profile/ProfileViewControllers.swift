@@ -474,24 +474,19 @@ final class EditProfileViewController: BaseViewController, UIImagePickerControll
 
     private func presentVisualSourceSheet() {
         view.endEditing(true)
-        let sheet = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
-        sheet.addAction(UIAlertAction(title: "相册", style: .default) { [weak self] _ in
-            self?.presentPicker(sourceType: .photoLibrary)
-        })
-        if UIImagePickerController.isSourceTypeAvailable(.camera) {
-            sheet.addAction(UIAlertAction(title: "相机", style: .default) { [weak self] _ in
-                self?.presentPicker(sourceType: .camera)
-            })
-        }
-        sheet.addAction(UIAlertAction(title: "取消", style: .cancel))
-        if let popover = sheet.popoverPresentationController {
-            popover.sourceView = selectedTarget == .avatar ? avatar : backgroundUpload
-            popover.sourceRect = (selectedTarget == .avatar ? avatar : backgroundUpload).bounds
-        }
-        present(sheet, animated: true)
+        let sheet = ProfileImageSourceSheetViewController(
+            onLibrary: { [weak self] in self?.presentPicker(sourceType: .photoLibrary) },
+            onCamera: { [weak self] in self?.presentPicker(sourceType: .camera) }
+        )
+        sheet.modalPresentationStyle = .overFullScreen
+        present(sheet, animated: false)
     }
 
     private func presentPicker(sourceType: UIImagePickerController.SourceType) {
+        guard UIImagePickerController.isSourceTypeAvailable(sourceType) else {
+            presentInfo(title: "", copy: "Camera is not available.")
+            return
+        }
         let picker = UIImagePickerController()
         picker.sourceType = sourceType
         picker.allowsEditing = true
@@ -550,6 +545,117 @@ final class EditProfileViewController: BaseViewController, UIImagePickerControll
 
             self.onSaved?()
             self.navigationController?.popViewController(animated: true)
+        }
+    }
+}
+
+private final class ProfileImageSourceSheetViewController: UIViewController {
+    private let onLibrary: () -> Void
+    private let onCamera: () -> Void
+    private let dimmingView = UIView()
+    private let panel = UIView()
+
+    init(onLibrary: @escaping () -> Void, onCamera: @escaping () -> Void) {
+        self.onLibrary = onLibrary
+        self.onCamera = onCamera
+        super.init(nibName: nil, bundle: nil)
+        modalPresentationStyle = .overFullScreen
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .clear
+
+        let dismissTap = UITapGestureRecognizer(target: self, action: #selector(cancelTapped))
+        dimmingView.backgroundColor = UIColor.black.withAlphaComponent(0.35)
+        dimmingView.addGestureRecognizer(dismissTap)
+
+        panel.backgroundColor = UIColor(red: 0.68, green: 0.54, blue: 0.43, alpha: 1)
+        panel.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+        panel.layer.cornerRadius = 10
+        panel.clipsToBounds = true
+
+        let library = optionButton("相册", action: #selector(libraryTapped))
+        let camera = optionButton("相机", action: #selector(cameraTapped))
+        let cancel = optionButton("取消", action: #selector(cancelTapped))
+
+        let stack = UIStackView(arrangedSubviews: [library, camera, cancel])
+        stack.axis = .vertical
+        stack.spacing = 1
+
+        view.addSubview(dimmingView)
+        view.addSubview(panel)
+        panel.addSubview(stack)
+        dimmingView.translatesAutoresizingMaskIntoConstraints = false
+        panel.translatesAutoresizingMaskIntoConstraints = false
+        stack.translatesAutoresizingMaskIntoConstraints = false
+
+        NSLayoutConstraint.activate([
+            dimmingView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            dimmingView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            dimmingView.topAnchor.constraint(equalTo: view.topAnchor),
+            dimmingView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+            panel.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            panel.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            panel.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            stack.leadingAnchor.constraint(equalTo: panel.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -20),
+            stack.topAnchor.constraint(equalTo: panel.topAnchor, constant: 18),
+            stack.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -14),
+            library.heightAnchor.constraint(equalToConstant: 50),
+            camera.heightAnchor.constraint(equalToConstant: 50),
+            cancel.heightAnchor.constraint(equalToConstant: 50)
+        ])
+
+        dimmingView.alpha = 0
+        panel.transform = CGAffineTransform(translationX: 0, y: 260)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseOut]) {
+            self.dimmingView.alpha = 1
+            self.panel.transform = .identity
+        }
+    }
+
+    private func optionButton(_ title: String, action: Selector) -> UIButton {
+        let button = UIButton(type: .custom)
+        button.backgroundColor = .white
+        button.layer.cornerRadius = 4
+        button.setTitle(title, for: .normal)
+        button.setTitleColor(.black, for: .normal)
+        button.titleLabel?.font = Theme.titleFont(16)
+        button.addTarget(self, action: action, for: .touchUpInside)
+        return button
+    }
+
+    @objc private func libraryTapped() {
+        dismissSheet(completion: onLibrary)
+    }
+
+    @objc private func cameraTapped() {
+        dismissSheet(completion: onCamera)
+    }
+
+    @objc private func cancelTapped() {
+        dismissSheet()
+    }
+
+    private func dismissSheet(completion: (() -> Void)? = nil) {
+        UIView.animate(withDuration: 0.2, delay: 0, options: [.curveEaseIn]) {
+            self.dimmingView.alpha = 0
+            self.panel.transform = CGAffineTransform(
+                translationX: 0,
+                y: self.panel.bounds.height + self.view.safeAreaInsets.bottom + 20
+            )
+        } completion: { _ in
+            self.dismiss(animated: false, completion: completion)
         }
     }
 }
