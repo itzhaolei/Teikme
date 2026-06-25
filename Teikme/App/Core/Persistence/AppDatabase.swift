@@ -23,6 +23,7 @@ struct RiderCreationSnapshot {
 
 struct RiderEntrySnapshot {
     let entryToken: String
+    let accountToken: String
     let imageResource: String
     let displayAlias: String
     let avatarAsset: String?
@@ -536,6 +537,23 @@ final class AppDatabase {
             }
         }
 
+        migrator.registerMigration("create rider entry acclaim ledger") { db in
+            try db.create(table: "rider_entry_acclaim", ifNotExists: true) { table in
+                table.autoIncrementedPrimaryKey("id")
+                table.column("entry_token", .text).notNull()
+                    .references("rider_entry", column: "entry_token", onDelete: .cascade)
+                table.column("account_token", .text).notNull()
+                    .references("rider_account", column: "account_token", onDelete: .cascade)
+                table.column("state", .text).notNull().defaults(to: "active")
+                table.column("created_at", .datetime).notNull()
+                table.column("updated_at", .datetime).notNull()
+                table.uniqueKey(["entry_token", "account_token"])
+            }
+
+            try db.create(index: "idx_rider_entry_acclaim_entry", on: "rider_entry_acclaim", columns: ["entry_token", "state"])
+            try db.create(index: "idx_rider_entry_acclaim_account", on: "rider_entry_acclaim", columns: ["account_token", "state"])
+        }
+
         return migrator
     }
 
@@ -755,27 +773,91 @@ final class AppDatabase {
                     """,
                     arguments: [now, sourceToken, targetToken]
                 )
-                try db.execute(
-                    sql: """
-                    UPDATE rider_account_stats
-                    SET outbound_connection_count = MAX(outbound_connection_count - 1, 0),
-                        updated_at = ?
-                    WHERE account_token = ?
-                    """,
-                    arguments: [now, sourceToken]
-                )
-                try db.execute(
-                    sql: """
-                    UPDATE rider_account_stats
-                    SET inbound_connection_count = MAX(inbound_connection_count - 1, 0),
-                        updated_at = ?
-                    WHERE account_token = ?
-                    """,
-                    arguments: [now, targetToken]
-                )
+                try adjustConnectionStats(db, sourceToken: sourceToken, targetToken: targetToken, delta: -1, now: now)
             }
         } catch {
             assertionFailure("Unable to release rider link: \(error)")
+        }
+    }
+
+    func currentHasOutboundPeer(accountToken targetToken: String) -> Bool {
+        (try? writer.read { db in
+            guard let sourceToken = try activeAccountToken(db) else { return false }
+            return try Bool.fetchOne(
+                db,
+                sql: """
+                SELECT EXISTS(
+                    SELECT 1
+                    FROM rider_connection
+                    WHERE source_account_token = ?
+                      AND target_account_token = ?
+                      AND state = 'active'
+                )
+                """,
+                arguments: [sourceToken, targetToken]
+            ) ?? false
+        }) ?? false
+    }
+
+    @discardableResult
+    func toggleOutboundPeer(accountToken targetToken: String) -> Bool {
+        do {
+            return try writer.write { db in
+                guard let sourceToken = try activeAccountToken(db), sourceToken != targetToken else {
+                    return false
+                }
+
+                let isActive = try Bool.fetchOne(
+                    db,
+                    sql: """
+                    SELECT EXISTS(
+                        SELECT 1
+                        FROM rider_connection
+                        WHERE source_account_token = ?
+                          AND target_account_token = ?
+                          AND state = 'active'
+                    )
+                    """,
+                    arguments: [sourceToken, targetToken]
+                ) ?? false
+
+                let now = Date()
+                if isActive {
+                    try db.execute(
+                        sql: """
+                        UPDATE rider_connection
+                        SET state = 'revoked',
+                            updated_at = ?
+                        WHERE source_account_token = ?
+                          AND target_account_token = ?
+                        """,
+                        arguments: [now, sourceToken, targetToken]
+                    )
+                    try adjustConnectionStats(db, sourceToken: sourceToken, targetToken: targetToken, delta: -1, now: now)
+                    return false
+                }
+
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_connection (
+                        source_account_token,
+                        target_account_token,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, 'active', ?, ?)
+                    ON CONFLICT(source_account_token, target_account_token) DO UPDATE SET
+                        state = 'active',
+                        updated_at = excluded.updated_at
+                    """,
+                    arguments: [sourceToken, targetToken, now, now]
+                )
+                try adjustConnectionStats(db, sourceToken: sourceToken, targetToken: targetToken, delta: 1, now: now)
+                return true
+            }
+        } catch {
+            assertionFailure("Unable to toggle rider link: \(error)")
+            return false
         }
     }
 
@@ -930,6 +1012,7 @@ final class AppDatabase {
                 db,
                 sql: """
                 SELECT e.entry_token,
+                       e.account_token,
                        e.image_resource,
                        a.display_alias,
                        a.avatar_asset,
@@ -947,6 +1030,7 @@ final class AppDatabase {
             ).map {
                 RiderEntrySnapshot(
                     entryToken: $0["entry_token"],
+                    accountToken: $0["account_token"],
                     imageResource: $0["image_resource"],
                     displayAlias: $0["display_alias"],
                     avatarAsset: $0["avatar_asset"],
@@ -956,6 +1040,100 @@ final class AppDatabase {
                 )
             }
         }) ?? []
+    }
+
+    func currentHasAcclaimedEntry(_ entryToken: String) -> Bool {
+        (try? writer.read { db in
+            guard let accountToken = try activeAccountToken(db) else { return false }
+            return try Bool.fetchOne(
+                db,
+                sql: """
+                SELECT EXISTS(
+                    SELECT 1
+                    FROM rider_entry_acclaim
+                    WHERE entry_token = ?
+                      AND account_token = ?
+                      AND state = 'active'
+                )
+                """,
+                arguments: [entryToken, accountToken]
+            ) ?? false
+        }) ?? false
+    }
+
+    @discardableResult
+    func toggleCurrentEntryAcclaim(_ entryToken: String) -> Bool {
+        do {
+            return try writer.write { db in
+                guard let accountToken = try activeAccountToken(db) else { return false }
+                let isActive = try Bool.fetchOne(
+                    db,
+                    sql: """
+                    SELECT EXISTS(
+                        SELECT 1
+                        FROM rider_entry_acclaim
+                        WHERE entry_token = ?
+                          AND account_token = ?
+                          AND state = 'active'
+                    )
+                    """,
+                    arguments: [entryToken, accountToken]
+                ) ?? false
+                let now = Date()
+
+                if isActive {
+                    try db.execute(
+                        sql: """
+                        UPDATE rider_entry_acclaim
+                        SET state = 'revoked',
+                            updated_at = ?
+                        WHERE entry_token = ?
+                          AND account_token = ?
+                        """,
+                        arguments: [now, entryToken, accountToken]
+                    )
+                    try db.execute(
+                        sql: """
+                        UPDATE rider_entry
+                        SET acclaim_count = MAX(acclaim_count - 1, 0),
+                            updated_at = ?
+                        WHERE entry_token = ?
+                        """,
+                        arguments: [now, entryToken]
+                    )
+                    return false
+                }
+
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_entry_acclaim (
+                        entry_token,
+                        account_token,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, 'active', ?, ?)
+                    ON CONFLICT(entry_token, account_token) DO UPDATE SET
+                        state = 'active',
+                        updated_at = excluded.updated_at
+                    """,
+                    arguments: [entryToken, accountToken, now, now]
+                )
+                try db.execute(
+                    sql: """
+                    UPDATE rider_entry
+                    SET acclaim_count = acclaim_count + 1,
+                        updated_at = ?
+                    WHERE entry_token = ?
+                    """,
+                    arguments: [now, entryToken]
+                )
+                return true
+            }
+        } catch {
+            assertionFailure("Unable to toggle rider entry acclaim: \(error)")
+            return false
+        }
     }
 
     @discardableResult
@@ -1213,6 +1391,40 @@ final class AppDatabase {
         (try? writer.read { db in
             try String.fetchAll(db, sql: sql)
         }) ?? []
+    }
+
+    private func adjustConnectionStats(
+        _ db: Database,
+        sourceToken: String,
+        targetToken: String,
+        delta: Int,
+        now: Date
+    ) throws {
+        try db.execute(
+            sql: """
+            INSERT OR IGNORE INTO rider_account_stats (account_token, updated_at)
+            VALUES (?, ?), (?, ?)
+            """,
+            arguments: [sourceToken, now, targetToken, now]
+        )
+        try db.execute(
+            sql: """
+            UPDATE rider_account_stats
+            SET outbound_connection_count = MAX(outbound_connection_count + ?, 0),
+                updated_at = ?
+            WHERE account_token = ?
+            """,
+            arguments: [delta, now, sourceToken]
+        )
+        try db.execute(
+            sql: """
+            UPDATE rider_account_stats
+            SET inbound_connection_count = MAX(inbound_connection_count + ?, 0),
+                updated_at = ?
+            WHERE account_token = ?
+            """,
+            arguments: [delta, now, targetToken]
+        )
     }
 
     private func findAccountToken(_ db: Database, emailDigest: String) throws -> String? {

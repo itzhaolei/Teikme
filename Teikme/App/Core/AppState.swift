@@ -3,6 +3,7 @@ import Foundation
 extension Notification.Name {
     static let riderCreationsDidChange = Notification.Name("teikme.riderCreationsDidChange")
     static let riderEntriesDidChange = Notification.Name("teikme.riderEntriesDidChange")
+    static let riderLinksDidChange = Notification.Name("teikme.riderLinksDidChange")
 }
 
 @MainActor
@@ -49,6 +50,18 @@ final class AppState {
 
     func removeOutboundPeer(_ alias: String) {
         AppDatabase.shared.releaseOutboundPeer(alias)
+        NotificationCenter.default.post(name: .riderLinksDidChange, object: nil)
+    }
+
+    func hasOutboundPeer(accountToken: String) -> Bool {
+        AppDatabase.shared.currentHasOutboundPeer(accountToken: accountToken)
+    }
+
+    @discardableResult
+    func toggleOutboundPeer(accountToken: String) -> Bool {
+        let active = AppDatabase.shared.toggleOutboundPeer(accountToken: accountToken)
+        NotificationCenter.default.post(name: .riderLinksDidChange, object: nil)
+        return active
     }
 
     var riderCreations: [RiderCreationSnapshot] {
@@ -57,6 +70,17 @@ final class AppState {
 
     func publicEntries(typeKey: String) -> [RiderEntrySnapshot] {
         AppDatabase.shared.publicRiderEntries(typeKey: typeKey)
+    }
+
+    func hasAcclaimedEntry(_ entryToken: String) -> Bool {
+        AppDatabase.shared.currentHasAcclaimedEntry(entryToken)
+    }
+
+    @discardableResult
+    func toggleEntryAcclaim(_ entryToken: String) -> Bool {
+        let active = AppDatabase.shared.toggleCurrentEntryAcclaim(entryToken)
+        NotificationCenter.default.post(name: .riderEntriesDidChange, object: nil)
+        return active
     }
 
     var restrictedMembers: [String] {

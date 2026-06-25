@@ -2,6 +2,8 @@ import UIKit
 
 final class EntryDetailViewController: BaseViewController {
     private let entry: RiderEntrySnapshot?
+    private var acclaimButton: SquareIconActionButton?
+    private var connectButton: ConnectActionButton?
 
     init(entry: RiderEntrySnapshot? = nil) {
         self.entry = entry
@@ -56,6 +58,12 @@ final class EntryDetailViewController: BaseViewController {
         connect.addTarget(self, action: #selector(connectTapped(_:)), for: .touchUpInside)
         let remark = SquareIconActionButton(imageName: "entry_detail_remark_icon")
         remark.addTarget(self, action: #selector(showRemarks), for: .touchUpInside)
+        acclaimButton = acclaim
+        connectButton = connect
+        if let entry {
+            acclaim.isSelected = AppState.shared.hasAcclaimedEntry(entry.entryToken)
+            connect.isSelected = AppState.shared.hasOutboundPeer(accountToken: entry.accountToken)
+        }
         [image, caption, acclaim, connect, remark].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
@@ -112,11 +120,19 @@ final class EntryDetailViewController: BaseViewController {
     }
 
     @objc private func acclaimTapped(_ sender: UIControl) {
-        sender.isSelected.toggle()
+        guard let entry else {
+            sender.isSelected.toggle()
+            return
+        }
+        sender.isSelected = AppState.shared.toggleEntryAcclaim(entry.entryToken)
     }
 
     @objc private func connectTapped(_ sender: UIControl) {
-        sender.isSelected.toggle()
+        guard let entry else {
+            sender.isSelected.toggle()
+            return
+        }
+        sender.isSelected = AppState.shared.toggleOutboundPeer(accountToken: entry.accountToken)
     }
 
     @objc private func openOtherProfile() {

@@ -177,10 +177,20 @@ final class ProfileViewController: BaseViewController {
             name: .riderCreationsDidChange,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(riderLinksDidChange),
+            name: .riderLinksDidChange,
+            object: nil
+        )
     }
 
     @objc private func creationsDidChange() {
         reloadCreations()
+    }
+
+    @objc private func riderLinksDidChange() {
+        reloadRiderIdentity()
     }
 
     private func makeStatsView() -> UIStackView {
