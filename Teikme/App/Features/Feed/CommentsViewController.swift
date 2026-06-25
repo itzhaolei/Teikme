@@ -8,6 +8,7 @@ final class CommentsViewController: UIViewController {
 
     private let commentInput = UITextField()
     private let tableView = UITableView(frame: .zero, style: .plain)
+    private var inputBottomConstraint: NSLayoutConstraint?
     private var comments: [Comment] = [
         Comment(name: "Brycen", message: "That’s a beast! 🔥 What mods did you go for?"),
         Comment(name: "Tom", message: "Clean and classy! Those rims are perfect.")
@@ -57,6 +58,11 @@ final class CommentsViewController: UIViewController {
         tableView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
         let input = inputBar()
 
+        let dismissKeyboardTap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+        dismissKeyboardTap.cancelsTouchesInView = false
+        dismissKeyboardTap.delegate = self
+        view.addGestureRecognizer(dismissKeyboardTap)
+
         sheet.addSubview(sheetBackground)
         sheetBackground.translatesAutoresizingMaskIntoConstraints = false
         [handle, title, underline, tableView, input].forEach {
@@ -65,6 +71,7 @@ final class CommentsViewController: UIViewController {
         }
         view.addSubview(sheet)
         sheet.translatesAutoresizingMaskIntoConstraints = false
+        inputBottomConstraint = input.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -(view.safeAreaInsets.bottom + 30))
 
         NSLayoutConstraint.activate([
             blur.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -95,9 +102,21 @@ final class CommentsViewController: UIViewController {
             tableView.bottomAnchor.constraint(equalTo: input.topAnchor, constant: -14),
             input.leadingAnchor.constraint(equalTo: tableView.leadingAnchor),
             input.trailingAnchor.constraint(equalTo: tableView.trailingAnchor),
-            input.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -30),
+            inputBottomConstraint!,
             input.heightAnchor.constraint(equalToConstant: 46)
         ])
+        observeKeyboard()
+    }
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        if view.window?.isKeyWindow == true {
+            inputBottomConstraint?.constant = -(view.safeAreaInsets.bottom + 30)
+        }
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
 
     private func inputBar() -> UIView {
@@ -157,6 +176,46 @@ final class CommentsViewController: UIViewController {
     @objc private func close() {
         dismiss(animated: true)
     }
+
+    private func observeKeyboard() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardWillChangeFrame(_:)),
+            name: UIResponder.keyboardWillChangeFrameNotification,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardWillHide(_:)),
+            name: UIResponder.keyboardWillHideNotification,
+            object: nil
+        )
+    }
+
+    @objc private func keyboardWillChangeFrame(_ notification: Notification) {
+        guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+        let keyboardFrame = view.convert(frame, from: nil)
+        let overlap = max(0, view.bounds.maxY - keyboardFrame.minY)
+        updateInputBottom(overlap > 0 ? -(overlap + 10) : -(view.safeAreaInsets.bottom + 30), notification: notification)
+    }
+
+    @objc private func keyboardWillHide(_ notification: Notification) {
+        updateInputBottom(-(view.safeAreaInsets.bottom + 30), notification: notification)
+    }
+
+    private func updateInputBottom(_ constant: CGFloat, notification: Notification) {
+        inputBottomConstraint?.constant = constant
+        let duration = notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? TimeInterval ?? 0.25
+        let curveRaw = notification.userInfo?[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt ?? UIView.AnimationOptions.curveEaseInOut.rawValue
+        let options = UIView.AnimationOptions(rawValue: curveRaw << 16)
+        UIView.animate(withDuration: duration, delay: 0, options: options) {
+            self.view.layoutIfNeeded()
+        }
+    }
+
+    @objc private func dismissKeyboard() {
+        view.endEditing(true)
+    }
 }
 
 extension CommentsViewController: UITableViewDataSource, UITableViewDelegate {
@@ -169,6 +228,13 @@ extension CommentsViewController: UITableViewDataSource, UITableViewDelegate {
         let comment = comments[indexPath.row]
         cell.configure(name: comment.name, message: comment.message)
         return cell
+    }
+}
+
+extension CommentsViewController: UIGestureRecognizerDelegate {
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard let touchedView = touch.view else { return true }
+        return touchedView !== commentInput && !touchedView.isDescendant(of: commentInput)
     }
 }
 
