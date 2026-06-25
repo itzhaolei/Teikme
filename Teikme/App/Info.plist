@@ -21,9 +21,11 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Teikme needs camera access so you can update your profile photo or background.</string>
+	<string>Teikme uses the camera so you can take a profile photo or background image for your rider profile.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Teikme may save generated car preview images to your photo library when you choose to download them.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Teikme needs photo library access so you can choose your profile photo or background.</string>
+	<string>Teikme uses your photo library so you can choose a profile photo or background image for your rider profile.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
