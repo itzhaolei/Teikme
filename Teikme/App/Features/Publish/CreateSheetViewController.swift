@@ -71,7 +71,7 @@ final class CreateSheetViewController: UIViewController {
         let amount = UILabel()
         amount.text = "*100"
         amount.textColor = .white
-        amount.font = Theme.titleFont(17)
+        amount.font = Theme.titleFont(16)
 
         [background, gem, amount].forEach {
             badge.addSubview($0)
