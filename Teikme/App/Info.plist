@@ -22,6 +22,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Teikme uses the camera so you can take a profile photo or background image for your rider profile.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Teikme uses the microphone so you can record voice messages in voice rooms and conversations.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Teikme may save generated car preview images to your photo library when you choose to download them.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
