@@ -30,12 +30,14 @@ Teikme is a localized native iOS app for a motorcycle customization community. T
 
 ## Current Architecture
 
-- The app is pure UIKit and mostly implemented in `Main.swift`.
-- `AppDelegate` creates the window and starts with `SplashViewController`.
-- `SplashViewController` shows the launch/splash UI, then routes to onboarding or the main tab UI.
+- The app is pure UIKit. Most implementation now lives under `Teikme/App/Core` and `Teikme/App/Features`.
+- `AppDelegate` creates the window, initializes `AppDatabase.shared`, and routes to onboarding or the main tab UI according to `AppState.shared.isLoggedIn`.
 - `BaseViewController` owns the shared gradient background, transparent nav style, custom back button behavior, logo helpers, and common typography helpers.
 - `MainTabBarController` owns the custom tab bar and root navigation stacks.
-- Local app state is stored through `AppState` using `UserDefaults`.
+- Lightweight session flags still go through `AppState`.
+- Local relational data uses GRDB + SQLite through `AppDatabase.shared`.
+- Database migrations live in `Teikme/App/Core/Persistence/AppDatabase.swift`.
+- Current core tables are `rider_account`, `rider_connection`, `rider_account_stats`, and `local_session`.
 
 ## Asset Notes
 
@@ -62,7 +64,7 @@ Teikme is a localized native iOS app for a motorcycle customization community. T
 Use this build command from the workspace:
 
 ```sh
-xcodebuild -project Teikme.xcodeproj -scheme Teikme -configuration Debug -sdk iphonesimulator -derivedDataPath /Users/teamb01/Desktop/Teikme/DerivedData build
+xcodebuild -quiet -project Teikme.xcodeproj -scheme Teikme -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build
 ```
 
 If simulator validation is needed, install and launch the built app, then save screenshots into `/Users/teamb01/Desktop/Teikme/QA_Screenshots`.

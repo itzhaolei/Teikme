@@ -9,8 +9,27 @@ Teikme 是一个 UIKit iOS 原型项目，当前主要工作是按即时设计�
 - 技术栈：UIKit、Swift、Xcode project。
 - 主要入口：`Teikme/App/Main.swift`。
 - 公共 UI：`Teikme/App/Core/UI/`。
+- 数据库层：`Teikme/App/Core/Persistence/`。
 - 页面模块：`Teikme/App/Features/`。
 - 素材资源：`Teikme/Resources/Assets.xcassets/`。
+
+## 数据库约定
+
+项目使用 GRDB + SQLite 作为本地数据库方案。
+
+- 入口：`AppDatabase.shared`
+- 初始化位置：`Teikme/App/Main.swift`
+- Migration 文件：`Teikme/App/Core/Persistence/AppDatabase.swift`
+- 当前数据库文件：Application Support 下的 `Teikme/teikme.sqlite`
+
+当前核心表：
+
+- `rider_account`
+- `rider_connection`
+- `rider_account_stats`
+- `local_session`
+
+新增表结构时必须通过 GRDB migration 递增，不要直接在运行时代码里临时建表。
 
 ## 素材与设计还原
 

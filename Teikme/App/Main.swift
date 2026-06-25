@@ -10,6 +10,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         Theme.registerFonts()
+        _ = AppDatabase.shared
         let window = UIWindow(frame: UIScreen.main.bounds)
         let rootController = AppState.shared.isLoggedIn
             ? createMainRootController()
