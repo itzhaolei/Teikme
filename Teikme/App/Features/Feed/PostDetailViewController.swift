@@ -15,6 +15,21 @@ final class PostDetailViewController: BaseViewController {
         let imageMask = VerticalEdgeFadeView()
         image.addSubview(imageMask)
         imageMask.translatesAutoresizingMaskIntoConstraints = false
+        let authorView = UIView()
+        let avatar = UIImageView(image: UIImage(named: "post_detail_author_avatar"))
+        avatar.contentMode = .scaleAspectFill
+        avatar.layer.cornerRadius = 32.5
+        avatar.clipsToBounds = true
+        let name = UILabel()
+        name.text = "Nolly"
+        name.textColor = .white
+        name.font = Theme.titleFont(20)
+        image.addSubview(authorView)
+        [avatar, name].forEach {
+            authorView.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        authorView.translatesAutoresizingMaskIntoConstraints = false
         let caption = bodyLabel("When performance meets luxury – the ultimate car upgrade. 🔧✨ #CustomCars #CarEnthusiast", size: 16, color: .white, lines: 0)
         let like = UIButton(type: .custom)
         like.setImage(UIImage(named: "post_detail_like_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
@@ -40,6 +55,16 @@ final class PostDetailViewController: BaseViewController {
             imageMask.trailingAnchor.constraint(equalTo: image.trailingAnchor),
             imageMask.topAnchor.constraint(equalTo: image.topAnchor),
             imageMask.bottomAnchor.constraint(equalTo: image.bottomAnchor),
+            authorView.leadingAnchor.constraint(equalTo: image.leadingAnchor, constant: 20),
+            authorView.trailingAnchor.constraint(equalTo: image.trailingAnchor, constant: -20),
+            authorView.bottomAnchor.constraint(equalTo: image.bottomAnchor, constant: -10),
+            authorView.heightAnchor.constraint(equalToConstant: 65),
+            avatar.leadingAnchor.constraint(equalTo: authorView.leadingAnchor),
+            avatar.topAnchor.constraint(equalTo: authorView.topAnchor),
+            avatar.widthAnchor.constraint(equalToConstant: 65),
+            avatar.heightAnchor.constraint(equalToConstant: 65),
+            name.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 16),
+            name.centerYAnchor.constraint(equalTo: avatar.centerYAnchor),
             caption.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             caption.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             caption.topAnchor.constraint(equalTo: image.bottomAnchor, constant: 18),
