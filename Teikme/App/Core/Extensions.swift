@@ -99,4 +99,19 @@ extension UIApplication {
         }
         return (root?.presentedViewController as? UINavigationController) ?? root?.navigationController
     }
+
+    @MainActor
+    func openRiderProfile(accountToken: String?) {
+        guard let accountToken,
+              accountToken == AppState.shared.activeAccountToken,
+              let navigationController = topNavigationController else {
+            topNavigationController?.pushViewController(OtherProfileViewController(accountToken: accountToken), animated: true)
+            return
+        }
+
+        navigationController.popToRootViewController(animated: false)
+        if let mainTabs = navigationController.viewControllers.first as? MainTabBarController {
+            mainTabs.showProfileTab()
+        }
+    }
 }

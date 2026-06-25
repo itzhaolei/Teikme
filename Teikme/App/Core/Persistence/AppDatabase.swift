@@ -578,6 +578,12 @@ final class AppDatabase {
         }) ?? false
     }
 
+    func activeSessionAccountToken() -> String? {
+        try? writer.read { db in
+            try activeAccountToken(db)
+        }
+    }
+
     func currentDisplayAlias() -> String {
         currentRiderIdentity().displayAlias
     }

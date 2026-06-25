@@ -110,6 +110,10 @@ final class MainTabBarController: UITabBarController, UINavigationControllerDele
         selectTab(sender.tag)
     }
 
+    func showProfileTab() {
+        selectTab(1)
+    }
+
     private func selectTab(_ index: Int) {
         selectedIndex = index
         updateSelection()

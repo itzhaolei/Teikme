@@ -32,6 +32,10 @@ final class AppState {
         AppDatabase.shared.currentDisplayAlias()
     }
 
+    var activeAccountToken: String? {
+        AppDatabase.shared.activeSessionAccountToken()
+    }
+
     var riderIdentity: RiderIdentitySnapshot {
         AppDatabase.shared.currentRiderIdentity()
     }

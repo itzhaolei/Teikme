@@ -181,10 +181,7 @@ final class EntryDetailViewController: BaseViewController {
     }
 
     @objc private func openOtherProfile() {
-        UIApplication.shared.topNavigationController?.pushViewController(
-            OtherProfileViewController(accountToken: presentation?.accountToken),
-            animated: true
-        )
+        UIApplication.shared.openRiderProfile(accountToken: presentation?.accountToken)
     }
 }
 
