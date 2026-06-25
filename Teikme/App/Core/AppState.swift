@@ -17,8 +17,8 @@ final class AppState {
     }
 
     var restrictedMembers: [String] {
-        get { defaults.stringArray(forKey: "restrictedMembers") ?? [] }
-        set { defaults.set(newValue, forKey: "restrictedMembers") }
+        get { defaults.stringArray(forKey: "blockedUsers") ?? [] }
+        set { defaults.set(newValue, forKey: "blockedUsers") }
     }
 
     var reportedReasons: [String] {
@@ -27,13 +27,13 @@ final class AppState {
     }
 
     var localEntries: [String] {
-        get { defaults.stringArray(forKey: "localEntries") ?? [] }
-        set { defaults.set(newValue, forKey: "localEntries") }
+        get { defaults.stringArray(forKey: "localPosts") ?? [] }
+        set { defaults.set(newValue, forKey: "localPosts") }
     }
 
     var localRemarks: [String] {
-        get { defaults.stringArray(forKey: "localRemarks") ?? [] }
-        set { defaults.set(newValue, forKey: "localRemarks") }
+        get { defaults.stringArray(forKey: "localComments") ?? [] }
+        set { defaults.set(newValue, forKey: "localComments") }
     }
 
     func isRestricted(_ member: String) -> Bool {
@@ -56,7 +56,7 @@ final class AppState {
     }
 
     func clearAccountData() {
-        ["walletBalance", "restrictedMembers", "reportedReasons", "localEntries", "localRemarks"].forEach {
+        ["walletBalance", "blockedUsers", "reportedReasons", "localPosts", "localComments"].forEach {
             defaults.removeObject(forKey: $0)
         }
         isLoggedIn = false

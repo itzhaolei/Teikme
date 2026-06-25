@@ -126,7 +126,7 @@ final class DialogViewController: BaseViewController {
     }
 
     @objc private func openReport() {
-        let sheet = ReportBlockViewController(targetMember: "Pyrlen", targetContent: "Dialog conversation")
+        let sheet = ReportBlockViewController(targetMember: "Pyrlen", targetContent: "Chat conversation")
         sheet.modalPresentationStyle = .overFullScreen
         sheet.modalTransitionStyle = .crossDissolve
         present(sheet, animated: true)
