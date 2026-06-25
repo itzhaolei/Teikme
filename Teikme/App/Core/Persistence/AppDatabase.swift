@@ -14,6 +14,16 @@ struct RiderStatsSnapshot {
     let inboundConnectionCount: Int
 }
 
+struct RiderProfileSnapshot {
+    let accountToken: String
+    let displayAlias: String
+    let bioText: String
+    let avatarAsset: String?
+    let backgroundAsset: String?
+    let outboundConnectionCount: Int
+    let inboundConnectionCount: Int
+}
+
 struct RiderCreationSnapshot {
     let imageResource: String
     let displayAlias: String
@@ -995,6 +1005,66 @@ final class AppDatabase {
                 WHERE s.is_active = 1 AND a.status = 'active'
                 ORDER BY c.created_at DESC
                 """
+            ).map {
+                RiderCreationSnapshot(
+                    imageResource: $0["image_resource"],
+                    displayAlias: $0["display_alias"],
+                    copyText: $0["copy_text"],
+                    acclaimCount: $0["acclaim_count"]
+                )
+            }
+        }) ?? []
+    }
+
+    func riderProfile(accountToken: String) -> RiderProfileSnapshot? {
+        try? writer.read { db in
+            try Row.fetchOne(
+                db,
+                sql: """
+                SELECT a.account_token,
+                       a.display_alias,
+                       COALESCE(a.bio_text, '') AS bio_text,
+                       a.avatar_asset,
+                       a.background_asset,
+                       COALESCE(st.outbound_connection_count, 0) AS outbound_connection_count,
+                       COALESCE(st.inbound_connection_count, 0) AS inbound_connection_count
+                FROM rider_account a
+                LEFT JOIN rider_account_stats st ON st.account_token = a.account_token
+                WHERE a.account_token = ?
+                  AND a.status = 'active'
+                LIMIT 1
+                """,
+                arguments: [accountToken]
+            ).map {
+                RiderProfileSnapshot(
+                    accountToken: $0["account_token"],
+                    displayAlias: $0["display_alias"],
+                    bioText: $0["bio_text"],
+                    avatarAsset: $0["avatar_asset"],
+                    backgroundAsset: $0["background_asset"],
+                    outboundConnectionCount: $0["outbound_connection_count"],
+                    inboundConnectionCount: $0["inbound_connection_count"]
+                )
+            }
+        }
+    }
+
+    func riderCreations(accountToken: String) -> [RiderCreationSnapshot] {
+        (try? writer.read { db in
+            try Row.fetchAll(
+                db,
+                sql: """
+                SELECT c.image_resource,
+                       a.display_alias,
+                       c.copy_text,
+                       c.acclaim_count
+                FROM rider_creation c
+                JOIN rider_account a ON a.account_token = c.account_token
+                WHERE c.account_token = ?
+                  AND a.status = 'active'
+                ORDER BY c.created_at DESC
+                """,
+                arguments: [accountToken]
             ).map {
                 RiderCreationSnapshot(
                     imageResource: $0["image_resource"],

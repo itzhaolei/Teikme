@@ -68,6 +68,14 @@ final class AppState {
         AppDatabase.shared.currentRiderCreations()
     }
 
+    func riderProfile(accountToken: String) -> RiderProfileSnapshot? {
+        AppDatabase.shared.riderProfile(accountToken: accountToken)
+    }
+
+    func riderCreations(accountToken: String) -> [RiderCreationSnapshot] {
+        AppDatabase.shared.riderCreations(accountToken: accountToken)
+    }
+
     func publicEntries(typeKey: String) -> [RiderEntrySnapshot] {
         AppDatabase.shared.publicRiderEntries(typeKey: typeKey)
     }

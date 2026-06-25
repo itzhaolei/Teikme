@@ -648,7 +648,15 @@ private final class ProfileBackgroundUploadView: UIView {
 }
 
 final class OtherProfileViewController: BaseViewController {
-    init() {
+    private let accountToken: String?
+    private var profile: RiderProfileSnapshot?
+    private var creations: [RiderCreationSnapshot] = []
+    private var connectButton: OtherProfileConnectButton?
+    private let connectionsButton = UIButton(type: .custom)
+    private let audienceButton = UIButton(type: .custom)
+
+    init(accountToken: String? = nil) {
+        self.accountToken = accountToken
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -670,32 +678,38 @@ final class OtherProfileViewController: BaseViewController {
         scrollView.addSubview(contentView)
         contentView.translatesAutoresizingMaskIntoConstraints = false
 
-        let headerBackground = UIImageView(image: UIImage(named: "profile_header_background"))
+        if let accountToken {
+            profile = AppState.shared.riderProfile(accountToken: accountToken)
+            creations = AppState.shared.riderCreations(accountToken: accountToken)
+        }
+        let displayProfile = profile
+        let displayName = displayProfile?.displayAlias ?? "Nolly"
+        let displayBio = (displayProfile?.bioText.isEmpty == false ? displayProfile?.bioText : nil) ?? defaultRiderBio
+
+        let headerBackground = UIImageView(image: appVisualImage(reference: displayProfile?.backgroundAsset, fallback: "profile_header_background"))
         headerBackground.contentMode = .scaleAspectFill
         headerBackground.clipsToBounds = true
         let headerGradient = ProfileHeaderGradientView()
         let profileIdentityView = UIView()
-        let avatar = UIImageView(image: UIImage(named: "nolly_avatar"))
+        let avatar = UIImageView(image: appVisualImage(reference: displayProfile?.avatarAsset, fallback: "nolly_avatar"))
         avatar.contentMode = .scaleAspectFill
         avatar.layer.cornerRadius = 44
         avatar.clipsToBounds = true
-        let name = titleLabel("Nolly", size: 24)
-        let stats = makeStatsView()
-        let bio = bodyLabel("Dedicated to turning stock rides into\nhigh-performance, custom creations.", size: 16, color: .white, lines: 2)
+        let name = titleLabel(displayName, size: 24)
+        let stats = makeStatsView(
+            outboundCount: displayProfile?.outboundConnectionCount ?? 12,
+            inboundCount: displayProfile?.inboundConnectionCount ?? 123
+        )
+        let bio = bodyLabel(displayBio, size: 16, color: .white, lines: 2)
         let actionBar = otherProfileActionBar()
         let works = titleLabel("Works", size: 16)
         let worksIndicator = UIImageView(image: UIImage(named: "category_indicator"))
         worksIndicator.contentMode = .scaleAspectFit
-        let entry = FeedEntryCardView(
-            imageName: "works_first_cover",
-            author: "Nolly",
-            caption: "When performance meets luxury – the ultimate car upgrade. 🔧✨",
-            acclaimCount: 123
-        ) { [weak self] in
-            self?.openEntryDetail()
-        }
+        let creationsStack = UIStackView()
+        creationsStack.axis = .vertical
+        creationsStack.spacing = 16
 
-        [headerBackground, headerGradient, profileIdentityView, stats, bio, actionBar, works, worksIndicator, entry].forEach {
+        [headerBackground, headerGradient, profileIdentityView, stats, bio, actionBar, works, worksIndicator, creationsStack].forEach {
             contentView.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -748,33 +762,53 @@ final class OtherProfileViewController: BaseViewController {
             worksIndicator.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 4),
             worksIndicator.widthAnchor.constraint(equalToConstant: 78),
             worksIndicator.heightAnchor.constraint(equalToConstant: 9),
-            entry.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
-            entry.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
-            entry.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 20),
-            entry.heightAnchor.constraint(equalToConstant: 326),
-            entry.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+            creationsStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            creationsStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            creationsStack.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 20),
+            creationsStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
         ])
+
+        if creations.isEmpty {
+            let emptyView = ProfileCreationsEmptyView()
+            creationsStack.addArrangedSubview(emptyView)
+            emptyView.heightAnchor.constraint(equalToConstant: 180).isActive = true
+        } else {
+            creations.forEach { creation in
+                let card = FeedEntryCardView(
+                    imageName: creation.imageResource,
+                    author: creation.displayAlias,
+                    caption: creation.copyText,
+                    acclaimCount: creation.acclaimCount
+                ) { [weak self] in
+                    self?.openEntryDetail()
+                }
+                creationsStack.addArrangedSubview(card)
+                card.heightAnchor.constraint(equalToConstant: 326).isActive = true
+            }
+        }
+        if let accountToken {
+            connectButton?.isSelected = AppState.shared.hasOutboundPeer(accountToken: accountToken)
+        }
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
-    private func makeStatsView() -> UIStackView {
+    private func makeStatsView(outboundCount: Int, inboundCount: Int) -> UIStackView {
         let stack = UIStackView()
         stack.axis = .horizontal
         stack.spacing = 28
         stack.alignment = .center
 
-        let connections = statsButton(count: "12", label: "Following")
-        let audience = statsButton(count: "123", label: "Followers")
+        configureStatsButton(connectionsButton, count: "\(outboundCount)", label: "Following")
+        configureStatsButton(audienceButton, count: "\(inboundCount)", label: "Followers")
 
-        [connections, audience].forEach { stack.addArrangedSubview($0) }
+        [connectionsButton, audienceButton].forEach { stack.addArrangedSubview($0) }
         return stack
     }
 
-    private func statsButton(count: String, label: String) -> UIButton {
-        let button = UIButton(type: .custom)
+    private func configureStatsButton(_ button: UIButton, count: String, label: String) {
         let text = NSMutableAttributedString(
             string: "\(count) \(label)",
             attributes: [
@@ -784,13 +818,13 @@ final class OtherProfileViewController: BaseViewController {
         )
         text.addAttributes([.font: Theme.titleFont(16)], range: NSRange(location: 0, length: count.count))
         button.setAttributedTitle(text, for: .normal)
-        return button
     }
 
     private func otherProfileActionBar() -> UIView {
         let bar = UIView()
         let connect = OtherProfileConnectButton()
         connect.addTarget(self, action: #selector(connectTapped(_:)), for: .touchUpInside)
+        connectButton = connect
 
         let remark = UIButton(type: .custom)
         remark.backgroundColor = .white
@@ -822,7 +856,17 @@ final class OtherProfileViewController: BaseViewController {
     }
 
     @objc private func connectTapped(_ sender: OtherProfileConnectButton) {
-        sender.isSelected.toggle()
+        guard let accountToken else {
+            sender.isSelected.toggle()
+            return
+        }
+        runAfterCenterLoading { [weak self] in
+            sender.isSelected = AppState.shared.toggleOutboundPeer(accountToken: accountToken)
+            guard let self, let profile = AppState.shared.riderProfile(accountToken: accountToken) else { return }
+            self.profile = profile
+            self.configureStatsButton(self.connectionsButton, count: "\(profile.outboundConnectionCount)", label: "Following")
+            self.configureStatsButton(self.audienceButton, count: "\(profile.inboundConnectionCount)", label: "Followers")
+        }
     }
 
     @objc private func openDialog() {
