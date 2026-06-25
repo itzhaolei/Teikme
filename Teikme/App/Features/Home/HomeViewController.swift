@@ -5,10 +5,20 @@ final class HomeViewController: BaseViewController {
     private let content = UIView()
     private let categoryContent = UIView()
     private var categoryCard: UIView?
+    private var selectedCategoryIndex = 0
 
     override func viewDidLoad() {
         super.viewDidLoad()
         build()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        refreshCategoryContent(for: selectedCategoryIndex)
     }
 
     private func build() {
@@ -70,9 +80,14 @@ final class HomeViewController: BaseViewController {
             categoryContent.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 20),
             categoryContent.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
             categoryContent.topAnchor.constraint(equalTo: categories.bottomAnchor, constant: 12),
-            categoryContent.heightAnchor.constraint(equalToConstant: 326),
             categoryContent.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -112)
         ])
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(riderEntriesDidChange),
+            name: .riderEntriesDidChange,
+            object: nil
+        )
         refreshCategoryContent(for: 0)
     }
 
@@ -173,23 +188,39 @@ final class HomeViewController: BaseViewController {
     }
 
     private func refreshCategoryContent(for index: Int) {
+        selectedCategoryIndex = index
         categoryCard?.removeFromSuperview()
-        let categories = [
-            ("trends_cell_main_image", "Nolly", "When performance meets luxury – the ultimate car upgrade. 🔧✨", 123),
-            ("rider_scene_clean", "Appearance", "Shape, paint and stance — make it yours.", 86),
-            ("bike_detail", "Interior", "Every detail is tuned for the rider.", 54)
-        ]
-        let category = categories[index]
-        let card = entryCard(imageName: category.0, author: category.1, caption: category.2, acclaimCount: category.3)
-        categoryContent.addSubview(card)
-        card.translatesAutoresizingMaskIntoConstraints = false
+        let typeKeys = ["Performance", "Appearance", "Interior"]
+        let entries = AppState.shared.publicEntries(typeKey: typeKeys[index])
+        let stack = UIStackView()
+        stack.axis = .vertical
+        stack.spacing = 16
+        categoryContent.addSubview(stack)
+        stack.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            card.leadingAnchor.constraint(equalTo: categoryContent.leadingAnchor),
-            card.trailingAnchor.constraint(equalTo: categoryContent.trailingAnchor),
-            card.topAnchor.constraint(equalTo: categoryContent.topAnchor),
-            card.bottomAnchor.constraint(equalTo: categoryContent.bottomAnchor)
+            stack.leadingAnchor.constraint(equalTo: categoryContent.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: categoryContent.trailingAnchor),
+            stack.topAnchor.constraint(equalTo: categoryContent.topAnchor),
+            stack.bottomAnchor.constraint(equalTo: categoryContent.bottomAnchor)
         ])
-        categoryCard = card
+
+        if entries.isEmpty {
+            let empty = emptyCategoryView()
+            stack.addArrangedSubview(empty)
+            empty.heightAnchor.constraint(equalToConstant: 180).isActive = true
+        } else {
+            entries.forEach { entry in
+                let card = entryCard(
+                    imageName: entry.imageResource,
+                    author: entry.displayAlias,
+                    caption: entry.copyText,
+                    acclaimCount: entry.acclaimCount
+                )
+                stack.addArrangedSubview(card)
+                card.heightAnchor.constraint(equalToConstant: 326).isActive = true
+            }
+        }
+        categoryCard = stack
     }
 
     private func entryCard(imageName: String, author: String, caption: String, acclaimCount: Int) -> UIView {
@@ -212,6 +243,40 @@ final class HomeViewController: BaseViewController {
             label.centerYAnchor.constraint(equalTo: card.centerYAnchor)
         ])
         return card
+    }
+
+    private func emptyCategoryView() -> UIView {
+        let view = UIView()
+        view.backgroundColor = UIColor.black.withAlphaComponent(0.18)
+        view.layer.cornerRadius = 4
+
+        let icon = UIImageView(image: UIImage(systemName: "sparkles.rectangle.stack"))
+        icon.tintColor = UIColor.white.withAlphaComponent(0.45)
+        icon.contentMode = .scaleAspectFit
+
+        let text = bodyLabel("No public entries yet. Create one to show it here.", size: 14, color: UIColor.white.withAlphaComponent(0.72), lines: 0)
+        text.textAlignment = .center
+
+        let stack = UIStackView(arrangedSubviews: [icon, text])
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 14
+
+        view.addSubview(stack)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            icon.widthAnchor.constraint(equalToConstant: 42),
+            icon.heightAnchor.constraint(equalToConstant: 42),
+            stack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            stack.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 24),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -24)
+        ])
+        return view
+    }
+
+    @objc private func riderEntriesDidChange() {
+        refreshCategoryContent(for: selectedCategoryIndex)
     }
 
     @objc private func openAI() { UIApplication.shared.topNavigationController?.pushViewController(AIIntroViewController(), animated: true) }

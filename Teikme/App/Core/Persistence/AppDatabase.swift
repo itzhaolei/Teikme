@@ -21,6 +21,14 @@ struct RiderCreationSnapshot {
     let acclaimCount: Int
 }
 
+struct RiderEntrySnapshot {
+    let imageResource: String
+    let displayAlias: String
+    let copyText: String
+    let typeKey: String
+    let acclaimCount: Int
+}
+
 @MainActor
 final class AppDatabase {
     static let shared = AppDatabase()
@@ -440,6 +448,92 @@ final class AppDatabase {
             try db.create(index: "idx_rider_restriction_target", on: "rider_restriction", columns: ["target_account_token", "state"])
         }
 
+        migrator.registerMigration("create public rider entry stream") { db in
+            try db.create(table: "rider_entry", ifNotExists: true) { table in
+                table.autoIncrementedPrimaryKey("id")
+                table.column("entry_token", .text).notNull().unique()
+                table.column("account_token", .text).notNull()
+                    .references("rider_account", column: "account_token", onDelete: .cascade)
+                table.column("image_resource", .text).notNull()
+                table.column("type_key", .text).notNull()
+                table.column("copy_text", .text).notNull()
+                table.column("acclaim_count", .integer).notNull().defaults(to: 0)
+                table.column("state", .text).notNull().defaults(to: "active")
+                table.column("created_at", .datetime).notNull()
+                table.column("updated_at", .datetime).notNull()
+            }
+
+            try db.create(index: "idx_rider_entry_type", on: "rider_entry", columns: ["type_key", "state", "created_at"])
+            try db.create(index: "idx_rider_entry_account", on: "rider_entry", columns: ["account_token", "created_at"])
+
+            let imageResources = [
+                "bmw_s1000rr_red_sunset.jpg",
+                "ducati_v4_italian.jpg",
+                "yamaha_r1_blue.jpg",
+                "streetfighter_night_city.jpg",
+                "cruiser_dark_rain.jpg",
+                "cfmoto_sr_purple_bamboo.jpg",
+                "yamaha_cruiser_white.jpg",
+                "benelli_752s_dark_studio.webp",
+                "bimota_silver_gold.jpg",
+                "ducati_streetfighter_dark.jpg",
+                "yamaha_r1_garage.jpg",
+                "cruiser_desert_red.jpg"
+            ]
+            let copies = [
+                "Track-focused tuning with sharper throttle response, lighter wheels, and cleaner braking confidence.",
+                "A sculpted body kit, deep paint tone, and refined stance bring the whole build together.",
+                "Soft ambient lighting, premium trim, and a cleaner cockpit turn every ride into a luxury cabin.",
+                "Forged rims, carbon accents, and a tighter setup make this machine feel ready for the next sprint.",
+                "Gloss black details, smoked lights, and a low aggressive profile without losing the premium feel.",
+                "Warm interior accents and smoother surfaces make the build feel calm, expensive, and road-ready.",
+                "Sharper aero pieces and performance tires give the bike a more planted, high-speed personality.",
+                "A bold color balance with subtle chrome touches keeps the custom look elegant instead of loud.",
+                "Cabin-inspired detailing, stitched texture, and cleaner controls make the rider space feel upgraded.",
+                "A stronger road presence with tuned suspension, lighter parts, and a confident exhaust note.",
+                "Fresh side panels, precise lighting, and a luxury finish that still feels fast.",
+                "Premium seat texture, tidy dashboard details, and soft glow lighting for night rides."
+            ]
+            let types = ["Performance", "Appearance", "Interior"]
+            let counts = [3, 2, 1, 3, 2, 1, 2, 3]
+            let now = Date()
+            var runningIndex = 0
+
+            for accountIndex in 0..<8 {
+                let accountToken = String(format: "seed-rider-%03d", accountIndex + 1)
+                for itemIndex in 0..<counts[accountIndex] {
+                    let typeKey = types[(accountIndex + itemIndex) % types.count]
+                    let createdAt = now.addingTimeInterval(TimeInterval(-(accountIndex * 9_600 + itemIndex * 2_400)))
+                    try db.execute(
+                        sql: """
+                        INSERT OR IGNORE INTO rider_entry (
+                            entry_token,
+                            account_token,
+                            image_resource,
+                            type_key,
+                            copy_text,
+                            acclaim_count,
+                            state,
+                            created_at,
+                            updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?)
+                        """,
+                        arguments: [
+                            "seed-entry-\(accountToken)-\(itemIndex + 1)",
+                            accountToken,
+                            imageResources[runningIndex % imageResources.count],
+                            typeKey,
+                            copies[runningIndex % copies.count],
+                            24 + ((accountIndex + 2) * (itemIndex + 5) * 9) % 460,
+                            createdAt,
+                            now
+                        ]
+                    )
+                    runningIndex += 1
+                }
+            }
+        }
+
         return migrator
     }
 
@@ -826,6 +920,81 @@ final class AppDatabase {
                 )
             }
         }) ?? []
+    }
+
+    func publicRiderEntries(typeKey: String) -> [RiderEntrySnapshot] {
+        (try? writer.read { db in
+            try Row.fetchAll(
+                db,
+                sql: """
+                SELECT e.image_resource,
+                       a.display_alias,
+                       e.copy_text,
+                       e.type_key,
+                       e.acclaim_count
+                FROM rider_entry e
+                JOIN rider_account a ON a.account_token = e.account_token
+                WHERE e.type_key = ?
+                  AND e.state = 'active'
+                  AND a.status = 'active'
+                ORDER BY e.created_at DESC
+                """,
+                arguments: [typeKey]
+            ).map {
+                RiderEntrySnapshot(
+                    imageResource: $0["image_resource"],
+                    displayAlias: $0["display_alias"],
+                    copyText: $0["copy_text"],
+                    typeKey: $0["type_key"],
+                    acclaimCount: $0["acclaim_count"]
+                )
+            }
+        }) ?? []
+    }
+
+    @discardableResult
+    func addPublicRiderEntry(
+        imageResource: String,
+        typeKey: String,
+        copyText: String
+    ) -> Bool {
+        let trimmedCopy = copyText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedCopy.isEmpty else { return false }
+
+        do {
+            try writer.write { db in
+                guard let accountToken = try activeAccountToken(db) else { return }
+                let now = Date()
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_entry (
+                        entry_token,
+                        account_token,
+                        image_resource,
+                        type_key,
+                        copy_text,
+                        acclaim_count,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, ?, ?, 0, 'active', ?, ?)
+                    """,
+                    arguments: [
+                        UUID().uuidString,
+                        accountToken,
+                        imageResource,
+                        typeKey,
+                        trimmedCopy,
+                        now,
+                        now
+                    ]
+                )
+            }
+            return true
+        } catch {
+            assertionFailure("Unable to add rider entry: \(error)")
+            return false
+        }
     }
 
     @discardableResult

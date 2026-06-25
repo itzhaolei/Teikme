@@ -1,11 +1,32 @@
 import UIKit
 
-private func imageFromResource(_ name: String) -> UIImage? {
-    if let image = UIImage(named: name) {
+private let riderMediaFolderName = "rider_media"
+
+func appVisualImage(reference: String?, fallback: String) -> UIImage? {
+    guard let reference, !reference.isEmpty else {
+        return UIImage(named: fallback)
+    }
+
+    if reference.hasPrefix("\(riderMediaFolderName)/"),
+       let supportURL = try? FileManager.default.url(
+        for: .applicationSupportDirectory,
+        in: .userDomainMask,
+        appropriateFor: nil,
+        create: true
+       ) {
+        let fileURL = supportURL
+            .appendingPathComponent("Teikme", isDirectory: true)
+            .appendingPathComponent(reference)
+        if let image = UIImage(contentsOfFile: fileURL.path) {
+            return image
+        }
+    }
+
+    if let image = UIImage(named: reference) {
         return image
     }
 
-    let url = URL(fileURLWithPath: name)
+    let url = URL(fileURLWithPath: reference)
     let resourceName = url.deletingPathExtension().lastPathComponent
     let resourceExtension = url.pathExtension
     if !resourceExtension.isEmpty,
@@ -14,7 +35,46 @@ private func imageFromResource(_ name: String) -> UIImage? {
         return image
     }
 
-    return nil
+    return UIImage(named: fallback)
+}
+
+func storeAppVisual(_ image: UIImage, prefix: String) -> String? {
+    let maximumSide: CGFloat = 1_400
+    let sourceSize = image.size
+    let scale = min(1, maximumSide / max(sourceSize.width, sourceSize.height))
+    let outputImage: UIImage
+
+    if scale < 1 {
+        let targetSize = CGSize(width: sourceSize.width * scale, height: sourceSize.height * scale)
+        let renderer = UIGraphicsImageRenderer(size: targetSize)
+        outputImage = renderer.image { _ in
+            image.draw(in: CGRect(origin: .zero, size: targetSize))
+        }
+    } else {
+        outputImage = image
+    }
+
+    guard let data = outputImage.jpegData(compressionQuality: 0.86),
+          let supportURL = try? FileManager.default.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+          ) else {
+        return nil
+    }
+
+    do {
+        let folderURL = supportURL
+            .appendingPathComponent("Teikme", isDirectory: true)
+            .appendingPathComponent(riderMediaFolderName, isDirectory: true)
+        try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)
+        let fileName = "\(prefix)_\(UUID().uuidString).jpg"
+        try data.write(to: folderURL.appendingPathComponent(fileName), options: .atomic)
+        return "\(riderMediaFolderName)/\(fileName)"
+    } catch {
+        return nil
+    }
 }
 
 final class GradientBackgroundView: UIView {
@@ -145,7 +205,7 @@ final class FeedEntryCardView: UIControl {
         clipsToBounds = true
         addTarget(self, action: #selector(cardTapped), for: .touchUpInside)
 
-        imageView.image = imageFromResource(imageName)
+        imageView.image = appVisualImage(reference: imageName, fallback: "trends_cell_main_image")
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
 

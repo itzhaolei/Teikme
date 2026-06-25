@@ -1,68 +1,13 @@
 import UIKit
 
 private let defaultRiderBio = "Dedicated to turning stock rides into\nhigh-performance, custom creations."
-private let riderMediaFolderName = "rider_media"
 
 private func riderVisualImage(reference: String?, fallback: String) -> UIImage? {
-    guard let reference, !reference.isEmpty else {
-        return UIImage(named: fallback)
-    }
-
-    if reference.hasPrefix("\(riderMediaFolderName)/"),
-       let supportURL = try? FileManager.default.url(
-        for: .applicationSupportDirectory,
-        in: .userDomainMask,
-        appropriateFor: nil,
-        create: true
-       ) {
-        let fileURL = supportURL
-            .appendingPathComponent("Teikme", isDirectory: true)
-            .appendingPathComponent(reference)
-        if let image = UIImage(contentsOfFile: fileURL.path) {
-            return image
-        }
-    }
-
-    return UIImage(named: reference) ?? UIImage(named: fallback)
+    appVisualImage(reference: reference, fallback: fallback)
 }
 
 private func storeRiderVisual(_ image: UIImage, prefix: String) -> String? {
-    let maximumSide: CGFloat = 1_400
-    let sourceSize = image.size
-    let scale = min(1, maximumSide / max(sourceSize.width, sourceSize.height))
-    let outputImage: UIImage
-
-    if scale < 1 {
-        let targetSize = CGSize(width: sourceSize.width * scale, height: sourceSize.height * scale)
-        let renderer = UIGraphicsImageRenderer(size: targetSize)
-        outputImage = renderer.image { _ in
-            image.draw(in: CGRect(origin: .zero, size: targetSize))
-        }
-    } else {
-        outputImage = image
-    }
-
-    guard let data = outputImage.jpegData(compressionQuality: 0.86),
-          let supportURL = try? FileManager.default.url(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask,
-            appropriateFor: nil,
-            create: true
-          ) else {
-        return nil
-    }
-
-    do {
-        let folderURL = supportURL
-            .appendingPathComponent("Teikme", isDirectory: true)
-            .appendingPathComponent(riderMediaFolderName, isDirectory: true)
-        try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)
-        let fileName = "\(prefix)_\(UUID().uuidString).jpg"
-        try data.write(to: folderURL.appendingPathComponent(fileName), options: .atomic)
-        return "\(riderMediaFolderName)/\(fileName)"
-    } catch {
-        return nil
-    }
+    storeAppVisual(image, prefix: prefix)
 }
 
 final class ProfileViewController: BaseViewController {

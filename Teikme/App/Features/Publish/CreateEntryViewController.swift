@@ -1,10 +1,14 @@
 import UIKit
 
-final class CreateEntryViewController: BaseViewController {
+final class CreateEntryViewController: BaseViewController, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
     private var uploadTile: UIView?
-    private var selectedCategory = "Appearance"
+    private let uploadPreview = UIImageView()
+    private let uploadPlus = PlusMarkView()
+    private var selectedCategory = "Performance"
     private var categoryButtons: [UIButton] = []
     private var entryCopyInput: PlaceholderTextView?
+    private var selectedCoverImage: UIImage?
+    private var selectedCoverReference: String?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -24,18 +28,23 @@ final class CreateEntryViewController: BaseViewController {
         upload.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(selectLocalImage)))
         upload.isUserInteractionEnabled = true
         uploadTile = upload
+        uploadPreview.contentMode = .scaleAspectFill
+        uploadPreview.clipsToBounds = true
+        uploadPreview.layer.cornerRadius = 6
+        uploadPreview.isHidden = true
         let uploadStroke = UIView()
         uploadStroke.isUserInteractionEnabled = false
         uploadStroke.layer.borderWidth = 1.2
         uploadStroke.layer.borderColor = UIColor.black.withAlphaComponent(0.38).cgColor
         uploadStroke.layer.cornerRadius = 3
-        let plus = PlusMarkView()
-        plus.backgroundColor = .clear
-        plus.lineWidth = 3
+        uploadPlus.backgroundColor = .clear
+        uploadPlus.lineWidth = 3
+        upload.addSubview(uploadPreview)
         upload.addSubview(uploadStroke)
-        upload.addSubview(plus)
+        upload.addSubview(uploadPlus)
+        uploadPreview.translatesAutoresizingMaskIntoConstraints = false
         uploadStroke.translatesAutoresizingMaskIntoConstraints = false
-        plus.translatesAutoresizingMaskIntoConstraints = false
+        uploadPlus.translatesAutoresizingMaskIntoConstraints = false
 
         let copyTitle = bodyLabel("copywriter", size: 15, color: .white)
         copyTitle.font = Theme.titleFont(15)
@@ -47,10 +56,10 @@ final class CreateEntryViewController: BaseViewController {
         entryCopyInput = text
         let typeTitle = bodyLabel("Modification Types", size: 15, color: .white)
         typeTitle.font = Theme.titleFont(15)
-        let appearance = typeChip("Appearance", selected: true)
-        let performance = typeChip("Performance", selected: false)
+        let performance = typeChip("Performance", selected: true)
+        let appearance = typeChip("Appearance", selected: false)
         let interior = typeChip("Interior", selected: false)
-        categoryButtons = [appearance, performance, interior]
+        categoryButtons = [performance, appearance, interior]
         let typeWrap = WrappingChipView(horizontalSpacing: 15, verticalSpacing: 16, itemHeight: 42)
         categoryButtons.forEach { typeWrap.addChip($0) }
         let publishAction = UIButton(type: .system)
@@ -76,14 +85,18 @@ final class CreateEntryViewController: BaseViewController {
             upload.topAnchor.constraint(equalTo: view.topAnchor, constant: 120),
             upload.widthAnchor.constraint(equalToConstant: 136),
             upload.heightAnchor.constraint(equalToConstant: 136),
+            uploadPreview.leadingAnchor.constraint(equalTo: upload.leadingAnchor),
+            uploadPreview.trailingAnchor.constraint(equalTo: upload.trailingAnchor),
+            uploadPreview.topAnchor.constraint(equalTo: upload.topAnchor),
+            uploadPreview.bottomAnchor.constraint(equalTo: upload.bottomAnchor),
             uploadStroke.leadingAnchor.constraint(equalTo: upload.leadingAnchor, constant: 4),
             uploadStroke.trailingAnchor.constraint(equalTo: upload.trailingAnchor, constant: -4),
             uploadStroke.topAnchor.constraint(equalTo: upload.topAnchor, constant: 4),
             uploadStroke.bottomAnchor.constraint(equalTo: upload.bottomAnchor, constant: -4),
-            plus.centerXAnchor.constraint(equalTo: upload.centerXAnchor),
-            plus.centerYAnchor.constraint(equalTo: upload.centerYAnchor),
-            plus.widthAnchor.constraint(equalToConstant: 38),
-            plus.heightAnchor.constraint(equalToConstant: 38),
+            uploadPlus.centerXAnchor.constraint(equalTo: upload.centerXAnchor),
+            uploadPlus.centerYAnchor.constraint(equalTo: upload.centerYAnchor),
+            uploadPlus.widthAnchor.constraint(equalToConstant: 38),
+            uploadPlus.heightAnchor.constraint(equalToConstant: 38),
             copyTitle.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             copyTitle.topAnchor.constraint(equalTo: upload.bottomAnchor, constant: 25),
             text.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
@@ -122,8 +135,16 @@ final class CreateEntryViewController: BaseViewController {
     }
 
     @objc private func selectLocalImage() {
-        uploadTile?.backgroundColor = UIColor.white.withAlphaComponent(0.9)
-        presentInfo(title: "Image Selected", copy: "A Teikme gallery image is attached to this local post.")
+        view.endEditing(true)
+        let sheet = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+        sheet.addAction(UIAlertAction(title: "相册", style: .default) { [weak self] _ in
+            self?.presentPicker(sourceType: .photoLibrary)
+        })
+        sheet.addAction(UIAlertAction(title: "相机", style: .default) { [weak self] _ in
+            self?.presentPicker(sourceType: .camera)
+        })
+        sheet.addAction(UIAlertAction(title: "取消", style: .cancel))
+        present(sheet, animated: true)
     }
 
     @objc private func selectCategory(_ sender: UIButton) {
@@ -137,12 +158,56 @@ final class CreateEntryViewController: BaseViewController {
 
     @objc private func done() {
         let caption = entryCopyInput?.effectiveText(default: "Shared a new \(selectedCategory.lowercased()) update.") ?? "Shared a new \(selectedCategory.lowercased()) update."
-        AppState.shared.localEntries = AppState.shared.localEntries + ["\(selectedCategory): \(caption)"]
-        let alert = UIAlertController(title: "Post Saved", message: "Your post was added locally to this device.", preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in
+        runAfterCenterLoading { [weak self] in
+            guard let self else { return }
+            let imageResource: String
+            if let selectedCoverImage = self.selectedCoverImage {
+                imageResource = storeAppVisual(selectedCoverImage, prefix: "entry_cover") ?? "trends_cell_main_image"
+            } else {
+                imageResource = self.selectedCoverReference ?? "trends_cell_main_image"
+            }
+            let saved = AppState.shared.addPublicEntry(
+                imageResource: imageResource,
+                typeKey: self.selectedCategory,
+                copyText: caption
+            )
+            guard saved else {
+                self.presentInfo(title: "", copy: "Save failed. Please try again.")
+                return
+            }
             UIApplication.shared.topNavigationController?.popViewController(animated: true)
-        })
-        present(alert, animated: true)
+        }
+    }
+
+    private func presentPicker(sourceType: UIImagePickerController.SourceType) {
+        guard UIImagePickerController.isSourceTypeAvailable(sourceType) else {
+            presentInfo(title: "", copy: "Camera is not available.")
+            return
+        }
+        let picker = UIImagePickerController()
+        picker.sourceType = sourceType
+        picker.allowsEditing = true
+        picker.delegate = self
+        present(picker, animated: true)
+    }
+
+    func imagePickerController(
+        _ picker: UIImagePickerController,
+        didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
+    ) {
+        let image = (info[.editedImage] as? UIImage) ?? (info[.originalImage] as? UIImage)
+        picker.dismiss(animated: true) { [weak self] in
+            guard let self, let image else { return }
+            self.selectedCoverImage = image
+            self.selectedCoverReference = nil
+            self.uploadPreview.image = image
+            self.uploadPreview.isHidden = false
+            self.uploadPlus.isHidden = true
+        }
+    }
+
+    func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+        picker.dismiss(animated: true)
     }
 }
 

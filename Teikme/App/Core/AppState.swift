@@ -2,6 +2,7 @@ import Foundation
 
 extension Notification.Name {
     static let riderCreationsDidChange = Notification.Name("teikme.riderCreationsDidChange")
+    static let riderEntriesDidChange = Notification.Name("teikme.riderEntriesDidChange")
 }
 
 @MainActor
@@ -52,6 +53,10 @@ final class AppState {
 
     var riderCreations: [RiderCreationSnapshot] {
         AppDatabase.shared.currentRiderCreations()
+    }
+
+    func publicEntries(typeKey: String) -> [RiderEntrySnapshot] {
+        AppDatabase.shared.publicRiderEntries(typeKey: typeKey)
     }
 
     var restrictedMembers: [String] {
@@ -127,6 +132,23 @@ final class AppState {
         )
         if saved {
             NotificationCenter.default.post(name: .riderCreationsDidChange, object: nil)
+        }
+        return saved
+    }
+
+    @discardableResult
+    func addPublicEntry(
+        imageResource: String,
+        typeKey: String,
+        copyText: String
+    ) -> Bool {
+        let saved = AppDatabase.shared.addPublicRiderEntry(
+            imageResource: imageResource,
+            typeKey: typeKey,
+            copyText: copyText
+        )
+        if saved {
+            NotificationCenter.default.post(name: .riderEntriesDidChange, object: nil)
         }
         return saved
     }
