@@ -97,8 +97,7 @@ final class CreateSheetViewController: UIViewController {
         button.backgroundColor = filled ? Theme.orange : .white
         button.tintColor = .black
         button.layer.cornerRadius = 5
-        button.layer.borderWidth = 2
-        button.layer.borderColor = filled ? Theme.orangeDark.cgColor : Theme.orange.cgColor
+        button.layer.borderWidth = 0
         button.layer.shadowColor = UIColor.black.cgColor
         button.layer.shadowOpacity = filled ? 0.24 : 0.16
         button.layer.shadowRadius = filled ? 8 : 5
