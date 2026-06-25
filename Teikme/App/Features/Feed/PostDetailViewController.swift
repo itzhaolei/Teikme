@@ -34,7 +34,7 @@ final class PostDetailViewController: BaseViewController {
         let like = SquareIconActionButton(imageName: "post_detail_like_icon", tintable: true)
         like.addTarget(self, action: #selector(likeTapped(_:)), for: .touchUpInside)
         let follow = FollowActionButton()
-        follow.addTarget(self, action: #selector(openOtherProfile), for: .touchUpInside)
+        follow.addTarget(self, action: #selector(followTapped(_:)), for: .touchUpInside)
         let comment = SquareIconActionButton(imageName: "post_detail_comment_icon")
         comment.addTarget(self, action: #selector(comments), for: .touchUpInside)
         [image, caption, like, follow, comment].forEach {
@@ -92,11 +92,11 @@ final class PostDetailViewController: BaseViewController {
         present(sheet, animated: true)
     }
 
-    @objc private func openOtherProfile() {
-        UIApplication.shared.topNavigationController?.pushViewController(OtherProfileViewController(), animated: true)
+    @objc private func likeTapped(_ sender: UIControl) {
+        sender.isSelected.toggle()
     }
 
-    @objc private func likeTapped(_ sender: UIControl) {
+    @objc private func followTapped(_ sender: UIControl) {
         sender.isSelected.toggle()
     }
 }
@@ -143,6 +143,15 @@ private final class SquareIconActionButton: UIControl {
 }
 
 private final class FollowActionButton: UIControl {
+    private let plus = PlusMarkView()
+    private let title = UILabel()
+
+    override var isSelected: Bool {
+        didSet {
+            updateState()
+        }
+    }
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = Theme.orange
@@ -153,11 +162,9 @@ private final class FollowActionButton: UIControl {
         innerStroke.layer.borderColor = UIColor.black.withAlphaComponent(0.6).cgColor
         innerStroke.layer.borderWidth = 1.3
 
-        let plus = PlusMarkView()
         plus.backgroundColor = .clear
         plus.lineWidth = 2
 
-        let title = UILabel()
         title.text = "Follow"
         title.textColor = .black
         title.font = Theme.titleFont(16)
@@ -179,10 +186,19 @@ private final class FollowActionButton: UIControl {
             title.centerXAnchor.constraint(equalTo: centerXAnchor, constant: 12),
             title.centerYAnchor.constraint(equalTo: centerYAnchor)
         ])
+        updateState()
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    private func updateState() {
+        backgroundColor = isSelected ? .white : Theme.orange
+        title.text = isSelected ? "Unfollow" : "Follow"
+        title.textColor = isSelected ? Theme.orange : .black
+        plus.isHidden = isSelected
+        plus.strokeColor = .black
     }
 }
 
