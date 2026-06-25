@@ -100,6 +100,8 @@
 		77985B222FED26C80027349B /* yamaha_mt09_volcanic_road.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 77985B1D2FED26C80027349B /* yamaha_mt09_volcanic_road.jpg */; };
 		77985B232FED26C80027349B /* honda_vfr_blue_mountain.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 77985B1E2FED26C80027349B /* honda_vfr_blue_mountain.jpg */; };
 		77985B242FED26C80027349B /* harley_sportster_beach_sunset.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 77985B1F2FED26C80027349B /* harley_sportster_beach_sunset.jpg */; };
+		77985B272FED276C0027349B /* cfmoto_sr_purple_bamboo.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 77985B252FED276C0027349B /* cfmoto_sr_purple_bamboo.jpg */; };
+		77985B282FED276C0027349B /* benelli_752s_dark_studio.webp in Resources */ = {isa = PBXBuildFile; fileRef = 77985B262FED276C0027349B /* benelli_752s_dark_studio.webp */; };
 		AA01000000000000000000C2 /* bimota_silver_gold.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AA01000000000000000000C1 /* bimota_silver_gold.jpg */; };
 		AA02000000000000000000C2 /* bmw_s1000rr_red_sunset.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AA02000000000000000000C1 /* bmw_s1000rr_red_sunset.jpg */; };
 		AA03000000000000000000C2 /* cruiser_city_sunset.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AA03000000000000000000C1 /* cruiser_city_sunset.jpg */; };
@@ -218,6 +220,8 @@
 		77985B1D2FED26C80027349B /* yamaha_mt09_volcanic_road.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = yamaha_mt09_volcanic_road.jpg; sourceTree = "<group>"; };
 		77985B1E2FED26C80027349B /* honda_vfr_blue_mountain.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = honda_vfr_blue_mountain.jpg; sourceTree = "<group>"; };
 		77985B1F2FED26C80027349B /* harley_sportster_beach_sunset.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = harley_sportster_beach_sunset.jpg; sourceTree = "<group>"; };
+		77985B252FED276C0027349B /* cfmoto_sr_purple_bamboo.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = cfmoto_sr_purple_bamboo.jpg; sourceTree = "<group>"; };
+		77985B262FED276C0027349B /* benelli_752s_dark_studio.webp */ = {isa = PBXFileReference; lastKnownFileType = file; path = "benelli_752s_dark_studio.webp"; sourceTree = "<group>"; };
 		AA01000000000000000000C1 /* bimota_silver_gold.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = bimota_silver_gold.jpg; sourceTree = "<group>"; };
 		AA02000000000000000000C1 /* bmw_s1000rr_red_sunset.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = bmw_s1000rr_red_sunset.jpg; sourceTree = "<group>"; };
 		AA03000000000000000000C1 /* cruiser_city_sunset.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = cruiser_city_sunset.jpg; sourceTree = "<group>"; };
@@ -565,6 +569,8 @@
 				AA06000000000000000000C1 /* cruiser_desert_red.jpg */,
 				AA07000000000000000000C1 /* ducati_streetfighter_dark.jpg */,
 				AA08000000000000000000C1 /* ducati_v4_italian.jpg */,
+				77985B252FED276C0027349B /* cfmoto_sr_purple_bamboo.jpg */,
+				77985B262FED276C0027349B /* benelli_752s_dark_studio.webp */,
 				AA09000000000000000000C1 /* streetfighter_night_city.jpg */,
 				AA10000000000000000000C1 /* yamaha_cruiser_teal.jpg */,
 				AA11000000000000000000C1 /* yamaha_cruiser_white.jpg */,
@@ -696,6 +702,8 @@
 				77985AC32FED205E0027349B /* real_couple_campus.jpg in Resources */,
 				77985AC42FED205E0027349B /* anime_girl_school_blackhair.jpg in Resources */,
 				77985AC52FED205E0027349B /* meme_crying_sunset.jpg in Resources */,
+				77985B272FED276C0027349B /* cfmoto_sr_purple_bamboo.jpg in Resources */,
+				77985B282FED276C0027349B /* benelli_752s_dark_studio.webp in Resources */,
 				77985AC62FED205E0027349B /* real_girl_hillside_denim.jpg in Resources */,
 				77985AC72FED205E0027349B /* meme_frog_angry.jpg in Resources */,
 				77985AC82FED205E0027349B /* real_girl_flowers_lens.jpg in Resources */,
