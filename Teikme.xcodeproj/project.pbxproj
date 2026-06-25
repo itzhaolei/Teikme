@@ -22,7 +22,6 @@
 		200000000000000000000102 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000002 /* AppState.swift */; };
 		200000000000000000000103 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000003 /* Theme.swift */; };
 		200000000000000000000104 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000004 /* Extensions.swift */; };
-		200000000000000000000125 /* CreditStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000025 /* CreditStore.swift */; };
 		200000000000000000000105 /* DialogLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000005 /* DialogLine.swift */; };
 		200000000000000000000106 /* BaseViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000006 /* BaseViewController.swift */; };
 		200000000000000000000107 /* BasicListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000007 /* BasicListViewController.swift */; };
@@ -47,6 +46,7 @@
 		20000000000000000000011A /* WalletViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000001A /* WalletViewController.swift */; };
 		20000000000000000000011B /* InsufficientBalanceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000001B /* InsufficientBalanceViewController.swift */; };
 		200000000000000000000122 /* ReportViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000020 /* ReportViewController.swift */; };
+		200000000000000000000125 /* CreditStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000025 /* CreditStore.swift */; };
 		77985AB12FED205E0027349B /* boy_cap_bench_street.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 77985A932FED205E0027349B /* boy_cap_bench_street.jpg */; };
 		77985AB22FED205E0027349B /* girl_cat_beanie_selfie.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 77985A942FED205E0027349B /* girl_cat_beanie_selfie.jpg */; };
 		77985AB32FED205E0027349B /* anime_girl_surprised.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 77985A952FED205E0027349B /* anime_girl_surprised.jpg */; };
@@ -103,6 +103,7 @@
 		77985B242FED26C80027349B /* harley_sportster_beach_sunset.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 77985B1F2FED26C80027349B /* harley_sportster_beach_sunset.jpg */; };
 		77985B272FED276C0027349B /* cfmoto_sr_purple_bamboo.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 77985B252FED276C0027349B /* cfmoto_sr_purple_bamboo.jpg */; };
 		77985B282FED276C0027349B /* benelli_752s_dark_studio.webp in Resources */ = {isa = PBXBuildFile; fileRef = 77985B262FED276C0027349B /* benelli_752s_dark_studio.webp */; };
+		77985B2B2FED3BD40027349B /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 77985B2A2FED3BD40027349B /* StoreKit.framework */; };
 		AA01000000000000000000C2 /* bimota_silver_gold.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AA01000000000000000000C1 /* bimota_silver_gold.jpg */; };
 		AA02000000000000000000C2 /* bmw_s1000rr_red_sunset.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AA02000000000000000000C1 /* bmw_s1000rr_red_sunset.jpg */; };
 		AA03000000000000000000C2 /* cruiser_city_sunset.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AA03000000000000000000C1 /* cruiser_city_sunset.jpg */; };
@@ -143,7 +144,6 @@
 		200000000000000000000002 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppState.swift; path = Teikme/App/Core/AppState.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000003 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Theme.swift; path = Teikme/App/Core/DesignSystem/Theme.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000004 /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Extensions.swift; path = Teikme/App/Core/Extensions.swift; sourceTree = SOURCE_ROOT; };
-		200000000000000000000025 /* CreditStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CreditStore.swift; path = Teikme/App/Core/CreditStore.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000005 /* DialogLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DialogLine.swift; path = Teikme/App/Core/Models/DialogLine.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000006 /* BaseViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BaseViewController.swift; path = Teikme/App/Core/UI/BaseViewController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000007 /* BasicListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BasicListViewController.swift; path = Teikme/App/Core/UI/BasicListViewController.swift; sourceTree = SOURCE_ROOT; };
@@ -168,6 +168,7 @@
 		20000000000000000000001A /* WalletViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WalletViewController.swift; path = Teikme/App/Features/Wallet/WalletViewController.swift; sourceTree = SOURCE_ROOT; };
 		20000000000000000000001B /* InsufficientBalanceViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = InsufficientBalanceViewController.swift; path = Teikme/App/Core/UI/InsufficientBalanceViewController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000020 /* ReportViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ReportViewController.swift; path = Teikme/App/Features/Feed/ReportViewController.swift; sourceTree = SOURCE_ROOT; };
+		200000000000000000000025 /* CreditStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CreditStore.swift; path = Teikme/App/Core/CreditStore.swift; sourceTree = SOURCE_ROOT; };
 		77985A932FED205E0027349B /* boy_cap_bench_street.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = boy_cap_bench_street.jpg; sourceTree = "<group>"; };
 		77985A942FED205E0027349B /* girl_cat_beanie_selfie.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = girl_cat_beanie_selfie.jpg; sourceTree = "<group>"; };
 		77985A952FED205E0027349B /* anime_girl_surprised.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = anime_girl_surprised.jpg; sourceTree = "<group>"; };
@@ -223,7 +224,8 @@
 		77985B1E2FED26C80027349B /* honda_vfr_blue_mountain.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = honda_vfr_blue_mountain.jpg; sourceTree = "<group>"; };
 		77985B1F2FED26C80027349B /* harley_sportster_beach_sunset.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = harley_sportster_beach_sunset.jpg; sourceTree = "<group>"; };
 		77985B252FED276C0027349B /* cfmoto_sr_purple_bamboo.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = cfmoto_sr_purple_bamboo.jpg; sourceTree = "<group>"; };
-		77985B262FED276C0027349B /* benelli_752s_dark_studio.webp */ = {isa = PBXFileReference; lastKnownFileType = file; path = "benelli_752s_dark_studio.webp"; sourceTree = "<group>"; };
+		77985B262FED276C0027349B /* benelli_752s_dark_studio.webp */ = {isa = PBXFileReference; lastKnownFileType = file; path = benelli_752s_dark_studio.webp; sourceTree = "<group>"; };
+		77985B2A2FED3BD40027349B /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		AA01000000000000000000C1 /* bimota_silver_gold.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = bimota_silver_gold.jpg; sourceTree = "<group>"; };
 		AA02000000000000000000C1 /* bmw_s1000rr_red_sunset.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = bmw_s1000rr_red_sunset.jpg; sourceTree = "<group>"; };
 		AA03000000000000000000C1 /* cruiser_city_sunset.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = cruiser_city_sunset.jpg; sourceTree = "<group>"; };
@@ -251,6 +253,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D00000000000000000000102 /* GRDB in Frameworks */,
+				77985B2B2FED3BD40027349B /* StoreKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -261,6 +264,7 @@
 			isa = PBXGroup;
 			children = (
 				100000000000000000000031 /* Teikme */,
+				77985B292FED3BD40027349B /* Frameworks */,
 				100000000000000000000032 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -559,6 +563,14 @@
 				77985B072FED26030027349B /* honda_cbr_sunset.webp */,
 			);
 			path = bg;
+			sourceTree = "<group>";
+		};
+		77985B292FED3BD40027349B /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				77985B2A2FED3BD40027349B /* StoreKit.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		AA00000000000000000000C1 /* Cars */ = {
