@@ -23,7 +23,7 @@ final class CreateSheetViewController: UIViewController {
         burst.contentMode = .scaleAspectFit
         let price = makeCreatePriceBadge()
         view.addSubview(burst)
-        create.addSubview(price)
+        view.addSubview(price)
         burst.translatesAutoresizingMaskIntoConstraints = false
         price.translatesAutoresizingMaskIntoConstraints = false
 
@@ -54,6 +54,7 @@ final class CreateSheetViewController: UIViewController {
             price.heightAnchor.constraint(equalToConstant: 36)
         ])
         view.bringSubviewToFront(stack)
+        view.bringSubviewToFront(price)
     }
 
     private enum PublishOptionKind {
