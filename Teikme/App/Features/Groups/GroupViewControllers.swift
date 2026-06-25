@@ -87,8 +87,8 @@ final class CreateGroupChatViewController: BaseViewController {
         NSLayoutConstraint.activate([
             decoration.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             decoration.topAnchor.constraint(equalTo: view.topAnchor),
-            decoration.widthAnchor.constraint(equalToConstant: 224),
-            decoration.heightAnchor.constraint(equalToConstant: 224),
+            decoration.widthAnchor.constraint(equalToConstant: 176),
+            decoration.heightAnchor.constraint(equalToConstant: 154),
 
             upload.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             upload.topAnchor.constraint(equalTo: view.topAnchor, constant: 123),
