@@ -631,6 +631,11 @@
 				TargetAttributes = {
 					100000000000000000000040 = {
 						CreatedOnToolsVersion = 26.5;
+						SystemCapabilities = {
+							com.apple.InAppPurchase = {
+								enabled = 1;
+							};
+						};
 					};
 				};
 			};
