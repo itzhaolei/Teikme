@@ -120,6 +120,7 @@ private final class SquareIconActionButton: UIControl {
         let renderingMode: UIImage.RenderingMode = tintable ? .alwaysTemplate : .alwaysOriginal
         icon.image = UIImage(named: imageName)?.withRenderingMode(renderingMode)
         icon.contentMode = .scaleAspectFit
+        icon.isUserInteractionEnabled = false
         addSubview(icon)
         icon.translatesAutoresizingMaskIntoConstraints = false
         updateTint()
@@ -164,10 +165,12 @@ private final class FollowActionButton: UIControl {
 
         plus.backgroundColor = .clear
         plus.lineWidth = 2
+        plus.isUserInteractionEnabled = false
 
         title.text = "Follow"
         title.textColor = .black
         title.font = Theme.titleFont(16)
+        title.isUserInteractionEnabled = false
 
         [innerStroke, plus, title].forEach {
             addSubview($0)
