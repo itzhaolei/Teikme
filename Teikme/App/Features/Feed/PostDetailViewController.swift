@@ -31,7 +31,8 @@ final class PostDetailViewController: BaseViewController {
         }
         authorView.translatesAutoresizingMaskIntoConstraints = false
         let caption = bodyLabel("When performance meets luxury – the ultimate car upgrade. 🔧✨ #CustomCars #CarEnthusiast", size: 16, color: .white, lines: 0)
-        let like = SquareIconActionButton(imageName: "post_detail_like_icon")
+        let like = SquareIconActionButton(imageName: "post_detail_like_icon", tintable: true)
+        like.addTarget(self, action: #selector(likeTapped(_:)), for: .touchUpInside)
         let follow = FollowActionButton()
         follow.addTarget(self, action: #selector(openOtherProfile), for: .touchUpInside)
         let comment = SquareIconActionButton(imageName: "post_detail_comment_icon")
@@ -94,18 +95,34 @@ final class PostDetailViewController: BaseViewController {
     @objc private func openOtherProfile() {
         UIApplication.shared.topNavigationController?.pushViewController(OtherProfileViewController(), animated: true)
     }
+
+    @objc private func likeTapped(_ sender: UIControl) {
+        sender.isSelected.toggle()
+    }
 }
 
 private final class SquareIconActionButton: UIControl {
-    init(imageName: String) {
+    private let icon = UIImageView()
+    private let tintable: Bool
+
+    override var isSelected: Bool {
+        didSet {
+            updateTint()
+        }
+    }
+
+    init(imageName: String, tintable: Bool = false) {
+        self.tintable = tintable
         super.init(frame: .zero)
         backgroundColor = .white
         layer.cornerRadius = 4
 
-        let icon = UIImageView(image: UIImage(named: imageName)?.withRenderingMode(.alwaysOriginal))
+        let renderingMode: UIImage.RenderingMode = tintable ? .alwaysTemplate : .alwaysOriginal
+        icon.image = UIImage(named: imageName)?.withRenderingMode(renderingMode)
         icon.contentMode = .scaleAspectFit
         addSubview(icon)
         icon.translatesAutoresizingMaskIntoConstraints = false
+        updateTint()
 
         NSLayoutConstraint.activate([
             icon.centerXAnchor.constraint(equalTo: centerXAnchor),
@@ -117,6 +134,11 @@ private final class SquareIconActionButton: UIControl {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    private func updateTint() {
+        guard tintable else { return }
+        icon.tintColor = isSelected ? Theme.orange : UIColor(red: 142 / 255, green: 142 / 255, blue: 142 / 255, alpha: 1)
     }
 }
 
