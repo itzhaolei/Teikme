@@ -20,7 +20,8 @@ final class CreateSheetViewController: UIViewController {
         create.addTarget(self, action: #selector(openAI), for: .touchUpInside)
 
         let burst = DottedBurstView()
-        let price = SlantedPriceBadgeView(price: "Preview")
+        let price = UIImageView(image: UIImage(named: "create_sheet_badge_background"))
+        price.contentMode = .scaleAspectFit
         view.addSubview(burst)
         create.addSubview(price)
         burst.translatesAutoresizingMaskIntoConstraints = false
@@ -49,8 +50,8 @@ final class CreateSheetViewController: UIViewController {
             burst.heightAnchor.constraint(equalToConstant: 160),
             price.topAnchor.constraint(equalTo: create.topAnchor, constant: -25),
             price.trailingAnchor.constraint(equalTo: create.trailingAnchor, constant: 24),
-            price.widthAnchor.constraint(equalToConstant: 112),
-            price.heightAnchor.constraint(equalToConstant: 44)
+            price.widthAnchor.constraint(equalToConstant: 114),
+            price.heightAnchor.constraint(equalToConstant: 36)
         ])
         view.bringSubviewToFront(stack)
     }
