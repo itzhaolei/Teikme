@@ -8,6 +8,7 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
     private var hasAgreed = false
     private lazy var emailInput = inputField("Enter email address")
     private lazy var passwordInput = inputField("Enter password")
+    private let visitorButton = UIButton(type: .system)
 
     override func viewDidLoad() {
         edgesForExtendedLayout = .all
@@ -29,6 +30,14 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
         form.spacing = 15
         view.addSubview(form)
         form.translatesAutoresizingMaskIntoConstraints = false
+
+        visitorButton.setTitle("游客模式", for: .normal)
+        visitorButton.setTitleColor(.white, for: .normal)
+        visitorButton.titleLabel?.font = Theme.titleFont(13)
+        visitorButton.contentHorizontalAlignment = .right
+        visitorButton.addTarget(self, action: #selector(visitorTapped), for: .touchUpInside)
+        view.addSubview(visitorButton)
+        visitorButton.translatesAutoresizingMaskIntoConstraints = false
 
         agreementButton.setImage(UIImage(systemName: "circle"), for: .normal)
         agreementButton.tintColor = .white
@@ -56,6 +65,10 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
             form.topAnchor.constraint(equalTo: view.topAnchor, constant: 140),
             emailInput.heightAnchor.constraint(equalToConstant: 50),
             passwordInput.heightAnchor.constraint(equalToConstant: 50),
+            visitorButton.trailingAnchor.constraint(equalTo: form.trailingAnchor),
+            visitorButton.topAnchor.constraint(equalTo: passwordInput.bottomAnchor, constant: 8),
+            visitorButton.heightAnchor.constraint(equalToConstant: 28),
+            visitorButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 88),
             agreementButton.widthAnchor.constraint(equalToConstant: 16),
             agreementButton.heightAnchor.constraint(equalToConstant: 16),
             agreementRow.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 27),
@@ -135,7 +148,16 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
             presentInfo(title: "Agreement Required", copy: "Please agree to the Terms of Service and Privacy Policy before login.")
             return
         }
-        AppState.shared.isLoggedIn = true
+        AppState.shared.activateSession()
+        resetRoot(to: UINavigationController(rootViewController: MainTabBarController()))
+    }
+
+    @objc private func visitorTapped() {
+        guard hasAgreed else {
+            presentInfo(title: "Agreement Required", copy: "Please agree to the Terms of Service and Privacy Policy before login.")
+            return
+        }
+        AppState.shared.activateSession()
         resetRoot(to: UINavigationController(rootViewController: MainTabBarController()))
     }
 }

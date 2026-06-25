@@ -16,6 +16,11 @@ final class AppState {
         set { defaults.set(newValue, forKey: "isLoggedIn") }
     }
 
+    var displayAlias: String {
+        ensureLocalPersona()
+        return defaults.string(forKey: "localDisplayAlias") ?? "Rider"
+    }
+
     var restrictedMembers: [String] {
         get { defaults.stringArray(forKey: "blockedUsers") ?? [] }
         set { defaults.set(newValue, forKey: "blockedUsers") }
@@ -55,11 +60,44 @@ final class AppState {
         reportedReasons = reportedReasons + ["\(member): \(reason)\(summary)"]
     }
 
+    func activateSession() {
+        ensureLocalPersona()
+        isLoggedIn = true
+    }
+
+    func endSession() {
+        isLoggedIn = false
+    }
+
     func clearAccountData() {
-        ["walletBalance", "blockedUsers", "reportedReasons", "localPosts", "localComments"].forEach {
+        [
+            "walletBalance",
+            "blockedUsers",
+            "reportedReasons",
+            "localPosts",
+            "localComments",
+            "localPersonaToken",
+            "localDisplayAlias"
+        ].forEach {
             defaults.removeObject(forKey: $0)
         }
         isLoggedIn = false
+    }
+
+    private func ensureLocalPersona() {
+        guard defaults.string(forKey: "localPersonaToken") == nil ||
+            defaults.string(forKey: "localDisplayAlias") == nil
+        else { return }
+
+        let token = UUID().uuidString
+        defaults.set(token, forKey: "localPersonaToken")
+        defaults.set(makeAlias(from: token), forKey: "localDisplayAlias")
+    }
+
+    private func makeAlias(from token: String) -> String {
+        let compact = token.replacingOccurrences(of: "-", with: "")
+        let suffix = String(compact.prefix(6)).uppercased()
+        return "Rider-\(suffix)"
     }
 
     private init() {}

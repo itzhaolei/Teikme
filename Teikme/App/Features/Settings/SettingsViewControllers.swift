@@ -73,7 +73,7 @@ final class SettingsViewController: BaseViewController {
             copy: "Are you sure you want to log out?",
             confirmTitle: "Confirm",
             onConfirm: { [weak self] in
-                AppState.shared.isLoggedIn = false
+                AppState.shared.endSession()
                 self?.resetRoot(to: UINavigationController(rootViewController: OnboardingViewController()))
             }
         ), animated: false)
@@ -86,9 +86,7 @@ final class SettingsViewController: BaseViewController {
             detailMessage: "Deleting the account will clear\nthe account data.",
             confirmTitle: "Confirm",
             onConfirm: { [weak self] in
-                AppState.shared.isLoggedIn = false
-                AppState.shared.walletBalance = 7890
-                AppState.shared.restrictedMembers = []
+                AppState.shared.clearAccountData()
                 self?.resetRoot(to: UINavigationController(rootViewController: OnboardingViewController()))
             }
         ), animated: false)

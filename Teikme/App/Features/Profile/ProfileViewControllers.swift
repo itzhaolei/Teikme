@@ -30,7 +30,7 @@ final class ProfileViewController: BaseViewController {
         avatar.contentMode = .scaleAspectFill
         avatar.layer.cornerRadius = 44
         avatar.clipsToBounds = true
-        let name = titleLabel("Cylith", size: 24)
+        let name = titleLabel(AppState.shared.displayAlias, size: 24)
         let stats = makeStatsView()
         let bio = bodyLabel("Dedicated to turning stock rides into\nhigh-performance, custom creations.", size: 16, color: .white, lines: 2)
         let wallet = walletCard()
