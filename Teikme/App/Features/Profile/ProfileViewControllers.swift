@@ -475,15 +475,15 @@ final class EditProfileViewController: BaseViewController, UIImagePickerControll
     private func presentVisualSourceSheet() {
         view.endEditing(true)
         let sheet = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+        sheet.addAction(UIAlertAction(title: "相册", style: .default) { [weak self] _ in
+            self?.presentPicker(sourceType: .photoLibrary)
+        })
         if UIImagePickerController.isSourceTypeAvailable(.camera) {
-            sheet.addAction(UIAlertAction(title: "Camera", style: .default) { [weak self] _ in
+            sheet.addAction(UIAlertAction(title: "相机", style: .default) { [weak self] _ in
                 self?.presentPicker(sourceType: .camera)
             })
         }
-        sheet.addAction(UIAlertAction(title: "Photo Library", style: .default) { [weak self] _ in
-            self?.presentPicker(sourceType: .photoLibrary)
-        })
-        sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        sheet.addAction(UIAlertAction(title: "取消", style: .cancel))
         if let popover = sheet.popoverPresentationController {
             popover.sourceView = selectedTarget == .avatar ? avatar : backgroundUpload
             popover.sourceRect = (selectedTarget == .avatar ? avatar : backgroundUpload).bounds
