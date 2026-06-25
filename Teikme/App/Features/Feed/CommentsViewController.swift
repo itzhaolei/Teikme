@@ -9,6 +9,7 @@ final class CommentsViewController: UIViewController {
     private let commentInput = UITextField()
     private let tableView = UITableView(frame: .zero, style: .plain)
     private var inputBottomConstraint: NSLayoutConstraint?
+    private var isKeyboardVisible = false
     private var comments: [Comment] = [
         Comment(name: "Brycen", message: "That’s a beast! 🔥 What mods did you go for?"),
         Comment(name: "Tom", message: "Clean and classy! Those rims are perfect.")
@@ -24,7 +25,7 @@ final class CommentsViewController: UIViewController {
         blur.alpha = 0.72
         view.addSubview(blur)
         blur.translatesAutoresizingMaskIntoConstraints = false
-        blur.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(close)))
+        blur.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(backgroundTapped)))
 
         let sheet = UIView()
         sheet.backgroundColor = .clear
@@ -65,12 +66,14 @@ final class CommentsViewController: UIViewController {
 
         sheet.addSubview(sheetBackground)
         sheetBackground.translatesAutoresizingMaskIntoConstraints = false
-        [handle, title, underline, tableView, input].forEach {
+        [handle, title, underline, tableView].forEach {
             sheet.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         view.addSubview(sheet)
+        view.addSubview(input)
         sheet.translatesAutoresizingMaskIntoConstraints = false
+        input.translatesAutoresizingMaskIntoConstraints = false
         inputBottomConstraint = input.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -(view.safeAreaInsets.bottom + 16))
 
         NSLayoutConstraint.activate([
@@ -177,6 +180,14 @@ final class CommentsViewController: UIViewController {
         dismiss(animated: true)
     }
 
+    @objc private func backgroundTapped() {
+        if isKeyboardVisible {
+            view.endEditing(true)
+        } else {
+            close()
+        }
+    }
+
     private func observeKeyboard() {
         NotificationCenter.default.addObserver(
             self,
@@ -196,10 +207,12 @@ final class CommentsViewController: UIViewController {
         guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
         let keyboardFrame = view.convert(frame, from: nil)
         let overlap = max(0, view.bounds.maxY - keyboardFrame.minY)
+        isKeyboardVisible = overlap > 0
         updateInputBottom(overlap > 0 ? -(overlap + 10) : -(view.safeAreaInsets.bottom + 16), notification: notification)
     }
 
     @objc private func keyboardWillHide(_ notification: Notification) {
+        isKeyboardVisible = false
         updateInputBottom(-(view.safeAreaInsets.bottom + 16), notification: notification)
     }
 
@@ -214,7 +227,9 @@ final class CommentsViewController: UIViewController {
     }
 
     @objc private func dismissKeyboard() {
-        view.endEditing(true)
+        if isKeyboardVisible {
+            view.endEditing(true)
+        }
     }
 }
 
@@ -234,6 +249,7 @@ extension CommentsViewController: UITableViewDataSource, UITableViewDelegate {
 extension CommentsViewController: UIGestureRecognizerDelegate {
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         guard let touchedView = touch.view else { return true }
+        guard isKeyboardVisible else { return false }
         return touchedView !== commentInput && !touchedView.isDescendant(of: commentInput)
     }
 }
