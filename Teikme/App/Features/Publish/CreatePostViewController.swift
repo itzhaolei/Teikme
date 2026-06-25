@@ -46,7 +46,7 @@ final class CreatePostViewController: BaseViewController {
         text.textContainerInset = UIEdgeInsets(top: 12, left: 6, bottom: 12, right: 6)
         postText = text
         let typeTitle = bodyLabel("Modification Types", size: 15, color: .white)
-        typeTitle.font = Theme.bodyFont(15, weight: .bold)
+        typeTitle.font = Theme.titleFont(15)
         let appearance = typeChip("Appearance", selected: true)
         let performance = typeChip("Performance", selected: false)
         let interior = typeChip("Interior", selected: false)
@@ -54,8 +54,7 @@ final class CreatePostViewController: BaseViewController {
         let post = UIButton(type: .system)
         post.backgroundColor = Theme.orange
         post.layer.cornerRadius = 4
-        post.layer.borderWidth = 2
-        post.layer.borderColor = Theme.orangeDark.cgColor
+        post.layer.borderWidth = 0
         post.setTitle("POST", for: .normal)
         post.setTitleColor(.black, for: .normal)
         post.titleLabel?.font = Theme.bodyFont(14, weight: .bold)
@@ -106,7 +105,7 @@ final class CreatePostViewController: BaseViewController {
             post.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 72),
             post.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -72),
             post.heightAnchor.constraint(equalToConstant: 50),
-            post.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -40),
+            post.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20),
             postInnerStroke.leadingAnchor.constraint(equalTo: post.leadingAnchor, constant: 8),
             postInnerStroke.trailingAnchor.constraint(equalTo: post.trailingAnchor, constant: -8),
             postInnerStroke.topAnchor.constraint(equalTo: post.topAnchor, constant: 8),
