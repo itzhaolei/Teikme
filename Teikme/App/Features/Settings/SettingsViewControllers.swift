@@ -219,13 +219,156 @@ final class AgreementViewController: BaseViewController, WKNavigationDelegate {
     }
 }
 
-final class RestrictedRosterViewController: MemberActionListViewController {
+final class RestrictedRosterViewController: BaseViewController {
+    override var showsCustomBackButton: Bool { false }
+    private let stack = UIStackView()
+
     init() {
-        super.init(
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        addTopNavigationBar(
             title: "Blocklist",
-            members: AppState.shared.restrictedMembers.isEmpty ? ["Pyrlen"] : AppState.shared.restrictedMembers,
-            actionTitle: "Revocate"
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
         )
+
+        stack.axis = .vertical
+        stack.spacing = 10
+        view.addSubview(stack)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
+            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
+            stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 126)
+        ])
+        reloadRoster()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        reloadRoster()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func reloadRoster() {
+        stack.arrangedSubviews.forEach {
+            stack.removeArrangedSubview($0)
+            $0.removeFromSuperview()
+        }
+
+        let members = AppState.shared.restrictedMembers
+        guard !members.isEmpty else {
+            let emptyView = RestrictedRosterEmptyView()
+            stack.addArrangedSubview(emptyView)
+            emptyView.heightAnchor.constraint(equalToConstant: 220).isActive = true
+            return
+        }
+
+        members.forEach { member in
+            let cell = RestrictedRosterCell(name: member)
+            cell.onRelease = { [weak self] name in
+                AppState.shared.releaseRestriction(member: name)
+                self?.reloadRoster()
+            }
+            stack.addArrangedSubview(cell)
+            cell.heightAnchor.constraint(equalToConstant: 64).isActive = true
+        }
+    }
+}
+
+private final class RestrictedRosterCell: UIView {
+    let name: String
+    var onRelease: ((String) -> Void)?
+
+    init(name: String) {
+        self.name = name
+        super.init(frame: .zero)
+        backgroundColor = .black
+        layer.cornerRadius = 4
+        clipsToBounds = true
+
+        let avatar = UIImageView(image: UIImage(named: "restricted_roster_avatar"))
+        avatar.contentMode = .scaleAspectFill
+        avatar.layer.cornerRadius = 19
+        avatar.clipsToBounds = true
+
+        let nameLabel = UILabel()
+        nameLabel.text = name
+        nameLabel.textColor = .white
+        nameLabel.font = Theme.adventorFont(15)
+
+        let actionButton = UIButton(type: .custom)
+        actionButton.backgroundColor = Theme.orange
+        actionButton.layer.cornerRadius = 4
+        actionButton.setTitle("Revocate", for: .normal)
+        actionButton.setTitleColor(.white, for: .normal)
+        actionButton.titleLabel?.font = Theme.adventorFont(12)
+        actionButton.addTarget(self, action: #selector(releaseTapped), for: .touchUpInside)
+
+        [avatar, nameLabel, actionButton].forEach {
+            addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            avatar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+            avatar.centerYAnchor.constraint(equalTo: centerYAnchor),
+            avatar.widthAnchor.constraint(equalToConstant: 38),
+            avatar.heightAnchor.constraint(equalToConstant: 38),
+            nameLabel.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 10),
+            nameLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
+            nameLabel.trailingAnchor.constraint(lessThanOrEqualTo: actionButton.leadingAnchor, constant: -12),
+            actionButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            actionButton.centerYAnchor.constraint(equalTo: centerYAnchor),
+            actionButton.widthAnchor.constraint(equalToConstant: 82),
+            actionButton.heightAnchor.constraint(equalToConstant: 34)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    @objc private func releaseTapped() {
+        onRelease?(name)
+    }
+}
+
+private final class RestrictedRosterEmptyView: UIView {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = UIColor.black.withAlphaComponent(0.16)
+        layer.cornerRadius = 4
+
+        let icon = UIImageView(image: UIImage(systemName: "person.crop.circle.badge.checkmark"))
+        icon.tintColor = UIColor.white.withAlphaComponent(0.45)
+        icon.contentMode = .scaleAspectFit
+
+        let label = UILabel()
+        label.text = "No restricted riders yet."
+        label.textColor = UIColor.white.withAlphaComponent(0.72)
+        label.font = Theme.adventorFont(15)
+        label.textAlignment = .center
+
+        let content = UIStackView(arrangedSubviews: [icon, label])
+        content.axis = .vertical
+        content.alignment = .center
+        content.spacing = 14
+
+        addSubview(content)
+        content.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            icon.widthAnchor.constraint(equalToConstant: 44),
+            icon.heightAnchor.constraint(equalToConstant: 44),
+            content.centerXAnchor.constraint(equalTo: centerXAnchor),
+            content.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ])
     }
 
     required init?(coder: NSCoder) {

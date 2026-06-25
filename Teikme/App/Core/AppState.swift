@@ -51,8 +51,10 @@ final class AppState {
     }
 
     var restrictedMembers: [String] {
-        get { defaults.stringArray(forKey: "blockedUsers") ?? [] }
-        set { defaults.set(newValue, forKey: "blockedUsers") }
+        get { AppDatabase.shared.currentRestrictedAliases() }
+        set {
+            newValue.forEach { AppDatabase.shared.restrictAlias($0) }
+        }
     }
 
     var reportedReasons: [String] {
@@ -71,7 +73,7 @@ final class AppState {
     }
 
     func isRestricted(_ member: String) -> Bool {
-        restrictedMembers.contains { $0.caseInsensitiveCompare(member) == .orderedSame }
+        AppDatabase.shared.currentHasRestrictedAlias(member)
     }
 
     func visibleMembers(_ members: [String]) -> [String] {
@@ -79,8 +81,15 @@ final class AppState {
     }
 
     func restrict(member: String) {
-        guard !isRestricted(member) else { return }
-        restrictedMembers = restrictedMembers + [member]
+        AppDatabase.shared.restrictAlias(member)
+    }
+
+    func releaseRestriction(member: String) {
+        AppDatabase.shared.releaseRestrictedAlias(member)
+    }
+
+    func isRestrictedBy(member: String) -> Bool {
+        AppDatabase.shared.currentIsRestrictedByAlias(member)
     }
 
     func recordFlag(member: String, content: String?, reason: String) {

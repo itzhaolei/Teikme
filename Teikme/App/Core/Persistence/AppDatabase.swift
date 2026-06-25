@@ -422,6 +422,24 @@ final class AppDatabase {
             }
         }
 
+        migrator.registerMigration("create rider restriction ledger") { db in
+            try db.create(table: "rider_restriction", ifNotExists: true) { table in
+                table.autoIncrementedPrimaryKey("id")
+                table.column("source_account_token", .text).notNull()
+                    .references("rider_account", column: "account_token", onDelete: .cascade)
+                table.column("target_account_token", .text)
+                    .references("rider_account", column: "account_token", onDelete: .setNull)
+                table.column("target_alias", .text).notNull()
+                table.column("state", .text).notNull().defaults(to: "active")
+                table.column("created_at", .datetime).notNull()
+                table.column("updated_at", .datetime).notNull()
+                table.uniqueKey(["source_account_token", "target_alias"])
+            }
+
+            try db.create(index: "idx_rider_restriction_source", on: "rider_restriction", columns: ["source_account_token", "state"])
+            try db.create(index: "idx_rider_restriction_target", on: "rider_restriction", columns: ["target_account_token", "state"])
+        }
+
         return migrator
     }
 
@@ -603,6 +621,125 @@ final class AppDatabase {
             ORDER BY c.created_at DESC
             """
         )
+    }
+
+    func currentRestrictedAliases() -> [String] {
+        (try? writer.read { db in
+            guard let accountToken = try activeAccountToken(db) else { return [] }
+            return try String.fetchAll(
+                db,
+                sql: """
+                SELECT target_alias
+                FROM rider_restriction
+                WHERE source_account_token = ?
+                  AND state = 'active'
+                ORDER BY updated_at DESC
+                """,
+                arguments: [accountToken]
+            )
+        }) ?? []
+    }
+
+    func restrictAlias(_ alias: String) {
+        let trimmedAlias = alias.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedAlias.isEmpty else { return }
+
+        do {
+            try writer.write { db in
+                guard let sourceToken = try activeAccountToken(db) else { return }
+                let targetToken = try accountToken(db, displayAlias: trimmedAlias)
+                let now = Date()
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_restriction (
+                        source_account_token,
+                        target_account_token,
+                        target_alias,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, 'active', ?, ?)
+                    ON CONFLICT(source_account_token, target_alias) DO UPDATE SET
+                        target_account_token = excluded.target_account_token,
+                        state = 'active',
+                        updated_at = excluded.updated_at
+                    """,
+                    arguments: [sourceToken, targetToken, trimmedAlias, now, now]
+                )
+            }
+        } catch {
+            assertionFailure("Unable to add rider restriction: \(error)")
+        }
+    }
+
+    func releaseRestrictedAlias(_ alias: String) {
+        let trimmedAlias = alias.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedAlias.isEmpty else { return }
+
+        do {
+            try writer.write { db in
+                guard let sourceToken = try activeAccountToken(db) else { return }
+                try db.execute(
+                    sql: """
+                    UPDATE rider_restriction
+                    SET state = 'revoked',
+                        updated_at = ?
+                    WHERE source_account_token = ?
+                      AND lower(target_alias) = lower(?)
+                    """,
+                    arguments: [Date(), sourceToken, trimmedAlias]
+                )
+            }
+        } catch {
+            assertionFailure("Unable to release rider restriction: \(error)")
+        }
+    }
+
+    func currentHasRestrictedAlias(_ alias: String) -> Bool {
+        let trimmedAlias = alias.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedAlias.isEmpty else { return false }
+
+        return (try? writer.read { db in
+            guard let sourceToken = try activeAccountToken(db) else { return false }
+            return try Bool.fetchOne(
+                db,
+                sql: """
+                SELECT EXISTS(
+                    SELECT 1
+                    FROM rider_restriction
+                    WHERE source_account_token = ?
+                      AND lower(target_alias) = lower(?)
+                      AND state = 'active'
+                )
+                """,
+                arguments: [sourceToken, trimmedAlias]
+            ) ?? false
+        }) ?? false
+    }
+
+    func currentIsRestrictedByAlias(_ alias: String) -> Bool {
+        let trimmedAlias = alias.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedAlias.isEmpty else { return false }
+
+        return (try? writer.read { db in
+            guard let currentToken = try activeAccountToken(db),
+                  let sourceToken = try accountToken(db, displayAlias: trimmedAlias) else {
+                return false
+            }
+            return try Bool.fetchOne(
+                db,
+                sql: """
+                SELECT EXISTS(
+                    SELECT 1
+                    FROM rider_restriction
+                    WHERE source_account_token = ?
+                      AND target_account_token = ?
+                      AND state = 'active'
+                )
+                """,
+                arguments: [sourceToken, currentToken]
+            ) ?? false
+        }) ?? false
     }
 
     func currentRiderCreations() -> [RiderCreationSnapshot] {
@@ -826,6 +963,14 @@ final class AppDatabase {
         try String.fetchOne(
             db,
             sql: "SELECT account_token FROM local_session WHERE is_active = 1 ORDER BY id DESC LIMIT 1"
+        )
+    }
+
+    private func accountToken(_ db: Database, displayAlias: String) throws -> String? {
+        try String.fetchOne(
+            db,
+            sql: "SELECT account_token FROM rider_account WHERE lower(display_alias) = lower(?) AND status = 'active' ORDER BY id DESC LIMIT 1",
+            arguments: [displayAlias]
         )
     }
 
