@@ -31,14 +31,10 @@ final class PostDetailViewController: BaseViewController {
         }
         authorView.translatesAutoresizingMaskIntoConstraints = false
         let caption = bodyLabel("When performance meets luxury – the ultimate car upgrade. 🔧✨ #CustomCars #CarEnthusiast", size: 16, color: .white, lines: 0)
-        let like = UIButton(type: .custom)
-        like.setImage(UIImage(named: "post_detail_like_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
-        like.imageView?.contentMode = .scaleAspectFit
+        let like = SquareIconActionButton(imageName: "post_detail_like_icon")
         let follow = FollowActionButton()
         follow.addTarget(self, action: #selector(openOtherProfile), for: .touchUpInside)
-        let comment = UIButton(type: .custom)
-        comment.setImage(UIImage(named: "post_detail_comment_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
-        comment.imageView?.contentMode = .scaleAspectFit
+        let comment = SquareIconActionButton(imageName: "post_detail_comment_icon")
         comment.addTarget(self, action: #selector(comments), for: .touchUpInside)
         [image, caption, like, follow, comment].forEach {
             view.addSubview($0)
@@ -68,16 +64,16 @@ final class PostDetailViewController: BaseViewController {
             caption.topAnchor.constraint(equalTo: image.bottomAnchor, constant: 18),
             like.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             like.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -30),
-            like.widthAnchor.constraint(equalToConstant: 28),
-            like.heightAnchor.constraint(equalToConstant: 28),
+            like.widthAnchor.constraint(equalToConstant: 52),
+            like.heightAnchor.constraint(equalToConstant: 52),
             follow.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             follow.centerYAnchor.constraint(equalTo: like.centerYAnchor),
             follow.widthAnchor.constraint(equalToConstant: 210),
             follow.heightAnchor.constraint(equalToConstant: 50),
             comment.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             comment.centerYAnchor.constraint(equalTo: like.centerYAnchor),
-            comment.widthAnchor.constraint(equalToConstant: 28),
-            comment.heightAnchor.constraint(equalToConstant: 28)
+            comment.widthAnchor.constraint(equalToConstant: 52),
+            comment.heightAnchor.constraint(equalToConstant: 52)
         ])
     }
 
@@ -97,6 +93,30 @@ final class PostDetailViewController: BaseViewController {
 
     @objc private func openOtherProfile() {
         UIApplication.shared.topNavigationController?.pushViewController(OtherProfileViewController(), animated: true)
+    }
+}
+
+private final class SquareIconActionButton: UIControl {
+    init(imageName: String) {
+        super.init(frame: .zero)
+        backgroundColor = .white
+        layer.cornerRadius = 4
+
+        let icon = UIImageView(image: UIImage(named: imageName)?.withRenderingMode(.alwaysOriginal))
+        icon.contentMode = .scaleAspectFit
+        addSubview(icon)
+        icon.translatesAutoresizingMaskIntoConstraints = false
+
+        NSLayoutConstraint.activate([
+            icon.centerXAnchor.constraint(equalTo: centerXAnchor),
+            icon.centerYAnchor.constraint(equalTo: centerYAnchor),
+            icon.widthAnchor.constraint(equalToConstant: 28),
+            icon.heightAnchor.constraint(equalToConstant: 28)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 }
 
