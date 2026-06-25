@@ -34,7 +34,7 @@ final class CommentsViewController: UIViewController {
         let title = UILabel()
         title.text = "Comments"
         title.textColor = .white
-        title.font = Theme.bodyFont(15, weight: .bold)
+        title.font = Theme.titleFont(15)
         let underline = CheckeredArrowView()
 
         let scroll = UIScrollView()
