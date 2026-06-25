@@ -144,6 +144,7 @@ private final class SquareIconActionButton: UIControl {
 }
 
 private final class FollowActionButton: UIControl {
+    private let innerStroke = UIView()
     private let plus = PlusMarkView()
     private let title = UILabel()
 
@@ -158,7 +159,6 @@ private final class FollowActionButton: UIControl {
         backgroundColor = Theme.orange
         layer.cornerRadius = 4
 
-        let innerStroke = UIView()
         innerStroke.isUserInteractionEnabled = false
         innerStroke.layer.borderColor = UIColor.black.withAlphaComponent(0.6).cgColor
         innerStroke.layer.borderWidth = 1.3
@@ -200,6 +200,7 @@ private final class FollowActionButton: UIControl {
         backgroundColor = isSelected ? .white : Theme.orange
         title.text = isSelected ? "Unfollow" : "Follow"
         title.textColor = isSelected ? Theme.orange : .black
+        innerStroke.isHidden = isSelected
         plus.isHidden = isSelected
         plus.strokeColor = .black
     }
