@@ -147,7 +147,10 @@ final class EntryDetailViewController: BaseViewController {
     }
 
     @objc private func reportTapped() {
-        let sheet = ReportBlockViewController()
+        let sheet = ReportBlockViewController(
+            targetMember: presentation?.displayAlias ?? "Nolly",
+            targetContent: presentation?.copyText
+        )
         sheet.modalPresentationStyle = .overFullScreen
         sheet.modalTransitionStyle = .crossDissolve
         present(sheet, animated: true)

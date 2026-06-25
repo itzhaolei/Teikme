@@ -132,7 +132,13 @@ final class ReportViewController: BaseViewController {
 
     @objc private func submitTapped() {
         let reason = reasons[selectedReasonIndex]
-        AppState.shared.recordFlag(member: targetMember, content: targetContent, reason: reason)
-        navigationController?.popViewController(animated: true)
+        runAfterCenterLoading { [weak self] in
+            guard let self else { return }
+            AppState.shared.recordFlag(member: self.targetMember, content: self.targetContent, reason: reason)
+            self.presentInfo(title: "", copy: "Report submitted successfully.")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+                self?.navigationController?.popViewController(animated: true)
+            }
+        }
     }
 }

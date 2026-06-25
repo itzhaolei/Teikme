@@ -4,6 +4,7 @@ final class ReportBlockViewController: UIViewController {
     private let stack = UIStackView()
     private let targetMember: String
     private let targetContent: String?
+    private var restrictionButton: UIButton?
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
@@ -93,10 +94,11 @@ final class ReportBlockViewController: UIViewController {
     private func showPrimaryActions() {
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         
-        let blockButton = actionButton("Block", filled: true)
+        let blockButton = actionButton(AppState.shared.isRestricted(targetMember) ? "Revocate" : "Block", filled: true)
         let reportButton = actionButton("Report", filled: true)
         let cancelButton = actionButton("Cancel", filled: false)
-        blockButton.addTarget(self, action: #selector(block), for: .touchUpInside)
+        restrictionButton = blockButton
+        blockButton.addTarget(self, action: #selector(toggleRestriction), for: .touchUpInside)
         reportButton.addTarget(self, action: #selector(report), for: .touchUpInside)
         cancelButton.addTarget(self, action: #selector(close), for: .touchUpInside)
         
@@ -106,9 +108,18 @@ final class ReportBlockViewController: UIViewController {
         }
     }
 
-    @objc private func block() {
-        AppState.shared.restrict(member: targetMember)
-        dismiss(animated: true)
+    @objc private func toggleRestriction() {
+        let shouldRelease = AppState.shared.isRestricted(targetMember)
+        runAfterCenterLoading { [weak self] in
+            guard let self else { return }
+            if shouldRelease {
+                AppState.shared.releaseRestriction(member: self.targetMember)
+            } else {
+                AppState.shared.restrict(member: self.targetMember)
+            }
+            let updatedTitle = AppState.shared.isRestricted(self.targetMember) ? "Revocate" : "Block"
+            self.restrictionButton?.setTitle(updatedTitle, for: .normal)
+        }
     }
 
     @objc private func report() {
