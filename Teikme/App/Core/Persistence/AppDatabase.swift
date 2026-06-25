@@ -14,6 +14,13 @@ struct RiderStatsSnapshot {
     let inboundConnectionCount: Int
 }
 
+struct RiderCreationSnapshot {
+    let imageResource: String
+    let displayAlias: String
+    let copyText: String
+    let acclaimCount: Int
+}
+
 @MainActor
 final class AppDatabase {
     static let shared = AppDatabase()
@@ -302,6 +309,119 @@ final class AppDatabase {
             )
         }
 
+        migrator.registerMigration("create rider creation catalog") { db in
+            try db.create(table: "rider_creation", ifNotExists: true) { table in
+                table.autoIncrementedPrimaryKey("id")
+                table.column("creation_token", .text).notNull().unique()
+                table.column("account_token", .text).notNull()
+                    .references("rider_account", column: "account_token", onDelete: .cascade)
+                table.column("image_resource", .text).notNull()
+                table.column("model_text", .text).notNull()
+                table.column("body_kit", .text).notNull()
+                table.column("style_text", .text).notNull()
+                table.column("copy_text", .text).notNull()
+                table.column("acclaim_count", .integer).notNull().defaults(to: 0)
+                table.column("created_at", .datetime).notNull()
+                table.column("updated_at", .datetime).notNull()
+            }
+
+            try db.create(index: "idx_rider_creation_account", on: "rider_creation", columns: ["account_token", "created_at"])
+
+            let carImages = [
+                "bimota_silver_gold.jpg",
+                "bmw_s1000rr_red_sunset.jpg",
+                "cruiser_city_sunset.jpg",
+                "cruiser_classic_cloudy.jpg",
+                "cruiser_dark_rain.jpg",
+                "cruiser_desert_red.jpg",
+                "ducati_streetfighter_dark.jpg",
+                "ducati_v4_italian.jpg",
+                "cfmoto_sr_purple_bamboo.jpg",
+                "benelli_752s_dark_studio.webp",
+                "streetfighter_night_city.jpg",
+                "yamaha_cruiser_teal.jpg",
+                "yamaha_cruiser_white.jpg",
+                "yamaha_naked_night.jpg",
+                "yamaha_r1_blue.jpg",
+                "yamaha_r1_garage.jpg",
+                "yamaha_r1_purple_neon.jpg",
+                "yamaha_r1_rain_red.jpg",
+                "yamaha_r1_silver.jpg",
+                "yamaha_r1_white_waterfront.jpg"
+            ]
+            let models = [
+                "BMW S1000RR", "Ducati V4", "Yamaha R1", "Benelli 752S",
+                "CFMoto SR", "Bimota Tesi", "Classic Cruiser", "Night Streetfighter"
+            ]
+            let bodyKits = ["Sporty", "Classic", "Aggressive", "Elegant"]
+            let styles = [
+                "forged rims, sharp lighting and a clean carbon body kit",
+                "wide stance, smoked lamps and refined touring details",
+                "neon accents, gloss trim and a track-ready lower fairing",
+                "classic chrome touches, warm lighting and polished panels",
+                "dark rain finish, compact aero pieces and low city glow",
+                "desert red paint, sculpted side panels and bold wheel trim"
+            ]
+            let copyLines = [
+                "When performance meets luxury – the ultimate car upgrade. 🔧✨",
+                "A sharper stance with premium details for every night ride.",
+                "Clean body lines, bright lighting, and a more confident road presence.",
+                "Luxury tuning with just enough aggression to feel alive.",
+                "A refined custom build shaped for speed, comfort, and style.",
+                "Modern upgrades wrapped around a timeless riding silhouette."
+            ]
+            let creationCounts = [3, 5, 2, 7, 1, 4, 6, 8, 2, 5, 3, 7, 1, 4, 6, 8, 2, 5, 3, 4]
+            let now = Date()
+
+            for accountIndex in 0..<20 {
+                let accountToken = String(format: "seed-rider-%03d", accountIndex + 1)
+                let count = creationCounts[accountIndex]
+
+                for itemIndex in 0..<count {
+                    let imageIndex = (accountIndex * 3 + itemIndex) % carImages.count
+                    let model = models[(accountIndex + itemIndex) % models.count]
+                    let bodyKit = bodyKits[(accountIndex + itemIndex) % bodyKits.count]
+                    let style = styles[(accountIndex * 2 + itemIndex) % styles.count]
+                    let copy = copyLines[(accountIndex + itemIndex * 2) % copyLines.count]
+                    let createdAt = now.addingTimeInterval(TimeInterval(-(accountIndex * 7_200 + itemIndex * 1_800)))
+
+                    try db.execute(
+                        sql: """
+                        INSERT OR IGNORE INTO rider_creation (
+                            creation_token,
+                            account_token,
+                            image_resource,
+                            model_text,
+                            body_kit,
+                            style_text,
+                            copy_text,
+                            acclaim_count,
+                            created_at,
+                            updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        arguments: [
+                            "seed-creation-\(accountToken)-\(itemIndex + 1)",
+                            accountToken,
+                            carImages[imageIndex],
+                            model,
+                            bodyKit,
+                            style,
+                            copy,
+                            12 + ((accountIndex + 1) * (itemIndex + 3) * 7) % 520,
+                            createdAt,
+                            now
+                        ]
+                    )
+                }
+
+                try db.execute(
+                    sql: "UPDATE rider_account_stats SET entry_count = ?, updated_at = ? WHERE account_token = ?",
+                    arguments: [count, now, accountToken]
+                )
+            }
+        }
+
         return migrator
     }
 
@@ -483,6 +603,88 @@ final class AppDatabase {
             ORDER BY c.created_at DESC
             """
         )
+    }
+
+    func currentRiderCreations() -> [RiderCreationSnapshot] {
+        (try? writer.read { db in
+            try Row.fetchAll(
+                db,
+                sql: """
+                SELECT c.image_resource,
+                       a.display_alias,
+                       c.copy_text,
+                       c.acclaim_count
+                FROM rider_creation c
+                JOIN local_session s ON s.account_token = c.account_token
+                JOIN rider_account a ON a.account_token = c.account_token
+                WHERE s.is_active = 1 AND a.status = 'active'
+                ORDER BY c.created_at DESC
+                """
+            ).map {
+                RiderCreationSnapshot(
+                    imageResource: $0["image_resource"],
+                    displayAlias: $0["display_alias"],
+                    copyText: $0["copy_text"],
+                    acclaimCount: $0["acclaim_count"]
+                )
+            }
+        }) ?? []
+    }
+
+    @discardableResult
+    func addCurrentRiderCreation(
+        imageResource: String,
+        modelText: String,
+        bodyKit: String,
+        styleText: String,
+        copyText: String
+    ) -> Bool {
+        do {
+            try writer.write { db in
+                guard let accountToken = try activeAccountToken(db) else { return }
+                let now = Date()
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_creation (
+                        creation_token,
+                        account_token,
+                        image_resource,
+                        model_text,
+                        body_kit,
+                        style_text,
+                        copy_text,
+                        acclaim_count,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+                    """,
+                    arguments: [
+                        UUID().uuidString,
+                        accountToken,
+                        imageResource,
+                        modelText,
+                        bodyKit,
+                        styleText,
+                        copyText,
+                        now,
+                        now
+                    ]
+                )
+                try db.execute(
+                    sql: """
+                    UPDATE rider_account_stats
+                    SET entry_count = entry_count + 1,
+                        updated_at = ?
+                    WHERE account_token = ?
+                    """,
+                    arguments: [now, accountToken]
+                )
+            }
+            return true
+        } catch {
+            assertionFailure("Unable to add rider creation: \(error)")
+            return false
+        }
     }
 
     func activateEmailSession(address: String, secret: String) {

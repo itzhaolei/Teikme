@@ -42,6 +42,10 @@ final class AppState {
         AppDatabase.shared.currentInboundConnectionAliases()
     }
 
+    var riderCreations: [RiderCreationSnapshot] {
+        AppDatabase.shared.currentRiderCreations()
+    }
+
     var restrictedMembers: [String] {
         get { defaults.stringArray(forKey: "blockedUsers") ?? [] }
         set { defaults.set(newValue, forKey: "blockedUsers") }
@@ -87,6 +91,23 @@ final class AppState {
 
     func addWalletBalance(_ amount: Int) {
         AppDatabase.shared.addCurrentWalletBalance(amount)
+    }
+
+    @discardableResult
+    func addRiderCreation(
+        imageResource: String,
+        modelText: String,
+        bodyKit: String,
+        styleText: String,
+        copyText: String
+    ) -> Bool {
+        AppDatabase.shared.addCurrentRiderCreation(
+            imageResource: imageResource,
+            modelText: modelText,
+            bodyKit: bodyKit,
+            styleText: styleText,
+            copyText: copyText
+        )
     }
 
     @discardableResult

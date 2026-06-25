@@ -73,6 +73,7 @@ final class ProfileViewController: BaseViewController {
     private let bio = UILabel()
     private let connectionsButton = UIButton(type: .custom)
     private let audienceButton = UIButton(type: .custom)
+    private let creationsStack = UIStackView()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -108,16 +109,10 @@ final class ProfileViewController: BaseViewController {
         let works = titleLabel("Works", size: 16)
         let worksIndicator = UIImageView(image: UIImage(named: "category_indicator"))
         worksIndicator.contentMode = .scaleAspectFit
-        let entry = FeedEntryCardView(
-            imageName: "works_first_cover",
-            author: "Nolly",
-            caption: "When performance meets luxury – the ultimate car upgrade. 🔧✨",
-            acclaimCount: 123
-        ) { [weak self] in
-            self?.openEntryDetail()
-        }
+        creationsStack.axis = .vertical
+        creationsStack.spacing = 16
 
-        [headerBackground, headerGradient, profileIdentityView, stats, bio, wallet, works, worksIndicator, entry].forEach {
+        [headerBackground, headerGradient, profileIdentityView, stats, bio, wallet, works, worksIndicator, creationsStack].forEach {
             contentView.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -170,11 +165,10 @@ final class ProfileViewController: BaseViewController {
             worksIndicator.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 4),
             worksIndicator.widthAnchor.constraint(equalToConstant: 78),
             worksIndicator.heightAnchor.constraint(equalToConstant: 9),
-            entry.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
-            entry.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
-            entry.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 20),
-            entry.heightAnchor.constraint(equalToConstant: 326),
-            entry.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+            creationsStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            creationsStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            creationsStack.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 20),
+            creationsStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
         ])
         profileIdentityView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openEditProfile)))
         wallet.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openWallet)))
@@ -195,6 +189,27 @@ final class ProfileViewController: BaseViewController {
         let stats = AppState.shared.riderStats
         configureStatsButton(connectionsButton, count: stats.outboundConnectionCount, label: "Following")
         configureStatsButton(audienceButton, count: stats.inboundConnectionCount, label: "Followers")
+        reloadCreations()
+    }
+
+    private func reloadCreations() {
+        creationsStack.arrangedSubviews.forEach {
+            creationsStack.removeArrangedSubview($0)
+            $0.removeFromSuperview()
+        }
+
+        AppState.shared.riderCreations.forEach { creation in
+            let card = FeedEntryCardView(
+                imageName: creation.imageResource,
+                author: creation.displayAlias,
+                caption: creation.copyText,
+                acclaimCount: creation.acclaimCount
+            ) { [weak self] in
+                self?.openEntryDetail()
+            }
+            creationsStack.addArrangedSubview(card)
+            card.heightAnchor.constraint(equalToConstant: 326).isActive = true
+        }
     }
 
     private func makeStatsView() -> UIStackView {

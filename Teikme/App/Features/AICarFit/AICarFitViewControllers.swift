@@ -200,7 +200,11 @@ final class AIFormViewController: BaseViewController {
     @objc private func generate() {
         let model = modelInput?.effectiveText(default: "custom performance coupe") ?? "custom performance coupe"
         let style = styleInput?.effectiveText(default: "sport wheels, warm lighting and clean body kit") ?? "sport wheels, warm lighting and clean body kit"
-        UIApplication.shared.topNavigationController?.pushViewController(AIResultViewController(model: model, style: style), animated: true)
+        let bodyKit = selectedChip?.text ?? "Sporty"
+        UIApplication.shared.topNavigationController?.pushViewController(
+            AIResultViewController(model: model, bodyKit: bodyKit, style: style),
+            animated: true
+        )
     }
 }
 
@@ -280,10 +284,12 @@ private final class WrappingChipView: UIView {
 final class AIResultViewController: BaseViewController {
     override var showsCustomBackButton: Bool { false }
     private let model: String
+    private let bodyKit: String
     private let style: String
 
-    init(model: String = "custom performance coupe", style: String = "sport wheels, warm lighting and clean body kit") {
+    init(model: String = "custom performance coupe", bodyKit: String = "Sporty", style: String = "sport wheels, warm lighting and clean body kit") {
         self.model = model
+        self.bodyKit = bodyKit
         self.style = style
         super.init(nibName: nil, bundle: nil)
     }
@@ -346,5 +352,16 @@ final class AIResultViewController: BaseViewController {
     }
 
     @objc private func downloadTapped() {}
-    @objc private func doneTapped() { navigationController?.popToRootViewController(animated: true) }
+
+    @objc private func doneTapped() {
+        let copyText = "AI CarFit preview for \(model) with \(bodyKit.lowercased()) body kit – \(style)"
+        _ = AppState.shared.addRiderCreation(
+            imageResource: "ai_result_finished_image",
+            modelText: model,
+            bodyKit: bodyKit,
+            styleText: style,
+            copyText: copyText
+        )
+        navigationController?.popToRootViewController(animated: true)
+    }
 }

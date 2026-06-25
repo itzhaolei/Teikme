@@ -1,5 +1,22 @@
 import UIKit
 
+private func imageFromResource(_ name: String) -> UIImage? {
+    if let image = UIImage(named: name) {
+        return image
+    }
+
+    let url = URL(fileURLWithPath: name)
+    let resourceName = url.deletingPathExtension().lastPathComponent
+    let resourceExtension = url.pathExtension
+    if !resourceExtension.isEmpty,
+       let resourceURL = Bundle.main.url(forResource: resourceName, withExtension: resourceExtension),
+       let image = UIImage(contentsOfFile: resourceURL.path) {
+        return image
+    }
+
+    return nil
+}
+
 final class GradientBackgroundView: UIView {
     override class var layerClass: AnyClass { CAGradientLayer.self }
 
@@ -128,7 +145,7 @@ final class FeedEntryCardView: UIControl {
         clipsToBounds = true
         addTarget(self, action: #selector(cardTapped), for: .touchUpInside)
 
-        imageView.image = UIImage(named: imageName)
+        imageView.image = imageFromResource(imageName)
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
 
