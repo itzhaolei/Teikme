@@ -29,7 +29,7 @@ Teikme 是一个 UIKit iOS 原型项目，当前主要工作是按即时设计�
 - `rider_account_stats`
 - `local_session`
 
-数据库会通过 migration 预置 86 个 `login_kind = 'seeded'` 的仿真账号：
+数据库会通过 migration 预置 20 个 `login_kind = 'seeded'` 的仿真账号：
 
 - 这些账号会写入 `rider_account`、`rider_account_stats`、`rider_connection`。
 - 这些账号的 `wallet_balance` 必须保持为 `0`。
