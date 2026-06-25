@@ -3,7 +3,12 @@ import UIKit
 final class PostDetailViewController: BaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
-        addLogo()
+        addTopNavigationBar(
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            rightImage: UIImage(named: "voice_room_more_icon")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) },
+            onRightTap: { [weak self] in self?.reportTapped() }
+        )
         let image = UIImageView(image: UIImage(named: "rider_scene_clean"))
         image.contentMode = .scaleAspectFill
         image.clipsToBounds = true
@@ -12,11 +17,7 @@ final class PostDetailViewController: BaseViewController {
         follow.addTarget(self, action: #selector(openOtherProfile), for: .touchUpInside)
         let comment = SlantButton(title: "Comment")
         comment.addTarget(self, action: #selector(comments), for: .touchUpInside)
-        let report = UIButton(type: .system)
-        report.setImage(UIImage(systemName: "ellipsis"), for: .normal)
-        report.tintColor = .white
-        report.addTarget(self, action: #selector(reportTapped), for: .touchUpInside)
-        [image, caption, follow, comment, report].forEach {
+        [image, caption, follow, comment].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -25,10 +26,6 @@ final class PostDetailViewController: BaseViewController {
             image.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             image.topAnchor.constraint(equalTo: view.topAnchor),
             image.heightAnchor.constraint(equalToConstant: 520),
-            report.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            report.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
-            report.widthAnchor.constraint(equalToConstant: 36),
-            report.heightAnchor.constraint(equalToConstant: 36),
             caption.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             caption.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             caption.topAnchor.constraint(equalTo: image.bottomAnchor, constant: 18),
