@@ -29,6 +29,13 @@ Teikme 是一个 UIKit iOS 原型项目，当前主要工作是按即时设计�
 - `rider_account_stats`
 - `local_session`
 
+数据库会通过 migration 预置 86 个 `login_kind = 'seeded'` 的仿真账号：
+
+- 这些账号会写入 `rider_account`、`rider_account_stats`、`rider_connection`。
+- 这些账号的 `wallet_balance` 必须保持为 `0`。
+- 这些账号的图片信息先不填，等待用户后续提供图片映射后再补。
+- 删除当前登录账号时，不要删除这批 seed 账号。
+
 `rider_account` 已包含游客 / 邮箱稳定身份需要的字段：
 
 - `device_token`

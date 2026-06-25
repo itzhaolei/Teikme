@@ -51,6 +51,7 @@ final class AppDatabase {
                 table.column("avatar_asset", .text)
                 table.column("bio_text", .text)
                 table.column("background_asset", .text)
+                table.column("wallet_balance", .integer).notNull().defaults(to: 0)
                 table.column("status", .text).notNull().defaults(to: "active")
                 table.column("created_at", .datetime).notNull()
                 table.column("updated_at", .datetime).notNull()
@@ -127,6 +128,167 @@ final class AppDatabase {
             try db.execute(sql: "CREATE INDEX IF NOT EXISTS idx_rider_account_device ON rider_account(device_token)")
             try db.execute(sql: "CREATE UNIQUE INDEX IF NOT EXISTS idx_rider_account_visitor_token ON rider_account(visitor_token) WHERE visitor_token IS NOT NULL")
             try db.execute(sql: "CREATE UNIQUE INDEX IF NOT EXISTS idx_rider_account_display_alias ON rider_account(display_alias)")
+        }
+
+        migrator.registerMigration("seed rider directory profiles") { db in
+            let columns = Set(try String.fetchAll(db, sql: "SELECT name FROM pragma_table_info('rider_account')"))
+            if !columns.contains("wallet_balance") {
+                try db.alter(table: "rider_account") { table in
+                    table.add(column: "wallet_balance", .integer).notNull().defaults(to: 0)
+                }
+            }
+
+            let now = Date()
+            let directoryProfiles: [(String, String)] = [
+                ("Avery Stone", "Cafe racer builder focused on clean lines and quiet detail."),
+                ("Mason Reed", "Weekend tuner chasing smoother rides and better corner exits."),
+                ("Lena Brooks", "Paint, trim, and stance ideas for luxury street builds."),
+                ("Caleb Turner", "Garage regular testing small upgrades with big visual impact."),
+                ("Mila Hayes", "Interior texture fan with a soft spot for night drives."),
+                ("Ethan Cross", "Carbon accents, exhaust notes, and subtle performance tweaks."),
+                ("Nora Bennett", "Classic silhouettes with modern lighting and tidy fitment."),
+                ("Owen Parker", "Daily rider collecting practical mod notes from every route."),
+                ("Ivy Morgan", "Luxury wrap concepts and detail-first visual direction."),
+                ("Logan Pierce", "Track-inspired upgrades for polished road builds."),
+                ("Aria Collins", "Color matching, wheel choices, and low-key custom style."),
+                ("Noah Blake", "Suspension setup notes for confident city cruising."),
+                ("Sofia Lane", "Lightweight parts, refined interiors, and clean dashboards."),
+                ("Lucas Grant", "Turbo dreams, careful planning, and weekend garage tests."),
+                ("Emma Wells", "Premium leather details and warm cabin lighting ideas."),
+                ("Liam Foster", "Balanced builds that keep comfort and presence together."),
+                ("Chloe Hart", "Minimal body kits and sharp detail photography."),
+                ("Henry Vaughn", "Wheel fitment notes from long highway runs."),
+                ("Grace Miller", "Elegant trim upgrades with a practical daily mindset."),
+                ("Jack Rivera", "Street performance concepts with a clean luxury finish."),
+                ("Zoe Walker", "Custom lighting, soft gradients, and polished surfaces."),
+                ("Leo Brooks", "Ride feel experiments and careful garage measurements."),
+                ("Nina Carter", "Subtle wraps, dark details, and refined silhouettes."),
+                ("Miles Gray", "Engine bay organization and premium hardware choices."),
+                ("Ruby Ellis", "Body kit references for graceful aggressive builds."),
+                ("Finn Cooper", "Road trip testing, tire notes, and daily comfort."),
+                ("Ella Bennett", "Fine trim choices and soft-touch cabin upgrades."),
+                ("Kai Simmons", "Bold stance ideas with careful balance and proportion."),
+                ("Maya Ward", "Luxury detail boards and tasteful exterior refreshes."),
+                ("Theo Barnes", "Performance sketches, suspension notes, and clean installs."),
+                ("Lily Price", "Elegant paint references and timeless profile choices."),
+                ("Archer Kim", "Highway stability tweaks and wheel setup experiments."),
+                ("Sienna Fox", "Interior ambience, lighting mood, and comfort upgrades."),
+                ("Jude Moore", "Garage-tested mods with measured everyday benefits."),
+                ("Hazel Scott", "Premium surface textures and refined accessory choices."),
+                ("Rowan King", "Clean aero touches for confident road presence."),
+                ("Elena Ross", "Warm cabin themes and simple exterior polish."),
+                ("Cole Wright", "Fitment experiments and weekend road feedback."),
+                ("Vera Hughes", "Curated luxury references for tasteful car refreshes."),
+                ("Asher Bell", "Balanced power ideas without losing daily comfort."),
+                ("Molly Diaz", "Color palettes, wheel finishes, and soft lighting."),
+                ("Wyatt Cox", "Chassis feel, tire pressure notes, and setup logs."),
+                ("Isla James", "Premium cabin inspiration and calm driving details."),
+                ("Ryder Hale", "Aggressive visual upgrades kept clean and practical."),
+                ("Clara West", "Classic luxury lines with modern material choices."),
+                ("Nolan Ford", "Road-focused performance parts and tidy installs."),
+                ("Luna Shaw", "Tasteful wraps and elegant wheel color studies."),
+                ("Gavin Cole", "Engine response notes and daily driving impressions."),
+                ("Freya Stone", "Interior trim concepts with a premium minimal mood."),
+                ("Eli Drake", "Careful fitment, sharp stance, and clean side profiles."),
+                ("Ada Quinn", "Soft lighting upgrades and polished exterior accents."),
+                ("Felix Ray", "Garage observations from suspension and brake refreshes."),
+                ("Mira Chase", "Luxury detail inspiration for compact performance builds."),
+                ("Jonah Cruz", "Weekend wrenching with a focus on reliable upgrades."),
+                ("Tessa Park", "Color harmony, interior mood, and refined trim."),
+                ("Rhys Cole", "Performance balance and understated visual presence."),
+                ("Iris Reed", "Elegant styling boards and clean material pairings."),
+                ("Dylan Marsh", "Long-route testing for comfort-focused improvements."),
+                ("Amara Lane", "Luxury wrap inspiration and calm cabin details."),
+                ("Silas Holt", "Precise hardware choices and functional exterior touches."),
+                ("Lara Bishop", "Modern classic builds with quiet premium accents."),
+                ("Oscar Wells", "Fitment logs, stance references, and road feedback."),
+                ("Piper Nash", "Soft colorways, trim ideas, and interior polish."),
+                ("Roman Vale", "Track-inspired details for disciplined street builds."),
+                ("Maeve Young", "Luxury material references and tasteful lighting choices."),
+                ("Ezra Fox", "Power delivery notes and subtle performance planning."),
+                ("Skye Porter", "Exterior refresh ideas with a refined visual rhythm."),
+                ("Hugo Miles", "Road feel comparisons and practical tuning notes."),
+                ("Nadia Flynn", "Premium trim studies and warm cabin inspiration."),
+                ("Jasper Lake", "Measured upgrades for confident everyday driving."),
+                ("Cora Finch", "Elegant wheel finishes and clean silhouette edits."),
+                ("Axel Stone", "Performance parts research with a practical garage lens."),
+                ("Wren Hart", "Soft interior lighting and calm luxury details."),
+                ("Otis Gray", "Tidy installs, hardware notes, and weekend testing."),
+                ("Selene Moss", "Refined paint choices and graceful exterior contrasts."),
+                ("Bennett Rowe", "Balanced street builds with careful stance decisions."),
+                ("Keira Vale", "Minimal luxury details and clean photo references."),
+                ("Malcolm Brooks", "Reliability-first tuning and road trip feedback."),
+                ("Phoebe Wynn", "Cabin comfort, trim ideas, and warm visual palettes."),
+                ("Dante Rivers", "Confident aero touches and sharp wheel setups."),
+                ("Bianca Frost", "Elegant detailing for polished daily builds."),
+                ("Callum Pike", "Measured performance changes and clean garage logs."),
+                ("Helena Cross", "Luxury material boards and refined exterior cues."),
+                ("Marco Ellis", "Street-ready setups with a subtle premium finish."),
+                ("Anya Rose", "Calm cabin moods and tasteful wrap inspiration."),
+                ("Soren Blake", "Practical upgrades with a strong visual identity.")
+            ]
+
+            let tokens = directoryProfiles.indices.map { String(format: "seed-rider-%03d", $0 + 1) }
+
+            for (index, profile) in directoryProfiles.enumerated() {
+                let token = tokens[index]
+                let createdAt = now.addingTimeInterval(TimeInterval(-index * 3_600))
+                let entryCount = (index % 7) + 1
+                let acclaimCount = 18 + ((index * 37) % 480)
+
+                try db.execute(
+                    sql: """
+                    INSERT OR IGNORE INTO rider_account (
+                        account_token,
+                        login_kind,
+                        display_alias,
+                        bio_text,
+                        wallet_balance,
+                        status,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, 'seeded', ?, ?, 0, 'active', ?, ?)
+                    """,
+                    arguments: [token, profile.0, profile.1, createdAt, now]
+                )
+
+                try db.execute(
+                    sql: """
+                    INSERT OR IGNORE INTO rider_account_stats (
+                        account_token,
+                        outbound_connection_count,
+                        inbound_connection_count,
+                        entry_count,
+                        acclaim_count,
+                        updated_at
+                    ) VALUES (?, 3, 3, ?, ?, ?)
+                    """,
+                    arguments: [token, entryCount, acclaimCount, now]
+                )
+            }
+
+            for index in tokens.indices {
+                for offset in 1...3 {
+                    let sourceToken = tokens[index]
+                    let targetToken = tokens[(index + offset) % tokens.count]
+                    let connectedAt = now.addingTimeInterval(TimeInterval(-(index * 180 + offset * 30)))
+
+                    try db.execute(
+                        sql: """
+                        INSERT OR IGNORE INTO rider_connection (
+                            source_account_token,
+                            target_account_token,
+                            state,
+                            created_at,
+                            updated_at
+                        ) VALUES (?, ?, 'active', ?, ?)
+                        """,
+                        arguments: [sourceToken, targetToken, connectedAt, now]
+                    )
+                }
+            }
+
+            try db.execute(sql: "UPDATE rider_account SET wallet_balance = 0 WHERE login_kind = 'seeded'")
         }
 
         return migrator
@@ -256,10 +418,27 @@ final class AppDatabase {
     func clearAccountData() {
         do {
             try writer.write { db in
+                let activeAccountToken = try String.fetchOne(
+                    db,
+                    sql: "SELECT account_token FROM local_session WHERE is_active = 1 ORDER BY id DESC LIMIT 1"
+                )
+
                 try db.execute(sql: "DELETE FROM local_session")
-                try db.execute(sql: "DELETE FROM rider_account_stats")
-                try db.execute(sql: "DELETE FROM rider_connection")
-                try db.execute(sql: "DELETE FROM rider_account")
+
+                if let activeAccountToken {
+                    try db.execute(
+                        sql: "DELETE FROM rider_connection WHERE source_account_token = ? OR target_account_token = ?",
+                        arguments: [activeAccountToken, activeAccountToken]
+                    )
+                    try db.execute(
+                        sql: "DELETE FROM rider_account_stats WHERE account_token = ?",
+                        arguments: [activeAccountToken]
+                    )
+                    try db.execute(
+                        sql: "DELETE FROM rider_account WHERE account_token = ? AND login_kind != 'seeded'",
+                        arguments: [activeAccountToken]
+                    )
+                }
             }
         } catch {
             assertionFailure("Unable to clear account data: \(error)")
@@ -326,10 +505,11 @@ final class AppDatabase {
                 visitor_token,
                 bind_email_at,
                 display_alias,
+                wallet_balance,
                 status,
                 created_at,
                 updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'active', ?, ?)
             """,
             arguments: [
                 accountToken,
