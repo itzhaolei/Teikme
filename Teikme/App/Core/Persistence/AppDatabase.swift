@@ -2,6 +2,13 @@ import CryptoKit
 import Foundation
 import GRDB
 
+struct RiderIdentitySnapshot {
+    let displayAlias: String
+    let bioText: String
+    let avatarAsset: String?
+    let backgroundAsset: String?
+}
+
 @MainActor
 final class AppDatabase {
     static let shared = AppDatabase()
@@ -303,19 +310,68 @@ final class AppDatabase {
     }
 
     func currentDisplayAlias() -> String {
+        currentRiderIdentity().displayAlias
+    }
+
+    func currentRiderIdentity() -> RiderIdentitySnapshot {
         (try? writer.read { db in
-            try String.fetchOne(
+            try Row.fetchOne(
                 db,
                 sql: """
-                SELECT a.display_alias
+                SELECT a.display_alias,
+                       a.bio_text,
+                       a.avatar_asset,
+                       a.background_asset
                 FROM rider_account a
                 JOIN local_session s ON s.account_token = a.account_token
                 WHERE s.is_active = 1 AND a.status = 'active'
                 ORDER BY s.id DESC
                 LIMIT 1
                 """
-            )
-        }) ?? "Rider"
+            ).map {
+                RiderIdentitySnapshot(
+                    displayAlias: $0["display_alias"] ?? "Rider",
+                    bioText: $0["bio_text"] ?? "Dedicated to turning stock rides into\nhigh-performance, custom creations.",
+                    avatarAsset: $0["avatar_asset"],
+                    backgroundAsset: $0["background_asset"]
+                )
+            }
+        }) ?? RiderIdentitySnapshot(
+            displayAlias: "Rider",
+            bioText: "Dedicated to turning stock rides into\nhigh-performance, custom creations.",
+            avatarAsset: nil,
+            backgroundAsset: nil
+        )
+    }
+
+    @discardableResult
+    func updateCurrentRiderIdentity(
+        displayAlias: String,
+        bioText: String,
+        avatarAsset: String?,
+        backgroundAsset: String?
+    ) -> Bool {
+        do {
+            try writer.write { db in
+                guard let accountToken = try activeAccountToken(db) else { return }
+                try db.execute(
+                    sql: """
+                    UPDATE rider_account
+                    SET display_alias = ?,
+                        bio_text = ?,
+                        avatar_asset = ?,
+                        background_asset = ?,
+                        updated_at = ?
+                    WHERE account_token = ?
+                    """,
+                    arguments: [displayAlias, bioText, avatarAsset, backgroundAsset, Date(), accountToken]
+                )
+            }
+            return true
+        } catch {
+            assertionFailure("Unable to update rider identity: \(error)")
+            return false
+        }
     }
 
     func currentWalletBalance() -> Int {

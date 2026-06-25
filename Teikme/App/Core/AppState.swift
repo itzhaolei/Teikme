@@ -26,6 +26,10 @@ final class AppState {
         AppDatabase.shared.currentDisplayAlias()
     }
 
+    var riderIdentity: RiderIdentitySnapshot {
+        AppDatabase.shared.currentRiderIdentity()
+    }
+
     var restrictedMembers: [String] {
         get { defaults.stringArray(forKey: "blockedUsers") ?? [] }
         set { defaults.set(newValue, forKey: "blockedUsers") }
@@ -71,6 +75,21 @@ final class AppState {
 
     func addWalletBalance(_ amount: Int) {
         AppDatabase.shared.addCurrentWalletBalance(amount)
+    }
+
+    @discardableResult
+    func updateRiderIdentity(
+        displayAlias: String,
+        bioText: String,
+        avatarAsset: String?,
+        backgroundAsset: String?
+    ) -> Bool {
+        AppDatabase.shared.updateCurrentRiderIdentity(
+            displayAlias: displayAlias,
+            bioText: bioText,
+            avatarAsset: avatarAsset,
+            backgroundAsset: backgroundAsset
+        )
     }
 
     func activateEmailSession(address: String, secret: String) {

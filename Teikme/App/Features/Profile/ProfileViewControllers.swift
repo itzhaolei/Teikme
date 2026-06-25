@@ -1,7 +1,76 @@
 import UIKit
 
+private let defaultRiderBio = "Dedicated to turning stock rides into\nhigh-performance, custom creations."
+private let riderMediaFolderName = "rider_media"
+
+private func riderVisualImage(reference: String?, fallback: String) -> UIImage? {
+    guard let reference, !reference.isEmpty else {
+        return UIImage(named: fallback)
+    }
+
+    if reference.hasPrefix("\(riderMediaFolderName)/"),
+       let supportURL = try? FileManager.default.url(
+        for: .applicationSupportDirectory,
+        in: .userDomainMask,
+        appropriateFor: nil,
+        create: true
+       ) {
+        let fileURL = supportURL
+            .appendingPathComponent("Teikme", isDirectory: true)
+            .appendingPathComponent(reference)
+        if let image = UIImage(contentsOfFile: fileURL.path) {
+            return image
+        }
+    }
+
+    return UIImage(named: reference) ?? UIImage(named: fallback)
+}
+
+private func storeRiderVisual(_ image: UIImage, prefix: String) -> String? {
+    let maximumSide: CGFloat = 1_400
+    let sourceSize = image.size
+    let scale = min(1, maximumSide / max(sourceSize.width, sourceSize.height))
+    let outputImage: UIImage
+
+    if scale < 1 {
+        let targetSize = CGSize(width: sourceSize.width * scale, height: sourceSize.height * scale)
+        let renderer = UIGraphicsImageRenderer(size: targetSize)
+        outputImage = renderer.image { _ in
+            image.draw(in: CGRect(origin: .zero, size: targetSize))
+        }
+    } else {
+        outputImage = image
+    }
+
+    guard let data = outputImage.jpegData(compressionQuality: 0.86),
+          let supportURL = try? FileManager.default.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+          ) else {
+        return nil
+    }
+
+    do {
+        let folderURL = supportURL
+            .appendingPathComponent("Teikme", isDirectory: true)
+            .appendingPathComponent(riderMediaFolderName, isDirectory: true)
+        try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)
+        let fileName = "\(prefix)_\(UUID().uuidString).jpg"
+        try data.write(to: folderURL.appendingPathComponent(fileName), options: .atomic)
+        return "\(riderMediaFolderName)/\(fileName)"
+    } catch {
+        return nil
+    }
+}
+
 final class ProfileViewController: BaseViewController {
     override var showsCustomBackButton: Bool { false }
+    private let headerBackground = UIImageView()
+    private let avatar = UIImageView()
+    private let name = UILabel()
+    private let bio = UILabel()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -21,18 +90,18 @@ final class ProfileViewController: BaseViewController {
         scrollView.addSubview(contentView)
         contentView.translatesAutoresizingMaskIntoConstraints = false
 
-        let headerBackground = UIImageView(image: UIImage(named: "profile_header_background"))
         headerBackground.contentMode = .scaleAspectFill
         headerBackground.clipsToBounds = true
         let headerGradient = ProfileHeaderGradientView()
         let profileIdentityView = UIView()
-        let avatar = UIImageView(image: UIImage(named: "nolly_avatar"))
         avatar.contentMode = .scaleAspectFill
         avatar.layer.cornerRadius = 44
         avatar.clipsToBounds = true
-        let name = titleLabel(AppState.shared.displayAlias, size: 24)
         let stats = makeStatsView()
-        let bio = bodyLabel("Dedicated to turning stock rides into\nhigh-performance, custom creations.", size: 16, color: .white, lines: 2)
+        name.numberOfLines = 1
+        bio.textColor = .white
+        bio.font = Theme.bodyFont(16)
+        bio.numberOfLines = 2
         let wallet = walletCard()
         let works = titleLabel("Works", size: 16)
         let worksIndicator = UIImageView(image: UIImage(named: "category_indicator"))
@@ -107,6 +176,20 @@ final class ProfileViewController: BaseViewController {
         ])
         profileIdentityView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openEditProfile)))
         wallet.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openWallet)))
+        reloadRiderIdentity()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        reloadRiderIdentity()
+    }
+
+    private func reloadRiderIdentity() {
+        let identity = AppState.shared.riderIdentity
+        headerBackground.image = riderVisualImage(reference: identity.backgroundAsset, fallback: "profile_header_background")
+        avatar.image = riderVisualImage(reference: identity.avatarAsset, fallback: "nolly_avatar")
+        name.attributedText = Theme.attributedTitle(identity.displayAlias, size: 24)
+        bio.text = identity.bioText.isEmpty ? defaultRiderBio : identity.bioText
     }
 
     private func makeStatsView() -> UIStackView {
@@ -147,7 +230,13 @@ final class ProfileViewController: BaseViewController {
     @objc private func openSettings() { UIApplication.shared.topNavigationController?.pushViewController(SettingsViewController(), animated: true) }
     @objc private func openConnections() { UIApplication.shared.topNavigationController?.pushViewController(ConnectionsViewController(), animated: true) }
     @objc private func openAudience() { UIApplication.shared.topNavigationController?.pushViewController(AudienceViewController(), animated: true) }
-    @objc private func openEditProfile() { UIApplication.shared.topNavigationController?.pushViewController(EditProfileViewController(), animated: true) }
+    @objc private func openEditProfile() {
+        let editor = EditProfileViewController()
+        editor.onSaved = { [weak self] in
+            self?.reloadRiderIdentity()
+        }
+        UIApplication.shared.topNavigationController?.pushViewController(editor, animated: true)
+    }
 
     @objc private func openEntryDetail() {
         UIApplication.shared.topNavigationController?.pushViewController(EntryDetailViewController(), animated: true)
@@ -174,8 +263,23 @@ final class AudienceViewController: MemberActionListViewController {
     }
 }
 
-final class EditProfileViewController: BaseViewController {
+final class EditProfileViewController: BaseViewController, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
     override var showsCustomBackButton: Bool { false }
+    private enum VisualTarget {
+        case avatar
+        case background
+    }
+
+    private let avatar = ProfilePhotoUploadView()
+    private let name = UITextField()
+    private let bio = UITextField()
+    private let backgroundUpload = ProfileBackgroundUploadView()
+    private var selectedTarget: VisualTarget = .avatar
+    private var selectedAvatarImage: UIImage?
+    private var selectedBackgroundImage: UIImage?
+    private var avatarReference: String?
+    private var backgroundReference: String?
+    var onSaved: (() -> Void)?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -185,17 +289,15 @@ final class EditProfileViewController: BaseViewController {
             onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
         )
 
-        let avatar = ProfilePhotoUploadView()
         let uploadLabel = bodyLabel("Upload profile photo", size: 15, color: .white)
         uploadLabel.font = Theme.titleFont(15)
         uploadLabel.textAlignment = .center
 
         let nameTitle = sectionLabel("name")
-        let name = editField(placeholder: "Input your nick name")
+        configureEditField(name, placeholder: "Input your nick name")
         let bioTitle = sectionLabel("about me")
-        let bio = editField(placeholder: "Input your nick name")
+        configureEditField(bio, placeholder: "Input your nick name")
         let backgroundTitle = sectionLabel("Background image")
-        let backgroundUpload = backgroundUploadView()
 
         let confirm = OutlineRectangleButton(title: "Confirm")
         confirm.layer.borderWidth = 0
@@ -240,6 +342,19 @@ final class EditProfileViewController: BaseViewController {
             confirm.heightAnchor.constraint(equalToConstant: 50),
             confirm.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -39)
         ])
+        avatar.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(avatarTapped)))
+        backgroundUpload.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(backgroundTapped)))
+        loadCurrentIdentity()
+    }
+
+    private func loadCurrentIdentity() {
+        let identity = AppState.shared.riderIdentity
+        name.text = identity.displayAlias
+        bio.text = identity.bioText.isEmpty ? defaultRiderBio : identity.bioText
+        avatarReference = identity.avatarAsset
+        backgroundReference = identity.backgroundAsset
+        avatar.setPhoto(riderVisualImage(reference: identity.avatarAsset, fallback: "nolly_avatar"))
+        backgroundUpload.setPhoto(riderVisualImage(reference: identity.backgroundAsset, fallback: "profile_header_background"))
     }
 
     private func sectionLabel(_ text: String) -> UILabel {
@@ -248,8 +363,7 @@ final class EditProfileViewController: BaseViewController {
         return label
     }
 
-    private func editField(placeholder: String) -> UITextField {
-        let field = UITextField()
+    private func configureEditField(_ field: UITextField, placeholder: String) {
         field.attributedPlaceholder = NSAttributedString(
             string: placeholder,
             attributes: [
@@ -263,48 +377,102 @@ final class EditProfileViewController: BaseViewController {
         field.layer.cornerRadius = 4
         field.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 1))
         field.leftViewMode = .always
-        return field
     }
 
-    private func backgroundUploadView() -> UIView {
-        let upload = UIView()
-        upload.backgroundColor = Theme.orange
-        upload.layer.cornerRadius = 4
-        upload.clipsToBounds = true
+    @objc private func avatarTapped() {
+        selectedTarget = .avatar
+        presentVisualSourceSheet()
+    }
 
-        let innerBorder = UIView()
-        innerBorder.isUserInteractionEnabled = false
-        innerBorder.backgroundColor = .clear
-        innerBorder.layer.cornerRadius = 4
-        innerBorder.layer.borderWidth = 1
-        innerBorder.layer.borderColor = UIColor.black.cgColor
+    @objc private func backgroundTapped() {
+        selectedTarget = .background
+        presentVisualSourceSheet()
+    }
 
-        let plus = UIImageView(image: UIImage(named: "edit_profile_add_icon"))
-        plus.contentMode = .scaleAspectFit
-        upload.addSubview(innerBorder)
-        upload.addSubview(plus)
-        innerBorder.translatesAutoresizingMaskIntoConstraints = false
-        plus.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            innerBorder.leadingAnchor.constraint(equalTo: upload.leadingAnchor, constant: 5),
-            innerBorder.trailingAnchor.constraint(equalTo: upload.trailingAnchor, constant: -5),
-            innerBorder.topAnchor.constraint(equalTo: upload.topAnchor, constant: 5),
-            innerBorder.bottomAnchor.constraint(equalTo: upload.bottomAnchor, constant: -5),
+    private func presentVisualSourceSheet() {
+        view.endEditing(true)
+        let sheet = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+        if UIImagePickerController.isSourceTypeAvailable(.camera) {
+            sheet.addAction(UIAlertAction(title: "Camera", style: .default) { [weak self] _ in
+                self?.presentPicker(sourceType: .camera)
+            })
+        }
+        sheet.addAction(UIAlertAction(title: "Photo Library", style: .default) { [weak self] _ in
+            self?.presentPicker(sourceType: .photoLibrary)
+        })
+        sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = selectedTarget == .avatar ? avatar : backgroundUpload
+            popover.sourceRect = (selectedTarget == .avatar ? avatar : backgroundUpload).bounds
+        }
+        present(sheet, animated: true)
+    }
 
-            plus.centerXAnchor.constraint(equalTo: upload.centerXAnchor),
-            plus.centerYAnchor.constraint(equalTo: upload.centerYAnchor),
-            plus.widthAnchor.constraint(equalToConstant: 36),
-            plus.heightAnchor.constraint(equalToConstant: 36)
-        ])
-        return upload
+    private func presentPicker(sourceType: UIImagePickerController.SourceType) {
+        let picker = UIImagePickerController()
+        picker.sourceType = sourceType
+        picker.allowsEditing = true
+        picker.delegate = self
+        present(picker, animated: true)
+    }
+
+    func imagePickerController(
+        _ picker: UIImagePickerController,
+        didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
+    ) {
+        let image = (info[.editedImage] as? UIImage) ?? (info[.originalImage] as? UIImage)
+        picker.dismiss(animated: true) { [weak self] in
+            guard let self, let image else { return }
+            switch self.selectedTarget {
+            case .avatar:
+                self.selectedAvatarImage = image
+                self.avatar.setPhoto(image)
+            case .background:
+                self.selectedBackgroundImage = image
+                self.backgroundUpload.setPhoto(image)
+            }
+        }
+    }
+
+    func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+        picker.dismiss(animated: true)
     }
 
     @objc private func saveTapped() {
-        UIApplication.shared.topNavigationController?.popViewController(animated: true)
+        let displayAlias = (name.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !displayAlias.isEmpty else {
+            presentInfo(title: "", copy: "Please enter your name.")
+            return
+        }
+
+        runAfterCenterLoading { [weak self] in
+            guard let self else { return }
+            if let selectedAvatarImage = self.selectedAvatarImage {
+                self.avatarReference = storeRiderVisual(selectedAvatarImage, prefix: "avatar") ?? self.avatarReference
+            }
+            if let selectedBackgroundImage = self.selectedBackgroundImage {
+                self.backgroundReference = storeRiderVisual(selectedBackgroundImage, prefix: "background") ?? self.backgroundReference
+            }
+
+            let saved = AppState.shared.updateRiderIdentity(
+                displayAlias: displayAlias,
+                bioText: (self.bio.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines),
+                avatarAsset: self.avatarReference,
+                backgroundAsset: self.backgroundReference
+            )
+            guard saved else {
+                self.presentInfo(title: "", copy: "Save failed. Please try another name.")
+                return
+            }
+
+            self.onSaved?()
+            self.navigationController?.popViewController(animated: true)
+        }
     }
 }
 
 private final class ProfilePhotoUploadView: UIView {
+    private let photoView = UIImageView()
     private let avatarIcon = UIImageView(image: UIImage(named: "edit_profile_avatar_icon"))
     private let refreshBadge = UIView()
     private let refreshIcon = UIImageView(image: UIImage(named: "edit_profile_refresh_icon"))
@@ -314,6 +482,10 @@ private final class ProfilePhotoUploadView: UIView {
         backgroundColor = .clear
         layer.cornerRadius = 44
 
+        photoView.contentMode = .scaleAspectFill
+        photoView.layer.cornerRadius = 44
+        photoView.clipsToBounds = true
+        photoView.isHidden = true
         avatarIcon.contentMode = .scaleAspectFit
 
         refreshBadge.backgroundColor = .white
@@ -322,13 +494,20 @@ private final class ProfilePhotoUploadView: UIView {
 
         refreshIcon.contentMode = .scaleAspectFit
 
+        addSubview(photoView)
         addSubview(avatarIcon)
         addSubview(refreshBadge)
         refreshBadge.addSubview(refreshIcon)
+        photoView.translatesAutoresizingMaskIntoConstraints = false
         avatarIcon.translatesAutoresizingMaskIntoConstraints = false
         refreshBadge.translatesAutoresizingMaskIntoConstraints = false
         refreshIcon.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
+            photoView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
+            photoView.topAnchor.constraint(equalTo: topAnchor),
+            photoView.widthAnchor.constraint(equalToConstant: 88),
+            photoView.heightAnchor.constraint(equalToConstant: 88),
+
             avatarIcon.centerXAnchor.constraint(equalTo: centerXAnchor),
             avatarIcon.centerYAnchor.constraint(equalTo: centerYAnchor, constant: 1),
             avatarIcon.widthAnchor.constraint(equalToConstant: 46),
@@ -350,10 +529,73 @@ private final class ProfilePhotoUploadView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
+    func setPhoto(_ image: UIImage?) {
+        photoView.image = image
+        photoView.isHidden = image == nil
+        avatarIcon.isHidden = image != nil
+        setNeedsDisplay()
+    }
+
     override func draw(_ rect: CGRect) {
+        guard photoView.isHidden else { return }
         let circleRect = CGRect(x: 2, y: 0, width: 88, height: 88)
         Theme.orange.setFill()
         UIBezierPath(ovalIn: circleRect).fill()
+    }
+}
+
+private final class ProfileBackgroundUploadView: UIView {
+    private let photoView = UIImageView()
+    private let innerBorder = UIView()
+    private let plus = UIImageView(image: UIImage(named: "edit_profile_add_icon"))
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = Theme.orange
+        layer.cornerRadius = 4
+        clipsToBounds = true
+
+        photoView.contentMode = .scaleAspectFill
+        photoView.clipsToBounds = true
+        photoView.isHidden = true
+
+        innerBorder.isUserInteractionEnabled = false
+        innerBorder.backgroundColor = .clear
+        innerBorder.layer.cornerRadius = 4
+        innerBorder.layer.borderWidth = 1
+        innerBorder.layer.borderColor = UIColor.black.cgColor
+
+        plus.contentMode = .scaleAspectFit
+        [photoView, innerBorder, plus].forEach {
+            addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        NSLayoutConstraint.activate([
+            photoView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            photoView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            photoView.topAnchor.constraint(equalTo: topAnchor),
+            photoView.bottomAnchor.constraint(equalTo: bottomAnchor),
+
+            innerBorder.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 5),
+            innerBorder.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -5),
+            innerBorder.topAnchor.constraint(equalTo: topAnchor, constant: 5),
+            innerBorder.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -5),
+
+            plus.centerXAnchor.constraint(equalTo: centerXAnchor),
+            plus.centerYAnchor.constraint(equalTo: centerYAnchor),
+            plus.widthAnchor.constraint(equalToConstant: 36),
+            plus.heightAnchor.constraint(equalToConstant: 36)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func setPhoto(_ image: UIImage?) {
+        photoView.image = image
+        photoView.isHidden = image == nil
+        plus.isHidden = image != nil
     }
 }
 

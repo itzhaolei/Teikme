@@ -20,6 +20,10 @@
 	<string>1</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Teikme needs camera access so you can update your profile photo or background.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Teikme needs photo library access so you can choose your profile photo or background.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Inter-Wght.ttf</string>
