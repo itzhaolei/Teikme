@@ -230,6 +230,45 @@ final class AppDatabase {
             try db.execute(sql: "UPDATE rider_account SET wallet_balance = 0 WHERE login_kind = 'seeded'")
         }
 
+        migrator.registerMigration("assign seeded rider visual resources") { db in
+            let visualResources: [(String, String, String)] = [
+                ("seed-rider-001", "hs/anime_cat_girl.jpg", "bg/bikesquad_fistbump.jpg"),
+                ("seed-rider-002", "hs/anime_couple_angel.jpg", "bg/bmw_s1000rr_blue_sky.jpg"),
+                ("seed-rider-003", "hs/anime_couple_boy_tshirt.jpg", "bg/bmw_s1000rr_white_showroom.webp"),
+                ("seed-rider-004", "hs/anime_couple_dark_profile.jpg", "bg/ducati_panigale_autumn.jpg"),
+                ("seed-rider-005", "hs/anime_couple_profile_blue.jpg", "bg/ducati_red_car_sunset.webp"),
+                ("seed-rider-006", "hs/anime_couple_school.jpg", "bg/ducati_yellow_garage.jpg"),
+                ("seed-rider-007", "hs/anime_girl_brown_bun.jpg", "bg/harley_sportster_beach_sunset.jpg"),
+                ("seed-rider-008", "hs/anime_girl_school_blackhair.jpg", "bg/harley_sportster_cloudy.jpg"),
+                ("seed-rider-009", "hs/anime_girl_surprised.jpg", "bg/honda_cbr_sunset.webp"),
+                ("seed-rider-010", "hs/anime_girl_wine_darkhair.jpg", "bg/honda_dirt_dust.webp"),
+                ("seed-rider-011", "hs/anime_winter_coffee.jpg", "bg/honda_vfr_blue_mountain.jpg"),
+                ("seed-rider-012", "hs/boy_cap_bench_street.jpg", "bg/kawasaki_ninja_stormy.jpg"),
+                ("seed-rider-013", "hs/boy_dog_park_bench.jpg", "bg/naked_bike_rain_dark.jpg"),
+                ("seed-rider-014", "hs/cartoon_couple_orange.jpg", "bg/ninja_waterfront_dusk.webp"),
+                ("seed-rider-015", "hs/cat_fish_sunglasses.jpg", "bg/royal_enfield_classic_forest.jpg"),
+                ("seed-rider-016", "hs/couple_beach_seagulls.jpg", "bg/sportbike_desert_lean.jpg"),
+                ("seed-rider-017", "hs/girl_cat_beanie_selfie.jpg", "bg/sportbike_wheelie_red.jpg"),
+                ("seed-rider-018", "hs/girl_cat_ears_subway.jpg", "bg/triumph_cruiser_brick.jpg"),
+                ("seed-rider-019", "hs/girl_tulip_meadow.jpg", "bg/yamaha_mt09_mountain_road.jpg"),
+                ("seed-rider-020", "hs/girl_white_shirt_tie.jpg", "bg/yamaha_mt09_volcanic_road.jpg")
+            ]
+
+            for resource in visualResources {
+                try db.execute(
+                    sql: """
+                    UPDATE rider_account
+                    SET avatar_asset = ?,
+                        background_asset = ?,
+                        updated_at = ?
+                    WHERE account_token = ?
+                        AND login_kind = 'seeded'
+                    """,
+                    arguments: [resource.1, resource.2, Date(), resource.0]
+                )
+            }
+        }
+
         migrator.registerMigration("move rider account ids to public range") { db in
             let minimumId = try Int.fetchOne(db, sql: "SELECT MIN(id) FROM rider_account")
 

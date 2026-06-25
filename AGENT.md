@@ -41,7 +41,7 @@ Teikme is a localized native iOS app for a motorcycle customization community. T
 - `rider_account.id` must start at 10000. Business associations should continue to use stable `account_token` values, not numeric ids.
 - The database seeds 20 simulated `login_kind = 'seeded'` rider accounts with related stats and connections.
 - Seeded rider accounts must keep `wallet_balance = 0`.
-- Seeded rider image fields stay empty until the user provides image mapping.
+- Seeded rider avatars use resources from `Teikme/Resources/hs`; seeded rider backgrounds use resources from `Teikme/Resources/bg`.
 - Deleting the current account must not delete seeded rider accounts.
 - Email sign-in uses `AppState.activateEmailSession(address:secret:)`; visitor mode uses `AppState.activateVisitorSession()`.
 - Sign-in identity reuse is keyed by `email_hash`, `device_token`, and `visitor_token`.
