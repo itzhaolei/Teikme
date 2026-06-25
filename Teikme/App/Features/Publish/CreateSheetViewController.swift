@@ -14,14 +14,14 @@ final class CreateSheetViewController: UIViewController {
         let dismissTap = UITapGestureRecognizer(target: self, action: #selector(close))
         blur.addGestureRecognizer(dismissTap)
 
-        let post = publishOption(title: "", kind: .post, filled: false)
+        let post = publishOption(title: "Post", kind: .post, filled: false)
         let create = publishOption(title: "Create", kind: .create, filled: true)
         post.addTarget(self, action: #selector(openPost), for: .touchUpInside)
         create.addTarget(self, action: #selector(openAI), for: .touchUpInside)
 
-        let burst = DottedBurstView()
-        let price = UIImageView(image: UIImage(named: "create_sheet_badge_background"))
-        price.contentMode = .scaleAspectFit
+        let burst = UIImageView(image: UIImage(named: "create_sheet_create_decoration"))
+        burst.contentMode = .scaleAspectFit
+        let price = makeCreatePriceBadge()
         view.addSubview(burst)
         create.addSubview(price)
         burst.translatesAutoresizingMaskIntoConstraints = false
@@ -45,9 +45,9 @@ final class CreateSheetViewController: UIViewController {
             create.widthAnchor.constraint(equalToConstant: 136),
             create.heightAnchor.constraint(equalToConstant: 136),
             burst.centerXAnchor.constraint(equalTo: create.centerXAnchor),
-            burst.centerYAnchor.constraint(equalTo: create.centerYAnchor, constant: 34),
-            burst.widthAnchor.constraint(equalToConstant: 160),
-            burst.heightAnchor.constraint(equalToConstant: 160),
+            burst.centerYAnchor.constraint(equalTo: create.centerYAnchor),
+            burst.widthAnchor.constraint(equalToConstant: 224),
+            burst.heightAnchor.constraint(equalToConstant: 224),
             price.topAnchor.constraint(equalTo: create.topAnchor, constant: -25),
             price.trailingAnchor.constraint(equalTo: create.trailingAnchor, constant: 24),
             price.widthAnchor.constraint(equalToConstant: 114),
@@ -59,6 +59,36 @@ final class CreateSheetViewController: UIViewController {
     private enum PublishOptionKind {
         case post
         case create
+    }
+
+    private func makeCreatePriceBadge() -> UIView {
+        let badge = UIView()
+        let background = UIImageView(image: UIImage(named: "create_sheet_badge_background"))
+        background.contentMode = .scaleAspectFit
+        let gem = UIImageView(image: UIImage(named: "create_sheet_badge_gem"))
+        gem.contentMode = .scaleAspectFit
+        let amount = UILabel()
+        amount.text = "*100"
+        amount.textColor = .white
+        amount.font = Theme.titleFont(17)
+
+        [background, gem, amount].forEach {
+            badge.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        NSLayoutConstraint.activate([
+            background.leadingAnchor.constraint(equalTo: badge.leadingAnchor),
+            background.trailingAnchor.constraint(equalTo: badge.trailingAnchor),
+            background.topAnchor.constraint(equalTo: badge.topAnchor),
+            background.bottomAnchor.constraint(equalTo: badge.bottomAnchor),
+            gem.leadingAnchor.constraint(equalTo: badge.leadingAnchor, constant: 22),
+            gem.centerYAnchor.constraint(equalTo: badge.centerYAnchor),
+            gem.widthAnchor.constraint(equalToConstant: 28),
+            gem.heightAnchor.constraint(equalToConstant: 40),
+            amount.leadingAnchor.constraint(equalTo: gem.trailingAnchor, constant: 6),
+            amount.centerYAnchor.constraint(equalTo: badge.centerYAnchor)
+        ])
+        return badge
     }
 
     private func publishOption(title: String, kind: PublishOptionKind, filled: Bool) -> UIButton {
@@ -80,18 +110,25 @@ final class CreateSheetViewController: UIViewController {
         innerStroke.layer.borderColor = (filled ? UIColor.black.withAlphaComponent(0.45) : Theme.orange.withAlphaComponent(0.62)).cgColor
         innerStroke.layer.cornerRadius = 3
 
-        let icon: UIView = kind == .post ? PaperPlaneMarkView() : PlusMarkView()
+        let icon: UIView
+        if kind == .post {
+            let imageView = UIImageView(image: UIImage(named: "create_sheet_post_icon"))
+            imageView.contentMode = .scaleAspectFit
+            icon = imageView
+        } else {
+            let imageView = UIImageView(image: UIImage(named: "create_sheet_create_icon"))
+            imageView.contentMode = .scaleAspectFit
+            icon = imageView
+        }
         icon.backgroundColor = .clear
         let label = UILabel()
         label.text = title
         label.textColor = .black
-        label.font = Theme.bodyFont(17, weight: .bold)
+        label.font = Theme.titleFont(17)
         label.textAlignment = .center
-        let underline = CheckeredArrowView()
-        underline.isHidden = title.isEmpty
-        let bottom = CardBottomMarkView()
-        bottom.isHidden = !title.isEmpty
-        [innerStroke, icon, label, underline, bottom].forEach {
+        let underline = UIImageView(image: UIImage(named: "create_sheet_checkered_line"))
+        underline.contentMode = .scaleAspectFit
+        [innerStroke, icon, label, underline].forEach {
             button.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -101,19 +138,15 @@ final class CreateSheetViewController: UIViewController {
             innerStroke.topAnchor.constraint(equalTo: button.topAnchor, constant: 4),
             innerStroke.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: -4),
             icon.centerXAnchor.constraint(equalTo: button.centerXAnchor),
-            icon.centerYAnchor.constraint(equalTo: button.centerYAnchor, constant: title.isEmpty ? -4 : -18),
-            icon.widthAnchor.constraint(equalToConstant: filled ? 46 : 50),
-            icon.heightAnchor.constraint(equalToConstant: filled ? 46 : 50),
+            icon.centerYAnchor.constraint(equalTo: button.centerYAnchor, constant: -18),
+            icon.widthAnchor.constraint(equalToConstant: kind == .post ? 60 : 36),
+            icon.heightAnchor.constraint(equalToConstant: kind == .post ? 63 : 36),
             label.centerXAnchor.constraint(equalTo: button.centerXAnchor),
             label.topAnchor.constraint(equalTo: icon.bottomAnchor, constant: 18),
-            underline.centerXAnchor.constraint(equalTo: button.centerXAnchor, constant: 18),
+            underline.centerXAnchor.constraint(equalTo: button.centerXAnchor),
             underline.topAnchor.constraint(equalTo: label.bottomAnchor, constant: 4),
-            underline.widthAnchor.constraint(equalToConstant: 44),
-            underline.heightAnchor.constraint(equalToConstant: 14),
-            bottom.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 34),
-            bottom.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -34),
-            bottom.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: -17),
-            bottom.heightAnchor.constraint(equalToConstant: 12)
+            underline.widthAnchor.constraint(equalToConstant: 68),
+            underline.heightAnchor.constraint(equalToConstant: 5)
         ])
         return button
     }
