@@ -12,6 +12,7 @@ final class PostDetailViewController: BaseViewController {
         let image = UIImageView(image: UIImage(named: "post_detail_hero_image"))
         image.contentMode = .scaleAspectFill
         image.clipsToBounds = true
+        image.isUserInteractionEnabled = true
         let imageMask = VerticalEdgeFadeView()
         image.addSubview(imageMask)
         imageMask.translatesAutoresizingMaskIntoConstraints = false
