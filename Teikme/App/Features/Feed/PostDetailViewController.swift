@@ -25,6 +25,8 @@ final class PostDetailViewController: BaseViewController {
         name.textColor = .white
         name.font = Theme.titleFont(20)
         image.addSubview(authorView)
+        authorView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openOtherProfile)))
+        authorView.isUserInteractionEnabled = true
         [avatar, name].forEach {
             authorView.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
@@ -98,6 +100,10 @@ final class PostDetailViewController: BaseViewController {
 
     @objc private func followTapped(_ sender: UIControl) {
         sender.isSelected.toggle()
+    }
+
+    @objc private func openOtherProfile() {
+        UIApplication.shared.topNavigationController?.pushViewController(OtherProfileViewController(), animated: true)
     }
 }
 
