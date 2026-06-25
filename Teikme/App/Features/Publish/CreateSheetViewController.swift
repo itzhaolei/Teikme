@@ -17,7 +17,7 @@ final class CreateSheetViewController: UIViewController {
         let post = publishOption(title: "Post", kind: .post, filled: false)
         let create = publishOption(title: "Create", kind: .create, filled: true)
         post.addTarget(self, action: #selector(openPost), for: .touchUpInside)
-        create.addTarget(self, action: #selector(openAI), for: .touchUpInside)
+        create.addTarget(self, action: #selector(openGroupCreate), for: .touchUpInside)
 
         let burst = UIImageView(image: UIImage(named: "create_sheet_create_decoration"))
         burst.contentMode = .scaleAspectFit
@@ -175,9 +175,9 @@ final class CreateSheetViewController: UIViewController {
         }
     }
 
-    @objc private func openAI() {
+    @objc private func openGroupCreate() {
         dismiss(animated: false) {
-            UIApplication.shared.topNavigationController?.pushViewController(AIIntroViewController(), animated: true)
+            UIApplication.shared.topNavigationController?.pushViewController(CreateGroupChatViewController(), animated: true)
         }
     }
 }
