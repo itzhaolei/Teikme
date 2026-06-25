@@ -2,6 +2,42 @@ import UIKit
 
 extension UIViewController {
     @MainActor
+    func runAfterCenterLoading(duration: TimeInterval = 0.5, completion: @escaping () -> Void) {
+        let overlayTag = 9_002
+        view.viewWithTag(overlayTag)?.removeFromSuperview()
+
+        let overlay = UIView()
+        overlay.tag = overlayTag
+        overlay.backgroundColor = .clear
+
+        let indicator = CenterLoadingView()
+
+        view.addSubview(overlay)
+        overlay.addSubview(indicator)
+        overlay.translatesAutoresizingMaskIntoConstraints = false
+        indicator.translatesAutoresizingMaskIntoConstraints = false
+
+        NSLayoutConstraint.activate([
+            overlay.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            overlay.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            overlay.topAnchor.constraint(equalTo: view.topAnchor),
+            overlay.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            indicator.centerXAnchor.constraint(equalTo: overlay.centerXAnchor),
+            indicator.centerYAnchor.constraint(equalTo: overlay.centerYAnchor),
+            indicator.widthAnchor.constraint(equalToConstant: 48),
+            indicator.heightAnchor.constraint(equalToConstant: 48)
+        ])
+
+        indicator.startAnimating()
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
+            indicator.stopAnimating()
+            overlay.removeFromSuperview()
+            completion()
+        }
+    }
+
+    @MainActor
     func presentInfo(title _: String, copy: String) {
         let toastTag = 9_001
         view.viewWithTag(toastTag)?.removeFromSuperview()

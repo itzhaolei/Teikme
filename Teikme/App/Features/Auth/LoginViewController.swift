@@ -148,8 +148,7 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
             presentInfo(title: "Agreement Required", copy: "Please agree to the Terms of Service and Privacy Policy before login.")
             return
         }
-        AppState.shared.activateSession()
-        resetRoot(to: UINavigationController(rootViewController: MainTabBarController()))
+        enterMainFlow()
     }
 
     @objc private func visitorTapped() {
@@ -157,8 +156,15 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
             presentInfo(title: "Agreement Required", copy: "Please agree to the Terms of Service and Privacy Policy before login.")
             return
         }
-        AppState.shared.activateSession()
-        resetRoot(to: UINavigationController(rootViewController: MainTabBarController()))
+        enterMainFlow()
+    }
+
+    private func enterMainFlow() {
+        view.endEditing(true)
+        runAfterCenterLoading { [weak self] in
+            AppState.shared.activateSession()
+            self?.resetRoot(to: UINavigationController(rootViewController: MainTabBarController()))
+        }
     }
 }
 
