@@ -22,6 +22,7 @@
 		200000000000000000000102 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000002 /* AppState.swift */; };
 		200000000000000000000103 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000003 /* Theme.swift */; };
 		200000000000000000000104 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000004 /* Extensions.swift */; };
+		200000000000000000000125 /* CreditStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000025 /* CreditStore.swift */; };
 		200000000000000000000105 /* DialogLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000005 /* DialogLine.swift */; };
 		200000000000000000000106 /* BaseViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000006 /* BaseViewController.swift */; };
 		200000000000000000000107 /* BasicListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000007 /* BasicListViewController.swift */; };
@@ -142,6 +143,7 @@
 		200000000000000000000002 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppState.swift; path = Teikme/App/Core/AppState.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000003 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Theme.swift; path = Teikme/App/Core/DesignSystem/Theme.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000004 /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Extensions.swift; path = Teikme/App/Core/Extensions.swift; sourceTree = SOURCE_ROOT; };
+		200000000000000000000025 /* CreditStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CreditStore.swift; path = Teikme/App/Core/CreditStore.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000005 /* DialogLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DialogLine.swift; path = Teikme/App/Core/Models/DialogLine.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000006 /* BaseViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BaseViewController.swift; path = Teikme/App/Core/UI/BaseViewController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000007 /* BasicListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BasicListViewController.swift; path = Teikme/App/Core/UI/BasicListViewController.swift; sourceTree = SOURCE_ROOT; };
@@ -325,6 +327,7 @@
 			children = (
 				200000000000000000000002 /* AppState.swift */,
 				200000000000000000000004 /* Extensions.swift */,
+				200000000000000000000025 /* CreditStore.swift */,
 				300000000000000000000002 /* DesignSystem */,
 				300000000000000000000003 /* Models */,
 				D00000000000000000000002 /* Persistence */,
@@ -756,6 +759,7 @@
 				200000000000000000000102 /* AppState.swift in Sources */,
 				200000000000000000000103 /* Theme.swift in Sources */,
 				200000000000000000000104 /* Extensions.swift in Sources */,
+				200000000000000000000125 /* CreditStore.swift in Sources */,
 				200000000000000000000105 /* DialogLine.swift in Sources */,
 				D00000000000000000000101 /* AppDatabase.swift in Sources */,
 				200000000000000000000106 /* BaseViewController.swift in Sources */,

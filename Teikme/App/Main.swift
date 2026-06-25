@@ -11,6 +11,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     ) -> Bool {
         Theme.registerFonts()
         _ = AppDatabase.shared
+        CreditStore.shared.start()
         return true
     }
 

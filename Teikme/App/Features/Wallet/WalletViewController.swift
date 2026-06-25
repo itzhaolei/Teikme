@@ -2,6 +2,8 @@ import UIKit
 
 final class WalletViewController: BaseViewController {
     override var showsCustomBackButton: Bool { false }
+    private let amountLabel = UILabel()
+    private var packByAmount: [Int: CreditPack] = [:]
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -41,7 +43,7 @@ final class WalletViewController: BaseViewController {
         let descriptionLabel = bodyLabel("Wallet", size: 16)
         descriptionLabel.font = Theme.titleFont(16)
 
-        let amountLabel = titleLabel("\(AppState.shared.walletBalance)", size: 26)
+        amountLabel.attributedText = Theme.attributedTitle("\(AppState.shared.walletBalance)", size: 26)
 
         [background, descriptionLabel, amountLabel].forEach {
             card.addSubview($0)
@@ -67,17 +69,21 @@ final class WalletViewController: BaseViewController {
         let all = UIStackView()
         all.axis = .vertical
         all.spacing = 8
+        packByAmount = Dictionary(uniqueKeysWithValues: CreditStore.packs.map { ($0.amount, $0) })
         let rows = [
-            [(400, "$0.99"), (800, "$1.99"), (2450, "$4.99")],
-            [(2940, "$5.99"), (4900, "$9.99"), (8330, "$16.99")],
-            [(9800, "$19.99"), (24500, "$49.99"), (44100, "$89.99")],
-            [(49000, "$99.99")]
+            [400, 800, 2450],
+            [2940, 4900, 8330],
+            [9800, 24500, 44100],
+            [49000]
         ]
         rows.forEach { items in
             let row = UIStackView()
             row.spacing = 8
             row.distribution = .fillEqually
-            items.forEach { item in row.addArrangedSubview(packageButton(amount: item.0, price: item.1)) }
+            items.forEach { amount in
+                guard let pack = packByAmount[amount] else { return }
+                row.addArrangedSubview(packageButton(pack: pack))
+            }
             if items.count < 3 {
                 (0..<(3 - items.count)).forEach { _ in row.addArrangedSubview(UIView()) }
             }
@@ -87,12 +93,12 @@ final class WalletViewController: BaseViewController {
         return all
     }
 
-    private func packageButton(amount: Int, price: String) -> UIButton {
+    private func packageButton(pack: CreditPack) -> UIButton {
         let button = UIButton(type: .custom)
         button.backgroundColor = .white
         button.layer.cornerRadius = 4
         button.clipsToBounds = true
-        button.tag = amount
+        button.tag = pack.amount
 
         let innerBorder = UIView()
         innerBorder.isUserInteractionEnabled = false
@@ -101,13 +107,13 @@ final class WalletViewController: BaseViewController {
         innerBorder.layer.borderColor = Theme.orange.cgColor
 
         let amountLabel = UILabel()
-        amountLabel.text = "+\(amount)"
+        amountLabel.text = "+\(pack.amount)"
         amountLabel.textColor = UIColor(red: 39.0 / 255.0, green: 39.0 / 255.0, blue: 39.0 / 255.0, alpha: 1)
         amountLabel.font = Theme.titleFont(19)
         amountLabel.textAlignment = .center
 
         let priceLabel = UILabel()
-        priceLabel.text = price
+        priceLabel.text = pack.fallbackPrice
         priceLabel.textColor = UIColor(red: 39.0 / 255.0, green: 39.0 / 255.0, blue: 39.0 / 255.0, alpha: 1)
         priceLabel.font = Theme.adventorFont(12)
         priceLabel.textAlignment = .center
@@ -134,11 +140,27 @@ final class WalletViewController: BaseViewController {
         ])
 
         button.addTarget(self, action: #selector(recharge(_:)), for: .touchUpInside)
+        Task { @MainActor in
+            priceLabel.text = await CreditStore.shared.localizedPrice(for: pack)
+        }
         return button
     }
 
     @objc private func recharge(_ sender: UIButton) {
-        AppState.shared.addWalletBalance(sender.tag)
-        presentInfo(title: "Credits Updated", copy: "Experience credits were added for local app features. No purchase was made.")
+        guard let pack = packByAmount[sender.tag] else { return }
+        sender.isEnabled = false
+        runAfterCenterLoading(duration: 0.5) { [weak self, weak sender] in
+            Task { @MainActor in
+                let result = await CreditStore.shared.acquire(pack: pack)
+                sender?.isEnabled = true
+                switch result {
+                case .success:
+                    self?.amountLabel.attributedText = Theme.attributedTitle("\(AppState.shared.walletBalance)", size: 26)
+                    self?.presentInfo(title: "Credits Updated", copy: "Experience credits were added for local app features. No purchase was made.")
+                case .failure(let error):
+                    self?.presentInfo(title: "", copy: error.message)
+                }
+            }
+        }
     }
 }
