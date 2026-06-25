@@ -14,8 +14,7 @@ final class CreatePostViewController: BaseViewController {
         )
         let upload = UIView()
         upload.backgroundColor = Theme.orange
-        upload.layer.borderColor = Theme.orangeDark.cgColor
-        upload.layer.borderWidth = 2
+        upload.layer.borderWidth = 0
         upload.layer.cornerRadius = 6
         upload.clipsToBounds = false
         upload.layer.shadowColor = UIColor.black.cgColor
