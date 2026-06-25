@@ -30,7 +30,7 @@ final class CreateGroupChatViewController: BaseViewController {
             onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
         )
 
-        let decoration = UIImageView(image: UIImage(named: "create_sheet_create_decoration"))
+        let decoration = UIImageView(image: UIImage(named: "ai_corner_pattern"))
         decoration.contentMode = .scaleAspectFit
 
         let upload = UIView()
@@ -85,8 +85,8 @@ final class CreateGroupChatViewController: BaseViewController {
         }
 
         NSLayoutConstraint.activate([
-            decoration.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: 48),
-            decoration.topAnchor.constraint(equalTo: view.topAnchor, constant: -32),
+            decoration.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            decoration.topAnchor.constraint(equalTo: view.topAnchor),
             decoration.widthAnchor.constraint(equalToConstant: 224),
             decoration.heightAnchor.constraint(equalToConstant: 224),
 
