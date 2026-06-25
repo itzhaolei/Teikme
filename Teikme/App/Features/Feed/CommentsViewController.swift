@@ -35,15 +35,16 @@ final class CommentsViewController: UIViewController {
         title.text = "Comments"
         title.textColor = .white
         title.font = Theme.titleFont(15)
-        let underline = CheckeredArrowView()
+        let underline = UIImageView(image: UIImage(named: "comments_title_decoration"))
+        underline.contentMode = .scaleAspectFit
 
         let scroll = UIScrollView()
         commentsScrollView = scroll
         scroll.showsVerticalScrollIndicator = false
         commentsStack.axis = .vertical
         commentsStack.spacing = 12
-        commentsStack.addArrangedSubview(commentCard(name: "Brycen", message: "That’s a beast! 🔥 What mods did you go for?", image: "rider_portrait"))
-        commentsStack.addArrangedSubview(commentCard(name: "Tom", message: "Clean and classy! Those rims are perfect.", image: "bike_detail"))
+        commentsStack.addArrangedSubview(commentCard(name: "Brycen", message: "That’s a beast! 🔥 What mods did you go for?"))
+        commentsStack.addArrangedSubview(commentCard(name: "Tom", message: "Clean and classy! Those rims are perfect."))
         let input = inputBar()
 
         sheet.addSubview(sheetBackground)
@@ -76,10 +77,10 @@ final class CommentsViewController: UIViewController {
             handle.heightAnchor.constraint(equalToConstant: 5),
             title.leadingAnchor.constraint(equalTo: sheet.leadingAnchor, constant: 20),
             title.topAnchor.constraint(equalTo: sheet.topAnchor, constant: 24),
-            underline.leadingAnchor.constraint(equalTo: title.trailingAnchor, constant: 2),
-            underline.centerYAnchor.constraint(equalTo: title.centerYAnchor, constant: 6),
-            underline.widthAnchor.constraint(equalToConstant: 54),
-            underline.heightAnchor.constraint(equalToConstant: 16),
+            underline.leadingAnchor.constraint(equalTo: title.leadingAnchor),
+            underline.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 2),
+            underline.widthAnchor.constraint(equalToConstant: 103),
+            underline.heightAnchor.constraint(equalToConstant: 9),
             scroll.leadingAnchor.constraint(equalTo: sheet.leadingAnchor, constant: 20),
             scroll.trailingAnchor.constraint(equalTo: sheet.trailingAnchor, constant: -20),
             scroll.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 28),
@@ -96,12 +97,12 @@ final class CommentsViewController: UIViewController {
         ])
     }
 
-    private func commentCard(name: String, message: String, image: String) -> UIView {
+    private func commentCard(name: String, message: String) -> UIView {
         let card = UIView()
         card.backgroundColor = .black
         card.layer.cornerRadius = 4
 
-        let avatar = UIImageView(image: UIImage(named: image))
+        let avatar = UIImageView(image: UIImage(named: "comments_cell_avatar"))
         avatar.contentMode = .scaleAspectFill
         avatar.layer.cornerRadius = 20
         avatar.clipsToBounds = true
@@ -152,8 +153,8 @@ final class CommentsViewController: UIViewController {
 
         let send = UIButton(type: .system)
         send.backgroundColor = .clear
-        let plane = PaperPlaneMarkView()
-        plane.backgroundColor = .clear
+        let plane = UIImageView(image: UIImage(named: "comments_send_icon")?.withRenderingMode(.alwaysOriginal))
+        plane.contentMode = .scaleAspectFit
         plane.isUserInteractionEnabled = false
         send.addTarget(self, action: #selector(sendComment), for: .touchUpInside)
 
@@ -171,10 +172,10 @@ final class CommentsViewController: UIViewController {
             send.centerYAnchor.constraint(equalTo: row.centerYAnchor),
             send.widthAnchor.constraint(equalToConstant: 28),
             send.heightAnchor.constraint(equalToConstant: 28),
-            plane.leadingAnchor.constraint(equalTo: send.leadingAnchor, constant: 2),
-            plane.trailingAnchor.constraint(equalTo: send.trailingAnchor, constant: -2),
-            plane.topAnchor.constraint(equalTo: send.topAnchor, constant: 2),
-            plane.bottomAnchor.constraint(equalTo: send.bottomAnchor, constant: -2)
+            plane.leadingAnchor.constraint(equalTo: send.leadingAnchor),
+            plane.trailingAnchor.constraint(equalTo: send.trailingAnchor),
+            plane.topAnchor.constraint(equalTo: send.topAnchor),
+            plane.bottomAnchor.constraint(equalTo: send.bottomAnchor)
         ])
         return row
     }
@@ -183,7 +184,7 @@ final class CommentsViewController: UIViewController {
         guard let text = commentInput.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else {
             return
         }
-        commentsStack.addArrangedSubview(commentCard(name: "You", message: text, image: "rider_portrait"))
+        commentsStack.addArrangedSubview(commentCard(name: "You", message: text))
         commentInput.text = nil
         commentInput.resignFirstResponder()
         view.layoutIfNeeded()
