@@ -198,7 +198,15 @@ final class ProfileViewController: BaseViewController {
             $0.removeFromSuperview()
         }
 
-        AppState.shared.riderCreations.forEach { creation in
+        let creations = AppState.shared.riderCreations
+        guard !creations.isEmpty else {
+            let emptyView = ProfileCreationsEmptyView()
+            creationsStack.addArrangedSubview(emptyView)
+            emptyView.heightAnchor.constraint(equalToConstant: 180).isActive = true
+            return
+        }
+
+        creations.forEach { creation in
             let card = FeedEntryCardView(
                 imageName: creation.imageResource,
                 author: creation.displayAlias,
@@ -257,6 +265,46 @@ final class ProfileViewController: BaseViewController {
 
     @objc private func openEntryDetail() {
         UIApplication.shared.topNavigationController?.pushViewController(EntryDetailViewController(), animated: true)
+    }
+}
+
+private final class ProfileCreationsEmptyView: UIView {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = UIColor.black.withAlphaComponent(0.18)
+        layer.cornerRadius = 4
+
+        let icon = UIImageView(image: UIImage(systemName: "sparkles.rectangle.stack"))
+        icon.tintColor = UIColor.white.withAlphaComponent(0.45)
+        icon.contentMode = .scaleAspectFit
+
+        let text = UILabel()
+        text.text = "Create with AI CarFit and your works will appear here."
+        text.textColor = UIColor.white.withAlphaComponent(0.72)
+        text.font = Theme.bodyFont(14)
+        text.textAlignment = .center
+        text.numberOfLines = 0
+
+        let stack = UIStackView(arrangedSubviews: [icon, text])
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 14
+
+        addSubview(stack)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            icon.widthAnchor.constraint(equalToConstant: 42),
+            icon.heightAnchor.constraint(equalToConstant: 42),
+            stack.centerXAnchor.constraint(equalTo: centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: centerYAnchor),
+            stack.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 28),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -28),
+            text.widthAnchor.constraint(lessThanOrEqualToConstant: 260)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 }
 
