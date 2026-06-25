@@ -12,13 +12,18 @@ final class AppState {
     }
 
     var isLoggedIn: Bool {
-        get { defaults.bool(forKey: "isLoggedIn") }
-        set { defaults.set(newValue, forKey: "isLoggedIn") }
+        get { AppDatabase.shared.isSessionActive() }
+        set {
+            if newValue {
+                AppDatabase.shared.activateVisitorSession()
+            } else {
+                AppDatabase.shared.endSession()
+            }
+        }
     }
 
     var displayAlias: String {
-        ensureLocalPersona()
-        return defaults.string(forKey: "localDisplayAlias") ?? "Rider"
+        AppDatabase.shared.currentDisplayAlias()
     }
 
     var restrictedMembers: [String] {
@@ -60,13 +65,16 @@ final class AppState {
         reportedReasons = reportedReasons + ["\(member): \(reason)\(summary)"]
     }
 
-    func activateSession() {
-        ensureLocalPersona()
-        isLoggedIn = true
+    func activateEmailSession(address: String, secret: String) {
+        AppDatabase.shared.activateEmailSession(address: address, secret: secret)
+    }
+
+    func activateVisitorSession() {
+        AppDatabase.shared.activateVisitorSession()
     }
 
     func endSession() {
-        isLoggedIn = false
+        AppDatabase.shared.endSession()
     }
 
     func clearAccountData() {
@@ -76,28 +84,10 @@ final class AppState {
             "reportedReasons",
             "localPosts",
             "localComments",
-            "localPersonaToken",
-            "localDisplayAlias"
         ].forEach {
             defaults.removeObject(forKey: $0)
         }
-        isLoggedIn = false
-    }
-
-    private func ensureLocalPersona() {
-        guard defaults.string(forKey: "localPersonaToken") == nil ||
-            defaults.string(forKey: "localDisplayAlias") == nil
-        else { return }
-
-        let token = UUID().uuidString
-        defaults.set(token, forKey: "localPersonaToken")
-        defaults.set(makeAlias(from: token), forKey: "localDisplayAlias")
-    }
-
-    private func makeAlias(from token: String) -> String {
-        let compact = token.replacingOccurrences(of: "-", with: "")
-        let suffix = String(compact.prefix(6)).uppercased()
-        return "Rider-\(suffix)"
+        AppDatabase.shared.clearAccountData()
     }
 
     private init() {}

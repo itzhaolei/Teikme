@@ -29,6 +29,13 @@ Teikme 是一个 UIKit iOS 原型项目，当前主要工作是按即时设计�
 - `rider_account_stats`
 - `local_session`
 
+`rider_account` 已包含游客 / 邮箱稳定身份需要的字段：
+
+- `device_token`
+- `visitor_token`
+- `merged_account_token`
+- `bind_email_at`
+
 新增表结构时必须通过 GRDB migration 递增，不要直接在运行时代码里临时建表。
 
 ## 素材与设计还原
@@ -88,12 +95,13 @@ Teikme 是一个 UIKit iOS 原型项目，当前主要工作是按即时设计�
 
 当前登录流程是本地原型逻辑：
 
-1. 普通登录和游客模式登录都会调用 `AppState.activateSession()`。
-2. 登录时会创建或复用本地稳定身份。
-3. 退出登录只调用 `AppState.endSession()`，只结束登录态，不清除本地身份。
-4. 删除账号调用 `AppState.clearAccountData()`，会清除本地身份和本地数据。
-5. 删除账号后再次登录，应生成新的本地身份。
-6. 除了删除账号，后续再登录都应保持同一个本地身份。
+1. 邮箱登录调用 `AppState.activateEmailSession(address:secret:)`。
+2. 游客模式登录调用 `AppState.activateVisitorSession()`。
+3. 登录时通过 `email_hash`、`device_token`、`visitor_token` 创建或复用本地稳定身份。
+4. 退出登录只调用 `AppState.endSession()`，只结束登录态，不清除本地身份。
+5. 删除账号调用 `AppState.clearAccountData()`，会清除本地身份、数据库账号记录和本地绑定 token。
+6. 删除账号后再次登录，应生成新的本地身份。
+7. 除了删除账号，后续再登录都应保持同一个本地身份。
 
 ## 加载器约定
 

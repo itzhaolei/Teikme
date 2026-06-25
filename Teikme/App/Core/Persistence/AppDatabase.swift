@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import GRDB
 
@@ -6,6 +7,7 @@ final class AppDatabase {
     static let shared = AppDatabase()
 
     let writer: any DatabaseWriter
+    private let defaults = UserDefaults.standard
 
     private init() {
         do {
@@ -40,7 +42,12 @@ final class AppDatabase {
                 table.column("email_address", .text)
                 table.column("email_hash", .text).unique()
                 table.column("password_hash", .text)
-                table.column("display_alias", .text).notNull()
+                table.column("device_token", .text)
+                table.column("visitor_token", .text).unique()
+                table.column("merged_account_token", .text)
+                    .references("rider_account", column: "account_token", onDelete: .setNull)
+                table.column("bind_email_at", .datetime)
+                table.column("display_alias", .text).notNull().unique()
                 table.column("avatar_asset", .text)
                 table.column("bio_text", .text)
                 table.column("background_asset", .text)
@@ -51,6 +58,7 @@ final class AppDatabase {
             }
 
             try db.create(index: "idx_rider_account_status", on: "rider_account", columns: ["status"])
+            try db.create(index: "idx_rider_account_device", on: "rider_account", columns: ["device_token"])
 
             try db.create(table: "rider_connection") { table in
                 table.autoIncrementedPrimaryKey("id")
@@ -89,6 +97,279 @@ final class AppDatabase {
             }
         }
 
+        migrator.registerMigration("add stable account identity fields") { db in
+            let columns = Set(try String.fetchAll(db, sql: "SELECT name FROM pragma_table_info('rider_account')"))
+
+            if !columns.contains("device_token") {
+                try db.alter(table: "rider_account") { table in
+                    table.add(column: "device_token", .text)
+                }
+            }
+
+            if !columns.contains("visitor_token") {
+                try db.alter(table: "rider_account") { table in
+                    table.add(column: "visitor_token", .text)
+                }
+            }
+
+            if !columns.contains("merged_account_token") {
+                try db.alter(table: "rider_account") { table in
+                    table.add(column: "merged_account_token", .text)
+                }
+            }
+
+            if !columns.contains("bind_email_at") {
+                try db.alter(table: "rider_account") { table in
+                    table.add(column: "bind_email_at", .datetime)
+                }
+            }
+
+            try db.execute(sql: "CREATE INDEX IF NOT EXISTS idx_rider_account_device ON rider_account(device_token)")
+            try db.execute(sql: "CREATE UNIQUE INDEX IF NOT EXISTS idx_rider_account_visitor_token ON rider_account(visitor_token) WHERE visitor_token IS NOT NULL")
+            try db.execute(sql: "CREATE UNIQUE INDEX IF NOT EXISTS idx_rider_account_display_alias ON rider_account(display_alias)")
+        }
+
         return migrator
+    }
+
+    func isSessionActive() -> Bool {
+        (try? writer.read { db in
+            try Bool.fetchOne(
+                db,
+                sql: "SELECT is_active FROM local_session ORDER BY id DESC LIMIT 1"
+            )
+        }) ?? false
+    }
+
+    func currentDisplayAlias() -> String {
+        (try? writer.read { db in
+            try String.fetchOne(
+                db,
+                sql: """
+                SELECT a.display_alias
+                FROM rider_account a
+                JOIN local_session s ON s.account_token = a.account_token
+                WHERE s.is_active = 1 AND a.status = 'active'
+                ORDER BY s.id DESC
+                LIMIT 1
+                """
+            )
+        }) ?? "Rider"
+    }
+
+    func activateEmailSession(address: String, secret: String) {
+        let normalizedAddress = address.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let emailDigest = digest(normalizedAddress)
+        let secretDigest = digest(secret)
+        let deviceToken = ensureStoredToken(key: "localDeviceToken")
+        let visitorToken = ensureStoredToken(key: "localVisitorToken")
+        let now = Date()
+
+        do {
+            try writer.write { db in
+                let accountToken = try findAccountToken(db, deviceToken: deviceToken)
+                    ?? findAccountToken(db, emailDigest: emailDigest)
+                    ?? createAccount(
+                        db,
+                        accountToken: UUID().uuidString,
+                        loginKind: "email",
+                        emailAddress: normalizedAddress,
+                        emailDigest: emailDigest,
+                        secretDigest: secretDigest,
+                        deviceToken: deviceToken,
+                        visitorToken: visitorToken,
+                        now: now
+                    )
+
+                try db.execute(
+                    sql: """
+                    UPDATE rider_account
+                    SET login_kind = ?,
+                        email_address = ?,
+                        email_hash = ?,
+                        password_hash = ?,
+                        device_token = ?,
+                        visitor_token = COALESCE(visitor_token, ?),
+                        bind_email_at = COALESCE(bind_email_at, ?),
+                        updated_at = ?
+                    WHERE account_token = ?
+                    """,
+                    arguments: ["email", normalizedAddress, emailDigest, secretDigest, deviceToken, visitorToken, now, now, accountToken]
+                )
+
+                try activate(db, accountToken: accountToken, now: now)
+            }
+        } catch {
+            assertionFailure("Unable to activate email session: \(error)")
+        }
+    }
+
+    func activateVisitorSession() {
+        let deviceToken = ensureStoredToken(key: "localDeviceToken")
+        let visitorToken = ensureStoredToken(key: "localVisitorToken")
+        let now = Date()
+
+        do {
+            try writer.write { db in
+                let accountToken = try findAccountToken(db, visitorToken: visitorToken)
+                    ?? findAccountToken(db, deviceToken: deviceToken)
+                    ?? createAccount(
+                        db,
+                        accountToken: UUID().uuidString,
+                        loginKind: "visitor",
+                        emailAddress: nil,
+                        emailDigest: nil,
+                        secretDigest: nil,
+                        deviceToken: deviceToken,
+                        visitorToken: visitorToken,
+                        now: now
+                    )
+
+                try db.execute(
+                    sql: """
+                    UPDATE rider_account
+                    SET device_token = ?,
+                        visitor_token = COALESCE(visitor_token, ?),
+                        updated_at = ?
+                    WHERE account_token = ?
+                    """,
+                    arguments: [deviceToken, visitorToken, now, accountToken]
+                )
+
+                try activate(db, accountToken: accountToken, now: now)
+            }
+        } catch {
+            assertionFailure("Unable to activate visitor session: \(error)")
+        }
+    }
+
+    func endSession() {
+        do {
+            try writer.write { db in
+                try db.execute(sql: "UPDATE local_session SET is_active = 0, ended_at = ?, updated_at = ?", arguments: [Date(), Date()])
+            }
+        } catch {
+            assertionFailure("Unable to end session: \(error)")
+        }
+    }
+
+    func clearAccountData() {
+        do {
+            try writer.write { db in
+                try db.execute(sql: "DELETE FROM local_session")
+                try db.execute(sql: "DELETE FROM rider_account_stats")
+                try db.execute(sql: "DELETE FROM rider_connection")
+                try db.execute(sql: "DELETE FROM rider_account")
+            }
+        } catch {
+            assertionFailure("Unable to clear account data: \(error)")
+        }
+
+        defaults.removeObject(forKey: "localDeviceToken")
+        defaults.removeObject(forKey: "localVisitorToken")
+    }
+
+    private func ensureStoredToken(key: String) -> String {
+        if let token = defaults.string(forKey: key), !token.isEmpty {
+            return token
+        }
+        let token = UUID().uuidString
+        defaults.set(token, forKey: key)
+        return token
+    }
+
+    private func findAccountToken(_ db: Database, emailDigest: String) throws -> String? {
+        try String.fetchOne(
+            db,
+            sql: "SELECT account_token FROM rider_account WHERE email_hash = ? AND status = 'active' ORDER BY id DESC LIMIT 1",
+            arguments: [emailDigest]
+        )
+    }
+
+    private func findAccountToken(_ db: Database, visitorToken: String) throws -> String? {
+        try String.fetchOne(
+            db,
+            sql: "SELECT account_token FROM rider_account WHERE visitor_token = ? AND status = 'active' ORDER BY id DESC LIMIT 1",
+            arguments: [visitorToken]
+        )
+    }
+
+    private func findAccountToken(_ db: Database, deviceToken: String) throws -> String? {
+        try String.fetchOne(
+            db,
+            sql: "SELECT account_token FROM rider_account WHERE device_token = ? AND status = 'active' ORDER BY id DESC LIMIT 1",
+            arguments: [deviceToken]
+        )
+    }
+
+    private func createAccount(
+        _ db: Database,
+        accountToken: String,
+        loginKind: String,
+        emailAddress: String?,
+        emailDigest: String?,
+        secretDigest: String?,
+        deviceToken: String,
+        visitorToken: String,
+        now: Date
+    ) throws -> String {
+        let alias = makeAlias(from: accountToken)
+        try db.execute(
+            sql: """
+            INSERT INTO rider_account (
+                account_token,
+                login_kind,
+                email_address,
+                email_hash,
+                password_hash,
+                device_token,
+                visitor_token,
+                bind_email_at,
+                display_alias,
+                status,
+                created_at,
+                updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)
+            """,
+            arguments: [
+                accountToken,
+                loginKind,
+                emailAddress,
+                emailDigest,
+                secretDigest,
+                deviceToken,
+                visitorToken,
+                emailDigest == nil ? nil : now,
+                alias,
+                now,
+                now
+            ]
+        )
+
+        try db.execute(
+            sql: "INSERT INTO rider_account_stats (account_token, updated_at) VALUES (?, ?)",
+            arguments: [accountToken, now]
+        )
+
+        return accountToken
+    }
+
+    private func activate(_ db: Database, accountToken: String, now: Date) throws {
+        try db.execute(sql: "UPDATE local_session SET is_active = 0, ended_at = ?, updated_at = ?", arguments: [now, now])
+        try db.execute(
+            sql: "INSERT INTO local_session (account_token, is_active, started_at, updated_at) VALUES (?, 1, ?, ?)",
+            arguments: [accountToken, now, now]
+        )
+    }
+
+    private func digest(_ text: String) -> String {
+        let data = Data(text.utf8)
+        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private func makeAlias(from token: String) -> String {
+        let compact = token.replacingOccurrences(of: "-", with: "")
+        let suffix = String(compact.prefix(6)).uppercased()
+        return "Rider-\(suffix)"
     }
 }

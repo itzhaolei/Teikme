@@ -38,6 +38,9 @@ Teikme is a localized native iOS app for a motorcycle customization community. T
 - Local relational data uses GRDB + SQLite through `AppDatabase.shared`.
 - Database migrations live in `Teikme/App/Core/Persistence/AppDatabase.swift`.
 - Current core tables are `rider_account`, `rider_connection`, `rider_account_stats`, and `local_session`.
+- Email sign-in uses `AppState.activateEmailSession(address:secret:)`; visitor mode uses `AppState.activateVisitorSession()`.
+- Sign-in identity reuse is keyed by `email_hash`, `device_token`, and `visitor_token`.
+- Log out only ends the session; deleting the account clears database account records and local binding tokens so the next sign-in creates a new account.
 
 ## Asset Notes
 
