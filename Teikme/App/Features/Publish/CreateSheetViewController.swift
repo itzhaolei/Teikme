@@ -153,8 +153,8 @@ final class CreateSheetViewController: UIViewController {
 
             icon.centerXAnchor.constraint(equalTo: content.centerXAnchor),
             icon.topAnchor.constraint(equalTo: content.topAnchor),
-            icon.widthAnchor.constraint(equalToConstant: kind == .post ? 60 : 36),
-            icon.heightAnchor.constraint(equalToConstant: kind == .post ? 63 : 36),
+            icon.widthAnchor.constraint(equalToConstant: kind == .post ? 40 : 36),
+            icon.heightAnchor.constraint(equalToConstant: kind == .post ? 40 : 36),
             label.centerXAnchor.constraint(equalTo: content.centerXAnchor),
             label.topAnchor.constraint(equalTo: icon.bottomAnchor, constant: 27),
             underline.centerXAnchor.constraint(equalTo: content.centerXAnchor),
