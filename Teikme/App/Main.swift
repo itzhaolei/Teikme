@@ -11,22 +11,46 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     ) -> Bool {
         Theme.registerFonts()
         _ = AppDatabase.shared
-        let window = UIWindow(frame: UIScreen.main.bounds)
-        let rootController = AppState.shared.isLoggedIn
-            ? createMainRootController()
-            : createAuthRootController()
-        window.rootViewController = rootController
-        window.tintColor = Theme.orange
-        window.makeKeyAndVisible()
-        self.window = window
         return true
     }
 
-    private func createAuthRootController() -> UIViewController {
+    func application(
+        _ application: UIApplication,
+        configurationForConnecting connectingSceneSession: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+    }
+
+    static func makeRootController() -> UIViewController {
+        AppState.shared.isLoggedIn
+            ? createMainRootController()
+            : createAuthRootController()
+    }
+
+    private static func createAuthRootController() -> UIViewController {
         UINavigationController(rootViewController: OnboardingViewController())
     }
 
-    private func createMainRootController() -> UIViewController {
+    private static func createMainRootController() -> UIViewController {
         UINavigationController(rootViewController: MainTabBarController())
+    }
+}
+
+@MainActor
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(
+        _ scene: UIScene,
+        willConnectTo session: UISceneSession,
+        options connectionOptions: UIScene.ConnectionOptions
+    ) {
+        guard let windowScene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: windowScene)
+        window.rootViewController = AppDelegate.makeRootController()
+        window.tintColor = Theme.orange
+        window.makeKeyAndVisible()
+        self.window = window
     }
 }

@@ -11,20 +11,8 @@ enum Theme {
     static let white70 = UIColor.white.withAlphaComponent(0.7)
 
     static func registerFonts() {
-        [
-            "Inter-Wght",
-            "SourceHanSansCN-Normal",
-            "pangMenZhengDaoBiaoTiTi",
-            "texgyreadventor-regular",
-            "texgyreadventor-bold",
-            "texgyreadventor-italic",
-            "texgyreadventor-bolditalic"
-        ].forEach { name in
-            ["ttf", "otf", "woff"].forEach { ext in
-                guard let url = Bundle.main.url(forResource: name, withExtension: ext) else { return }
-                CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-            }
-        }
+        // Fonts are declared in UIAppFonts, so iOS registers them during launch.
+        // Keeping this method as a stable app-start hook avoids duplicate CoreText registration logs.
     }
 
     static func titleFont(_ size: CGFloat) -> UIFont {

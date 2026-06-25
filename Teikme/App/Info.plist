@@ -24,12 +24,28 @@
 	<string>Teikme needs camera access so you can update your profile photo or background.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Teikme needs photo library access so you can choose your profile photo or background.</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default Configuration</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Inter-Wght.ttf</string>
 		<string>SourceHanSansCN-Normal.otf</string>
 		<string>pangMenZhengDaoBiaoTiTi.ttf</string>
-		<string>pangMenZhengDaoBiaoTiTi.woff</string>
 		<string>texgyreadventor-regular.otf</string>
 		<string>texgyreadventor-bold.otf</string>
 		<string>texgyreadventor-italic.otf</string>
