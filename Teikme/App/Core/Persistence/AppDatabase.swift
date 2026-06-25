@@ -139,6 +139,11 @@ final class AppDatabase {
             }
 
             let now = Date()
+            let existingAccountCount = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM rider_account") ?? 0
+            if existingAccountCount == 0 {
+                try db.execute(sql: "INSERT OR REPLACE INTO sqlite_sequence (name, seq) VALUES ('rider_account', 9999)")
+            }
+
             let directoryProfiles: [(String, String)] = [
                 ("Avery Stone", "Cafe racer builder focused on clean lines and quiet detail."),
                 ("Mason Reed", "Weekend tuner chasing smoother rides and better corner exits."),
@@ -223,6 +228,27 @@ final class AppDatabase {
             }
 
             try db.execute(sql: "UPDATE rider_account SET wallet_balance = 0 WHERE login_kind = 'seeded'")
+        }
+
+        migrator.registerMigration("move rider account ids to public range") { db in
+            let minimumId = try Int.fetchOne(db, sql: "SELECT MIN(id) FROM rider_account")
+
+            guard let minimumId, minimumId < 10_000 else {
+                let maximumId = try Int.fetchOne(db, sql: "SELECT MAX(id) FROM rider_account") ?? 9_999
+                try db.execute(
+                    sql: "INSERT OR REPLACE INTO sqlite_sequence (name, seq) VALUES ('rider_account', ?)",
+                    arguments: [max(maximumId, 9_999)]
+                )
+                return
+            }
+
+            try db.execute(sql: "UPDATE rider_account SET id = id + 9999 WHERE id < 10000")
+
+            let maximumId = try Int.fetchOne(db, sql: "SELECT MAX(id) FROM rider_account") ?? 9_999
+            try db.execute(
+                sql: "INSERT OR REPLACE INTO sqlite_sequence (name, seq) VALUES ('rider_account', ?)",
+                arguments: [max(maximumId, 9_999)]
+            )
         }
 
         return migrator

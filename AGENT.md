@@ -38,6 +38,7 @@ Teikme is a localized native iOS app for a motorcycle customization community. T
 - Local relational data uses GRDB + SQLite through `AppDatabase.shared`.
 - Database migrations live in `Teikme/App/Core/Persistence/AppDatabase.swift`.
 - Current core tables are `rider_account`, `rider_connection`, `rider_account_stats`, and `local_session`.
+- `rider_account.id` must start at 10000. Business associations should continue to use stable `account_token` values, not numeric ids.
 - The database seeds 20 simulated `login_kind = 'seeded'` rider accounts with related stats and connections.
 - Seeded rider accounts must keep `wallet_balance = 0`.
 - Seeded rider image fields stay empty until the user provides image mapping.

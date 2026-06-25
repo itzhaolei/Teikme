@@ -29,6 +29,8 @@ Teikme 是一个 UIKit iOS 原型项目，当前主要工作是按即时设计�
 - `rider_account_stats`
 - `local_session`
 
+`rider_account.id` 是数字主键，必须从 `10000` 开始；已有低于 `10000` 的本地账号通过 migration 整体平移到 `10000+`。业务关联不要使用数字 id，继续使用稳定的 `account_token`。
+
 数据库会通过 migration 预置 20 个 `login_kind = 'seeded'` 的仿真账号：
 
 - 这些账号会写入 `rider_account`、`rider_account_stats`、`rider_connection`。
