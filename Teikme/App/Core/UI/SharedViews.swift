@@ -198,7 +198,14 @@ final class FeedEntryCardView: UIControl {
     private let acclaimCountLabel = UILabel()
     private let onTap: (() -> Void)?
 
-    init(imageName: String, author: String, caption: String, acclaimCount: Int, onTap: (() -> Void)? = nil) {
+    init(
+        imageName: String,
+        author: String,
+        caption: String,
+        acclaimCount: Int,
+        avatarImageName: String? = nil,
+        onTap: (() -> Void)? = nil
+    ) {
         self.onTap = onTap
         super.init(frame: .zero)
         backgroundColor = .black
@@ -214,7 +221,7 @@ final class FeedEntryCardView: UIControl {
         captionLabel.font = Theme.bodyFont(15)
         captionLabel.numberOfLines = 2
 
-        avatarView.image = UIImage(named: "nolly_avatar")
+        avatarView.image = appVisualImage(reference: avatarImageName, fallback: "nolly_avatar")
         avatarView.contentMode = .scaleAspectFill
         avatarView.layer.cornerRadius = 12
         avatarView.clipsToBounds = true

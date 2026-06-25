@@ -161,7 +161,8 @@ final class ProfileViewController: BaseViewController {
                 imageName: creation.imageResource,
                 author: creation.displayAlias,
                 caption: creation.copyText,
-                acclaimCount: creation.acclaimCount
+                acclaimCount: creation.acclaimCount,
+                avatarImageName: creation.avatarAsset
             ) { [weak self] in
                 self?.openEntryDetail(creation)
             }
@@ -778,7 +779,8 @@ final class OtherProfileViewController: BaseViewController {
                     imageName: creation.imageResource,
                     author: creation.displayAlias,
                     caption: creation.copyText,
-                    acclaimCount: creation.acclaimCount
+                    acclaimCount: creation.acclaimCount,
+                    avatarImageName: creation.avatarAsset
                 ) { [weak self] in
                     self?.openEntryDetail(creation)
                 }

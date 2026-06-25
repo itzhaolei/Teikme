@@ -223,7 +223,8 @@ final class HomeViewController: BaseViewController {
             imageName: entry.imageResource,
             author: entry.displayAlias,
             caption: entry.copyText,
-            acclaimCount: entry.acclaimCount
+            acclaimCount: entry.acclaimCount,
+            avatarImageName: entry.avatarAsset
         ) { [weak self] in
             self?.openEntryDetail(entry)
         }
