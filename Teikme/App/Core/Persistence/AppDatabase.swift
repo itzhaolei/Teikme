@@ -22,8 +22,10 @@ struct RiderCreationSnapshot {
 }
 
 struct RiderEntrySnapshot {
+    let entryToken: String
     let imageResource: String
     let displayAlias: String
+    let avatarAsset: String?
     let copyText: String
     let typeKey: String
     let acclaimCount: Int
@@ -927,8 +929,10 @@ final class AppDatabase {
             try Row.fetchAll(
                 db,
                 sql: """
-                SELECT e.image_resource,
+                SELECT e.entry_token,
+                       e.image_resource,
                        a.display_alias,
+                       a.avatar_asset,
                        e.copy_text,
                        e.type_key,
                        e.acclaim_count
@@ -942,8 +946,10 @@ final class AppDatabase {
                 arguments: [typeKey]
             ).map {
                 RiderEntrySnapshot(
+                    entryToken: $0["entry_token"],
                     imageResource: $0["image_resource"],
                     displayAlias: $0["display_alias"],
+                    avatarAsset: $0["avatar_asset"],
                     copyText: $0["copy_text"],
                     typeKey: $0["type_key"],
                     acclaimCount: $0["acclaim_count"]

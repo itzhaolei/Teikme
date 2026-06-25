@@ -1,6 +1,17 @@
 import UIKit
 
 final class EntryDetailViewController: BaseViewController {
+    private let entry: RiderEntrySnapshot?
+
+    init(entry: RiderEntrySnapshot? = nil) {
+        self.entry = entry
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         addTopNavigationBar(
@@ -9,7 +20,7 @@ final class EntryDetailViewController: BaseViewController {
             onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) },
             onRightTap: { [weak self] in self?.reportTapped() }
         )
-        let image = UIImageView(image: UIImage(named: "entry_detail_hero_visual"))
+        let image = UIImageView(image: appVisualImage(reference: entry?.imageResource, fallback: "entry_detail_hero_visual"))
         image.contentMode = .scaleAspectFill
         image.clipsToBounds = true
         image.isUserInteractionEnabled = true
@@ -17,12 +28,12 @@ final class EntryDetailViewController: BaseViewController {
         image.addSubview(imageMask)
         imageMask.translatesAutoresizingMaskIntoConstraints = false
         let authorView = UIView()
-        let avatar = UIImageView(image: UIImage(named: "entry_detail_author_avatar"))
+        let avatar = UIImageView(image: appVisualImage(reference: entry?.avatarAsset, fallback: "entry_detail_author_avatar"))
         avatar.contentMode = .scaleAspectFill
         avatar.layer.cornerRadius = 32.5
         avatar.clipsToBounds = true
         let name = UILabel()
-        name.text = "Nolly"
+        name.text = entry?.displayAlias ?? "Nolly"
         name.textColor = .white
         name.font = Theme.titleFont(20)
         image.addSubview(authorView)
@@ -33,7 +44,12 @@ final class EntryDetailViewController: BaseViewController {
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         authorView.translatesAutoresizingMaskIntoConstraints = false
-        let caption = bodyLabel("When performance meets luxury – the ultimate car upgrade. 🔧✨ #CustomCars #CarEnthusiast", size: 16, color: .white, lines: 0)
+        let caption = bodyLabel(
+            entry?.copyText ?? "When performance meets luxury – the ultimate car upgrade. 🔧✨ #CustomCars #CarEnthusiast",
+            size: 16,
+            color: .white,
+            lines: 0
+        )
         let acclaim = SquareIconActionButton(imageName: "entry_detail_acclaim_icon", tintable: true)
         acclaim.addTarget(self, action: #selector(acclaimTapped(_:)), for: .touchUpInside)
         let connect = ConnectActionButton()

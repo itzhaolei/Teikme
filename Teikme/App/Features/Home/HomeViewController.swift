@@ -210,12 +210,7 @@ final class HomeViewController: BaseViewController {
             empty.heightAnchor.constraint(equalToConstant: 180).isActive = true
         } else {
             entries.forEach { entry in
-                let card = entryCard(
-                    imageName: entry.imageResource,
-                    author: entry.displayAlias,
-                    caption: entry.copyText,
-                    acclaimCount: entry.acclaimCount
-                )
+                let card = entryCard(entry)
                 stack.addArrangedSubview(card)
                 card.heightAnchor.constraint(equalToConstant: 326).isActive = true
             }
@@ -223,9 +218,14 @@ final class HomeViewController: BaseViewController {
         categoryCard = stack
     }
 
-    private func entryCard(imageName: String, author: String, caption: String, acclaimCount: Int) -> UIView {
-        FeedEntryCardView(imageName: imageName, author: author, caption: caption, acclaimCount: acclaimCount) { [weak self] in
-            self?.openEntryDetail()
+    private func entryCard(_ entry: RiderEntrySnapshot) -> UIView {
+        FeedEntryCardView(
+            imageName: entry.imageResource,
+            author: entry.displayAlias,
+            caption: entry.copyText,
+            acclaimCount: entry.acclaimCount
+        ) { [weak self] in
+            self?.openEntryDetail(entry)
         }
     }
 
@@ -282,7 +282,9 @@ final class HomeViewController: BaseViewController {
     @objc private func openAI() { UIApplication.shared.topNavigationController?.pushViewController(AIIntroViewController(), animated: true) }
     @objc private func openVoiceRoom() { UIApplication.shared.topNavigationController?.pushViewController(VoiceRoomViewController(), animated: true) }
     private func openInbox() { UIApplication.shared.topNavigationController?.pushViewController(InboxViewController(), animated: true) }
-    @objc private func openEntryDetail() { UIApplication.shared.topNavigationController?.pushViewController(EntryDetailViewController(), animated: true) }
+    private func openEntryDetail(_ entry: RiderEntrySnapshot) {
+        UIApplication.shared.topNavigationController?.pushViewController(EntryDetailViewController(entry: entry), animated: true)
+    }
 }
 
 private final class CategorySelectorView: UIView {
