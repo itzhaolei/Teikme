@@ -124,15 +124,15 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
         let email = emailInput.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let password = passwordInput.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if email.isEmpty {
-            presentInfo(title: "Missing Email", message: "Please enter your email address.")
+            presentInfo(title: "Missing Email", copy: "Please enter your email address.")
             return
         }
         if password.isEmpty {
-            presentInfo(title: "Missing Password", message: "Please enter your password.")
+            presentInfo(title: "Missing Password", copy: "Please enter your password.")
             return
         }
         guard hasAgreed else {
-            presentInfo(title: "Agreement Required", message: "Please agree to the Terms of Service and Privacy Policy before login.")
+            presentInfo(title: "Agreement Required", copy: "Please agree to the Terms of Service and Privacy Policy before login.")
             return
         }
         AppState.shared.isLoggedIn = true
@@ -184,8 +184,8 @@ private final class EULAConsentViewController: UIViewController {
         let scrollView = UIScrollView()
         scrollView.alwaysBounceVertical = true
 
-        let message = UILabel()
-        message.text = """
+        let noticeCopy = UILabel()
+        noticeCopy.text = """
         Welcome to Teikme! To make a better place, the following content is not allowed in the app in particular.
 
         1. Any content about child harm, pornography related detrimental to children.
@@ -198,10 +198,10 @@ private final class EULAConsentViewController: UIViewController {
 
         By clicking the above button, you agree to the Terms of Use and Privacy Policy.
         """
-        message.textColor = .white
-        message.font = Theme.bodyFont(13)
-        message.numberOfLines = 0
-        message.textAlignment = .center
+        noticeCopy.textColor = .white
+        noticeCopy.font = Theme.bodyFont(13)
+        noticeCopy.numberOfLines = 0
+        noticeCopy.textAlignment = .center
 
         let close = UIButton(type: .system)
         close.setImage(UIImage(systemName: "xmark"), for: .normal)
@@ -227,8 +227,8 @@ private final class EULAConsentViewController: UIViewController {
             sheet.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
-        scrollView.addSubview(message)
-        message.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.addSubview(noticeCopy)
+        noticeCopy.translatesAutoresizingMaskIntoConstraints = false
 
         NSLayoutConstraint.activate([
             blur.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -253,11 +253,11 @@ private final class EULAConsentViewController: UIViewController {
             scrollView.trailingAnchor.constraint(equalTo: sheet.trailingAnchor, constant: -28),
             scrollView.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 18),
             scrollView.bottomAnchor.constraint(equalTo: close.topAnchor, constant: -18),
-            message.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
-            message.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
-            message.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
-            message.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
-            message.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
+            noticeCopy.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
+            noticeCopy.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
+            noticeCopy.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+            noticeCopy.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
+            noticeCopy.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
             actionRow.centerXAnchor.constraint(equalTo: sheet.centerXAnchor),
             actionRow.bottomAnchor.constraint(equalTo: sheet.safeAreaLayoutGuide.bottomAnchor, constant: -24),
             close.widthAnchor.constraint(equalToConstant: 40),

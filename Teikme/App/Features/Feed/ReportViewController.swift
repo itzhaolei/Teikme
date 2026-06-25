@@ -13,11 +13,11 @@ final class ReportViewController: BaseViewController {
     private var reasonButtons: [UIButton] = []
     private let descriptionTextView = PlaceholderTextView(placeholder: "Describe more clear reporting information")
 
-    private let targetUser: String
+    private let targetMember: String
     private let targetContent: String?
 
-    init(targetUser: String, targetContent: String?) {
-        self.targetUser = targetUser
+    init(targetMember: String, targetContent: String?) {
+        self.targetMember = targetMember
         self.targetContent = targetContent
         super.init(nibName: nil, bundle: nil)
     }
@@ -132,7 +132,7 @@ final class ReportViewController: BaseViewController {
 
     @objc private func submitTapped() {
         let reason = reasons[selectedReasonIndex]
-        AppState.shared.report(user: targetUser, content: targetContent, reason: reason)
+        AppState.shared.recordFlag(member: targetMember, content: targetContent, reason: reason)
         navigationController?.popViewController(animated: true)
     }
 }

@@ -281,7 +281,7 @@ UserProfile
 Post
 Comment
 ChatThread
-ChatMessage
+DialogLine
 VoiceRoom
 WalletBalance
 WalletPackage
@@ -317,7 +317,7 @@ WalletService
 ChatService
   loadThreads()
   loadMessages(threadID:)
-  sendMessage(threadID:text:)
+  dispatchLine(threadID:text:)
 
 ModerationService
   report(...)

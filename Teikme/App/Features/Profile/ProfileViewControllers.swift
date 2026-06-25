@@ -37,16 +37,16 @@ final class ProfileViewController: BaseViewController {
         let works = titleLabel("Works", size: 16)
         let worksIndicator = UIImageView(image: UIImage(named: "category_indicator"))
         worksIndicator.contentMode = .scaleAspectFit
-        let post = FeedPostCardView(
+        let entry = FeedEntryCardView(
             imageName: "works_first_cover",
             author: "Nolly",
             caption: "When performance meets luxury – the ultimate car upgrade. 🔧✨",
-            likes: 123
+            acclaimCount: 123
         ) { [weak self] in
-            self?.openPostDetail()
+            self?.openEntryDetail()
         }
 
-        [headerBackground, headerGradient, profileIdentityView, stats, bio, wallet, works, worksIndicator, post].forEach {
+        [headerBackground, headerGradient, profileIdentityView, stats, bio, wallet, works, worksIndicator, entry].forEach {
             contentView.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -99,11 +99,11 @@ final class ProfileViewController: BaseViewController {
             worksIndicator.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 4),
             worksIndicator.widthAnchor.constraint(equalToConstant: 78),
             worksIndicator.heightAnchor.constraint(equalToConstant: 9),
-            post.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
-            post.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
-            post.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 20),
-            post.heightAnchor.constraint(equalToConstant: 326),
-            post.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+            entry.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            entry.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            entry.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 20),
+            entry.heightAnchor.constraint(equalToConstant: 326),
+            entry.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
         ])
         profileIdentityView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openEditProfile)))
         wallet.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openWallet)))
@@ -115,13 +115,13 @@ final class ProfileViewController: BaseViewController {
         stack.spacing = 28
         stack.alignment = .center
 
-        let following = statsButton(count: "12", label: "Following")
-        following.addTarget(self, action: #selector(openFollowing), for: .touchUpInside)
+        let connections = statsButton(count: "12", label: "Following")
+        connections.addTarget(self, action: #selector(openConnections), for: .touchUpInside)
 
-        let followers = statsButton(count: "123", label: "Followers")
-        followers.addTarget(self, action: #selector(openFollowers), for: .touchUpInside)
+        let audience = statsButton(count: "123", label: "Followers")
+        audience.addTarget(self, action: #selector(openAudience), for: .touchUpInside)
 
-        [following, followers].forEach { stack.addArrangedSubview($0) }
+        [connections, audience].forEach { stack.addArrangedSubview($0) }
         return stack
     }
 
@@ -145,18 +145,18 @@ final class ProfileViewController: BaseViewController {
 
     @objc private func openWallet() { UIApplication.shared.topNavigationController?.pushViewController(WalletViewController(), animated: true) }
     @objc private func openSettings() { UIApplication.shared.topNavigationController?.pushViewController(SettingsViewController(), animated: true) }
-    @objc private func openFollowing() { UIApplication.shared.topNavigationController?.pushViewController(FollowingViewController(), animated: true) }
-    @objc private func openFollowers() { UIApplication.shared.topNavigationController?.pushViewController(FollowersViewController(), animated: true) }
+    @objc private func openConnections() { UIApplication.shared.topNavigationController?.pushViewController(ConnectionsViewController(), animated: true) }
+    @objc private func openAudience() { UIApplication.shared.topNavigationController?.pushViewController(AudienceViewController(), animated: true) }
     @objc private func openEditProfile() { UIApplication.shared.topNavigationController?.pushViewController(EditProfileViewController(), animated: true) }
 
-    @objc private func openPostDetail() {
-        UIApplication.shared.topNavigationController?.pushViewController(PostDetailViewController(), animated: true)
+    @objc private func openEntryDetail() {
+        UIApplication.shared.topNavigationController?.pushViewController(EntryDetailViewController(), animated: true)
     }
 }
 
-final class FollowingViewController: UserActionListViewController {
+final class ConnectionsViewController: MemberActionListViewController {
     init() {
-        super.init(title: "Following", users: ["Pyrlen", "Nolly", "Zara", "Jax", "Lyra"], actionTitle: "Unfollow")
+        super.init(title: "Following", members: ["Pyrlen", "Nolly", "Zara", "Jax", "Lyra"], actionTitle: "Unfollow")
     }
 
     required init?(coder: NSCoder) {
@@ -164,9 +164,9 @@ final class FollowingViewController: UserActionListViewController {
     }
 }
 
-final class FollowersViewController: UserActionListViewController {
+final class AudienceViewController: MemberActionListViewController {
     init() {
-        super.init(title: "Followers", users: ["Pyrlen", "Nolly", "Zara", "Jax", "Lyra"], actionTitle: "Chat")
+        super.init(title: "Followers", members: ["Pyrlen", "Nolly", "Zara", "Jax", "Lyra"], actionTitle: "Chat")
     }
 
     required init?(coder: NSCoder) {
@@ -396,16 +396,16 @@ final class OtherProfileViewController: BaseViewController {
         let works = titleLabel("Works", size: 16)
         let worksIndicator = UIImageView(image: UIImage(named: "category_indicator"))
         worksIndicator.contentMode = .scaleAspectFit
-        let post = FeedPostCardView(
+        let entry = FeedEntryCardView(
             imageName: "works_first_cover",
             author: "Nolly",
             caption: "When performance meets luxury – the ultimate car upgrade. 🔧✨",
-            likes: 123
+            acclaimCount: 123
         ) { [weak self] in
-            self?.openPostDetail()
+            self?.openEntryDetail()
         }
 
-        [headerBackground, headerGradient, profileIdentityView, stats, bio, actionBar, works, worksIndicator, post].forEach {
+        [headerBackground, headerGradient, profileIdentityView, stats, bio, actionBar, works, worksIndicator, entry].forEach {
             contentView.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -458,11 +458,11 @@ final class OtherProfileViewController: BaseViewController {
             worksIndicator.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 4),
             worksIndicator.widthAnchor.constraint(equalToConstant: 78),
             worksIndicator.heightAnchor.constraint(equalToConstant: 9),
-            post.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
-            post.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
-            post.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 20),
-            post.heightAnchor.constraint(equalToConstant: 326),
-            post.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+            entry.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            entry.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            entry.topAnchor.constraint(equalTo: works.bottomAnchor, constant: 20),
+            entry.heightAnchor.constraint(equalToConstant: 326),
+            entry.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
         ])
     }
 
@@ -476,10 +476,10 @@ final class OtherProfileViewController: BaseViewController {
         stack.spacing = 28
         stack.alignment = .center
 
-        let following = statsButton(count: "12", label: "Following")
-        let followers = statsButton(count: "123", label: "Followers")
+        let connections = statsButton(count: "12", label: "Following")
+        let audience = statsButton(count: "123", label: "Followers")
 
-        [following, followers].forEach { stack.addArrangedSubview($0) }
+        [connections, audience].forEach { stack.addArrangedSubview($0) }
         return stack
     }
 
@@ -499,48 +499,48 @@ final class OtherProfileViewController: BaseViewController {
 
     private func otherProfileActionBar() -> UIView {
         let bar = UIView()
-        let follow = OtherProfileFollowButton()
-        follow.addTarget(self, action: #selector(followTapped(_:)), for: .touchUpInside)
+        let connect = OtherProfileConnectButton()
+        connect.addTarget(self, action: #selector(connectTapped(_:)), for: .touchUpInside)
 
-        let comment = UIButton(type: .custom)
-        comment.backgroundColor = .white
-        comment.layer.cornerRadius = 4
-        comment.setImage(UIImage(named: "post_detail_comment_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
-        comment.imageView?.contentMode = .scaleAspectFit
-        comment.addTarget(self, action: #selector(openChat), for: .touchUpInside)
+        let remark = UIButton(type: .custom)
+        remark.backgroundColor = .white
+        remark.layer.cornerRadius = 4
+        remark.setImage(UIImage(named: "entry_detail_remark_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
+        remark.imageView?.contentMode = .scaleAspectFit
+        remark.addTarget(self, action: #selector(openDialog), for: .touchUpInside)
 
-        [follow, comment].forEach {
+        [connect, remark].forEach {
             bar.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
 
         NSLayoutConstraint.activate([
-            follow.leadingAnchor.constraint(equalTo: bar.leadingAnchor),
-            follow.topAnchor.constraint(equalTo: bar.topAnchor),
-            follow.bottomAnchor.constraint(equalTo: bar.bottomAnchor),
-            follow.trailingAnchor.constraint(equalTo: comment.leadingAnchor, constant: -8),
-            comment.trailingAnchor.constraint(equalTo: bar.trailingAnchor),
-            comment.topAnchor.constraint(equalTo: bar.topAnchor),
-            comment.bottomAnchor.constraint(equalTo: bar.bottomAnchor),
-            comment.widthAnchor.constraint(equalToConstant: 54)
+            connect.leadingAnchor.constraint(equalTo: bar.leadingAnchor),
+            connect.topAnchor.constraint(equalTo: bar.topAnchor),
+            connect.bottomAnchor.constraint(equalTo: bar.bottomAnchor),
+            connect.trailingAnchor.constraint(equalTo: remark.leadingAnchor, constant: -8),
+            remark.trailingAnchor.constraint(equalTo: bar.trailingAnchor),
+            remark.topAnchor.constraint(equalTo: bar.topAnchor),
+            remark.bottomAnchor.constraint(equalTo: bar.bottomAnchor),
+            remark.widthAnchor.constraint(equalToConstant: 54)
         ])
         return bar
     }
 
-    @objc private func openPostDetail() {
-        UIApplication.shared.topNavigationController?.pushViewController(PostDetailViewController(), animated: true)
+    @objc private func openEntryDetail() {
+        UIApplication.shared.topNavigationController?.pushViewController(EntryDetailViewController(), animated: true)
     }
 
-    @objc private func followTapped(_ sender: OtherProfileFollowButton) {
+    @objc private func connectTapped(_ sender: OtherProfileConnectButton) {
         sender.isSelected.toggle()
     }
 
-    @objc private func openChat() {
-        UIApplication.shared.topNavigationController?.pushViewController(ChatViewController(), animated: true)
+    @objc private func openDialog() {
+        UIApplication.shared.topNavigationController?.pushViewController(DialogViewController(), animated: true)
     }
 }
 
-private final class OtherProfileFollowButton: UIControl {
+private final class OtherProfileConnectButton: UIControl {
     private let innerStroke = UIView()
     private let plus = PlusMarkView()
     private let title = UILabel()
@@ -599,7 +599,7 @@ private final class OtherProfileFollowButton: UIControl {
     }
 }
 
-class ProfileLikeViewController: BaseViewController {
+class ProfilePeerViewController: BaseViewController {
     private let screenTitle: String
     private let showEdit: Bool
 
@@ -626,10 +626,10 @@ class ProfileLikeViewController: BaseViewController {
         avatar.layer.cornerRadius = 44
         avatar.clipsToBounds = true
         let name = titleLabel(screenTitle, size: 24)
-        let follow = SlantButton(title: showEdit ? "Edit" : "+ Follow")
-        follow.addTarget(self, action: #selector(actionTapped), for: .touchUpInside)
+        let connect = SlantButton(title: showEdit ? "Edit" : "+ Follow")
+        connect.addTarget(self, action: #selector(actionTapped), for: .touchUpInside)
         let bio = bodyLabel("12 Following        123 Followers\nDedicated to turning stock rides into high-performance, custom creations.", size: 16, color: .white, lines: 3)
-        [avatar, name, follow, bio].forEach {
+        [avatar, name, connect, bio].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -644,10 +644,10 @@ class ProfileLikeViewController: BaseViewController {
             avatar.heightAnchor.constraint(equalToConstant: 88),
             name.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 18),
             name.centerYAnchor.constraint(equalTo: avatar.centerYAnchor),
-            follow.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            follow.centerYAnchor.constraint(equalTo: name.centerYAnchor),
-            follow.widthAnchor.constraint(equalToConstant: 96),
-            follow.heightAnchor.constraint(equalToConstant: 36),
+            connect.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            connect.centerYAnchor.constraint(equalTo: name.centerYAnchor),
+            connect.widthAnchor.constraint(equalToConstant: 96),
+            connect.heightAnchor.constraint(equalToConstant: 36),
             bio.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             bio.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             bio.topAnchor.constraint(equalTo: avatar.bottomAnchor, constant: 22)
@@ -658,7 +658,7 @@ class ProfileLikeViewController: BaseViewController {
         if showEdit {
             UIApplication.shared.topNavigationController?.pushViewController(EditProfileViewController(), animated: true)
         } else {
-            presentInfo(title: "Followed", message: "Follow state updated locally.")
+            presentInfo(title: "Followed", copy: "Follow state updated locally.")
         }
     }
 }

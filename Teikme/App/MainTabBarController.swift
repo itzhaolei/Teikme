@@ -3,7 +3,7 @@ import UIKit
 final class MainTabBarController: UITabBarController, UINavigationControllerDelegate {
     private let pill = UIView()
     private let homeButton = CustomTabButton(kind: .home)
-    private let profileButton = CustomTabButton(kind: .message)
+    private let profileButton = CustomTabButton(kind: .inbox)
     private let plusButton = UIButton(type: .custom)
     private let centerIcon = UIImageView()
 

@@ -55,7 +55,7 @@ final class VideoCallViewController: BaseViewController {
     }
 
     @objc private func openMore() {
-        let sheet = ReportBlockViewController(targetUser: "Pyrlen", targetContent: "Video call")
+        let sheet = ReportBlockViewController(targetMember: "Pyrlen", targetContent: "Video call")
         sheet.modalPresentationStyle = .overFullScreen
         sheet.modalTransitionStyle = .crossDissolve
         present(sheet, animated: true)

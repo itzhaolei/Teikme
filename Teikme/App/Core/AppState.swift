@@ -16,9 +16,9 @@ final class AppState {
         set { defaults.set(newValue, forKey: "isLoggedIn") }
     }
 
-    var blockedUsers: [String] {
-        get { defaults.stringArray(forKey: "blockedUsers") ?? [] }
-        set { defaults.set(newValue, forKey: "blockedUsers") }
+    var restrictedMembers: [String] {
+        get { defaults.stringArray(forKey: "restrictedMembers") ?? [] }
+        set { defaults.set(newValue, forKey: "restrictedMembers") }
     }
 
     var reportedReasons: [String] {
@@ -26,37 +26,37 @@ final class AppState {
         set { defaults.set(newValue, forKey: "reportedReasons") }
     }
 
-    var localPosts: [String] {
-        get { defaults.stringArray(forKey: "localPosts") ?? [] }
-        set { defaults.set(newValue, forKey: "localPosts") }
+    var localEntries: [String] {
+        get { defaults.stringArray(forKey: "localEntries") ?? [] }
+        set { defaults.set(newValue, forKey: "localEntries") }
     }
 
-    var localComments: [String] {
-        get { defaults.stringArray(forKey: "localComments") ?? [] }
-        set { defaults.set(newValue, forKey: "localComments") }
+    var localRemarks: [String] {
+        get { defaults.stringArray(forKey: "localRemarks") ?? [] }
+        set { defaults.set(newValue, forKey: "localRemarks") }
     }
 
-    func isBlocked(_ user: String) -> Bool {
-        blockedUsers.contains { $0.caseInsensitiveCompare(user) == .orderedSame }
+    func isRestricted(_ member: String) -> Bool {
+        restrictedMembers.contains { $0.caseInsensitiveCompare(member) == .orderedSame }
     }
 
-    func visibleUsers(_ users: [String]) -> [String] {
-        users.filter { !isBlocked($0) }
+    func visibleMembers(_ members: [String]) -> [String] {
+        members.filter { !isRestricted($0) }
     }
 
-    func block(user: String) {
-        guard !isBlocked(user) else { return }
-        blockedUsers = blockedUsers + [user]
+    func restrict(member: String) {
+        guard !isRestricted(member) else { return }
+        restrictedMembers = restrictedMembers + [member]
     }
 
-    func report(user: String, content: String?, reason: String) {
+    func recordFlag(member: String, content: String?, reason: String) {
         let trimmedContent = content?.trimmingCharacters(in: .whitespacesAndNewlines)
         let summary = trimmedContent?.isEmpty == false ? " - \(trimmedContent!)" : ""
-        reportedReasons = reportedReasons + ["\(user): \(reason)\(summary)"]
+        reportedReasons = reportedReasons + ["\(member): \(reason)\(summary)"]
     }
 
     func clearAccountData() {
-        ["walletBalance", "blockedUsers", "reportedReasons", "localPosts", "localComments"].forEach {
+        ["walletBalance", "restrictedMembers", "reportedReasons", "localEntries", "localRemarks"].forEach {
             defaults.removeObject(forKey: $0)
         }
         isLoggedIn = false

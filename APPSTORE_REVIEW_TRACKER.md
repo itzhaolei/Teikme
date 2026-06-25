@@ -60,7 +60,7 @@ This file is owned by App Store pre-review agents.
   - suggested fix: `*_fix_appstore` should add visible report/block actions for comments or a clearly reachable moderation path from each UGC surface, and ensure reported content/users are handled consistently.
 
 - [ ] Open risk: Report/block implementation is hard-coded/local and does not actually filter the reported user across the app.
-  - evidence: `/Users/teamb01/Desktop/Teikme/Teikme/App/Main.swift:2903-2997` stores reports locally and always blocks/reports `Nolly`; `/Users/teamb01/Desktop/Teikme/Teikme/App/Main.swift:2486-2489` shows a blocklist but empty state only; message/profile/comment surfaces still render hard-coded users/content regardless of `blockedUsers`.
+  - evidence: `/Users/teamb01/Desktop/Teikme/Teikme/App/Main.swift:2903-2997` stores reports locally and always blocks/reports `Nolly`; `/Users/teamb01/Desktop/Teikme/Teikme/App/Main.swift:2486-2489` shows a blocklist but empty state only; message/profile/comment surfaces still render hard-coded users/content regardless of `restrictedMembers`.
   - risk: Apple may consider moderation controls superficial because blocking/reporting does not appear to remove content, prevent contact, or send moderation records anywhere.
   - suggested fix: `*_fix_appstore` should pass the real target user/content into report/block flows, filter blocked users from feed/messages/comments/profiles, and clarify/report moderation handling in production storage or backend notes.
 

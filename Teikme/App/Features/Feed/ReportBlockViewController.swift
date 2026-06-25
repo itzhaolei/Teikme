@@ -2,13 +2,13 @@ import UIKit
 
 final class ReportBlockViewController: UIViewController {
     private let stack = UIStackView()
-    private let targetUser: String
+    private let targetMember: String
     private let targetContent: String?
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
-    init(targetUser: String = "Nolly", targetContent: String? = nil) {
-        self.targetUser = targetUser
+    init(targetMember: String = "Nolly", targetContent: String? = nil) {
+        self.targetMember = targetMember
         self.targetContent = targetContent
         super.init(nibName: nil, bundle: nil)
     }
@@ -107,14 +107,14 @@ final class ReportBlockViewController: UIViewController {
     }
 
     @objc private func block() {
-        AppState.shared.block(user: targetUser)
+        AppState.shared.restrict(member: targetMember)
         dismiss(animated: true)
     }
 
     @objc private func report() {
         dismiss(animated: true) { [weak self] in
             guard let self else { return }
-            let vc = ReportViewController(targetUser: self.targetUser, targetContent: self.targetContent)
+            let vc = ReportViewController(targetMember: self.targetMember, targetContent: self.targetContent)
             UIApplication.shared.topNavigationController?.pushViewController(vc, animated: true)
         }
     }

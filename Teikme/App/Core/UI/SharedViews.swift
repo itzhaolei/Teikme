@@ -112,16 +112,16 @@ final class TopNavigationBar: UIView {
     @objc private func rightTapped() { onRightTap?() }
 }
 
-final class FeedPostCardView: UIControl {
+final class FeedEntryCardView: UIControl {
     private let imageView = UIImageView()
     private let captionLabel = UILabel()
     private let avatarView = UIImageView()
     private let authorLabel = UILabel()
-    private let likeIcon = UIImageView(image: UIImage(systemName: "hand.thumbsup.fill"))
-    private let likesLabel = UILabel()
+    private let acclaimIcon = UIImageView(image: UIImage(systemName: "hand.thumbsup.fill"))
+    private let acclaimCountLabel = UILabel()
     private let onTap: (() -> Void)?
 
-    init(imageName: String, author: String, caption: String, likes: Int, onTap: (() -> Void)? = nil) {
+    init(imageName: String, author: String, caption: String, acclaimCount: Int, onTap: (() -> Void)? = nil) {
         self.onTap = onTap
         super.init(frame: .zero)
         backgroundColor = .black
@@ -146,15 +146,15 @@ final class FeedPostCardView: UIControl {
         authorLabel.textColor = .white
         authorLabel.font = Theme.bodyFont(15)
 
-        likeIcon.tintColor = Theme.orange
-        likeIcon.contentMode = .scaleAspectFit
+        acclaimIcon.tintColor = Theme.orange
+        acclaimIcon.contentMode = .scaleAspectFit
 
-        likesLabel.text = "\(likes)"
-        likesLabel.textColor = .white
-        likesLabel.font = Theme.bodyFont(15)
-        likesLabel.textAlignment = .right
+        acclaimCountLabel.text = "\(acclaimCount)"
+        acclaimCountLabel.textColor = .white
+        acclaimCountLabel.font = Theme.bodyFont(15)
+        acclaimCountLabel.textAlignment = .right
 
-        [imageView, captionLabel, avatarView, authorLabel, likeIcon, likesLabel].forEach {
+        [imageView, captionLabel, avatarView, authorLabel, acclaimIcon, acclaimCountLabel].forEach {
             addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -177,14 +177,14 @@ final class FeedPostCardView: UIControl {
             authorLabel.leadingAnchor.constraint(equalTo: avatarView.trailingAnchor, constant: 8),
             authorLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -22),
 
-            likeIcon.leadingAnchor.constraint(greaterThanOrEqualTo: authorLabel.trailingAnchor, constant: 16),
-            likeIcon.centerYAnchor.constraint(equalTo: authorLabel.centerYAnchor),
-            likeIcon.widthAnchor.constraint(equalToConstant: 22),
-            likeIcon.heightAnchor.constraint(equalToConstant: 22),
+            acclaimIcon.leadingAnchor.constraint(greaterThanOrEqualTo: authorLabel.trailingAnchor, constant: 16),
+            acclaimIcon.centerYAnchor.constraint(equalTo: authorLabel.centerYAnchor),
+            acclaimIcon.widthAnchor.constraint(equalToConstant: 22),
+            acclaimIcon.heightAnchor.constraint(equalToConstant: 22),
 
-            likesLabel.leadingAnchor.constraint(equalTo: likeIcon.trailingAnchor, constant: 6),
-            likesLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
-            likesLabel.centerYAnchor.constraint(equalTo: likeIcon.centerYAnchor)
+            acclaimCountLabel.leadingAnchor.constraint(equalTo: acclaimIcon.trailingAnchor, constant: 6),
+            acclaimCountLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            acclaimCountLabel.centerYAnchor.constraint(equalTo: acclaimIcon.centerYAnchor)
         ])
     }
 
@@ -419,7 +419,7 @@ final class DottedBurstView: UIView {
     }
 }
 
-final class FacetedDiamondView: UIView {
+final class FacetedCrystalView: UIView {
     override func draw(_ rect: CGRect) {
         let path = UIBezierPath()
         path.move(to: CGPoint(x: rect.midX, y: 0))
@@ -490,7 +490,7 @@ final class TabHomeIconView: UIView {
     }
 }
 
-final class TabMessageIconView: UIView {
+final class TabInboxIconView: UIView {
     var isSelected: Bool = false { didSet { setNeedsDisplay() } }
 
     override func draw(_ rect: CGRect) {
@@ -515,7 +515,7 @@ final class TabMessageIconView: UIView {
 final class CustomTabButton: UIControl {
     enum Kind {
         case home
-        case message
+        case inbox
     }
 
     private let kind: Kind
@@ -555,10 +555,10 @@ final class CustomTabButton: UIControl {
             imageName = "tab_home_selected"
         case (.home, false):
             imageName = "tab_home_normal"
-        case (.message, true):
-            imageName = "tab_messages_selected"
-        case (.message, false):
-            imageName = "tab_messages_normal"
+        case (.inbox, true):
+            imageName = "tab_inbox_selected"
+        case (.inbox, false):
+            imageName = "tab_inbox_normal"
         }
         icon.image = UIImage(named: imageName)?.withRenderingMode(.alwaysOriginal)
     }
@@ -600,7 +600,7 @@ final class SlantedPriceBadgeView: UIView {
         super.init(frame: .zero)
         backgroundColor = .black
 
-        let gem = FacetedDiamondView()
+        let gem = FacetedCrystalView()
         gem.backgroundColor = .clear
 
         let label = UILabel()
@@ -741,8 +741,8 @@ final class CenterLoadingView: UIView {
     }
 }
 
-final class UserActionListCell: UIView {
-    init(name: String, actionTitle: String, avatarImageName: String = "blocklist_avatar") {
+final class MemberActionListCell: UIView {
+    init(name: String, actionTitle: String, avatarImageName: String = "restricted_roster_avatar") {
         super.init(frame: .zero)
         backgroundColor = .black
         layer.cornerRadius = 4

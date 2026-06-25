@@ -10,7 +10,7 @@ final class GroupMoreViewController: BasicListViewController {
     }
 }
 
-final class CreateGroupChatViewController: BaseViewController {
+final class CreateGroupDialogViewController: BaseViewController {
     private var descriptionTextView: PlaceholderTextView?
 
     init() {

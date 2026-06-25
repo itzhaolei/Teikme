@@ -23,7 +23,7 @@ final class SettingsViewController: BaseViewController {
             button.titleLabel?.font = Theme.titleFont(16)
             button.contentHorizontalAlignment = .left
             if text == "Blocklist" {
-                button.addTarget(self, action: #selector(blocklist), for: .touchUpInside)
+                button.addTarget(self, action: #selector(restrictedRoster), for: .touchUpInside)
             } else if text == "User Agreement" {
                 button.addTarget(self, action: #selector(userAgreement), for: .touchUpInside)
             } else {
@@ -55,8 +55,8 @@ final class SettingsViewController: BaseViewController {
         ])
     }
 
-    @objc private func blocklist() {
-        UIApplication.shared.topNavigationController?.pushViewController(BlocklistViewController(), animated: true)
+    @objc private func restrictedRoster() {
+        UIApplication.shared.topNavigationController?.pushViewController(RestrictedRosterViewController(), animated: true)
     }
 
     @objc private func userAgreement() {
@@ -70,7 +70,7 @@ final class SettingsViewController: BaseViewController {
     @objc private func logout() {
         present(ConfirmSheetViewController(
             title: "Log Out",
-            message: "Are you sure you want to log out?",
+            copy: "Are you sure you want to log out?",
             confirmTitle: "Confirm",
             onConfirm: { [weak self] in
                 AppState.shared.isLoggedIn = false
@@ -82,13 +82,13 @@ final class SettingsViewController: BaseViewController {
     @objc private func deleteAccount() {
         present(ConfirmSheetViewController(
             title: "Delete Account",
-            message: "Are you sure to delete?",
+            copy: "Are you sure to delete?",
             detailMessage: "Deleting the account will clear\nthe account data.",
             confirmTitle: "Confirm",
             onConfirm: { [weak self] in
                 AppState.shared.isLoggedIn = false
                 AppState.shared.walletBalance = 7890
-                AppState.shared.blockedUsers = []
+                AppState.shared.restrictedMembers = []
                 self?.resetRoot(to: UINavigationController(rootViewController: OnboardingViewController()))
             }
         ), animated: false)
@@ -221,11 +221,11 @@ final class AgreementViewController: BaseViewController, WKNavigationDelegate {
     }
 }
 
-final class BlocklistViewController: UserActionListViewController {
+final class RestrictedRosterViewController: MemberActionListViewController {
     init() {
         super.init(
             title: "Blocklist",
-            users: AppState.shared.blockedUsers.isEmpty ? ["Pyrlen"] : AppState.shared.blockedUsers,
+            members: AppState.shared.restrictedMembers.isEmpty ? ["Pyrlen"] : AppState.shared.restrictedMembers,
             actionTitle: "Revocate"
         )
     }
@@ -236,15 +236,15 @@ final class BlocklistViewController: UserActionListViewController {
 }
 
 final class ConfirmSheetViewController: UIViewController {
-    private let message: String
+    private let copy: String
     private let detailMessage: String?
     private let confirmTitle: String
     private let onConfirm: () -> Void
     private let card = ConfirmDialogCardView()
 
-    init(title: String, message: String, detailMessage: String? = nil, confirmTitle: String, onConfirm: @escaping () -> Void) {
+    init(title: String, copy: String, detailMessage: String? = nil, confirmTitle: String, onConfirm: @escaping () -> Void) {
         _ = title
-        self.message = message
+        self.copy = copy
         self.detailMessage = detailMessage
         self.confirmTitle = confirmTitle
         self.onConfirm = onConfirm
@@ -260,7 +260,7 @@ final class ConfirmSheetViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = UIColor.black.withAlphaComponent(0.72)
         let body = UILabel()
-        body.text = message
+        body.text = copy
         body.textColor = .black
         body.font = Theme.titleFont(16)
         body.numberOfLines = 0

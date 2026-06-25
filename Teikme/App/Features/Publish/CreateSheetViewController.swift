@@ -14,9 +14,9 @@ final class CreateSheetViewController: UIViewController {
         let dismissTap = UITapGestureRecognizer(target: self, action: #selector(close))
         blur.addGestureRecognizer(dismissTap)
 
-        let post = publishOption(title: "Post", kind: .post, filled: false)
+        let entry = publishOption(title: "Post", kind: .entry, filled: false)
         let create = publishOption(title: "Create", kind: .create, filled: true)
-        post.addTarget(self, action: #selector(openPost), for: .touchUpInside)
+        entry.addTarget(self, action: #selector(openEntry), for: .touchUpInside)
         create.addTarget(self, action: #selector(openGroupCreate), for: .touchUpInside)
 
         let burst = UIImageView(image: UIImage(named: "create_sheet_create_decoration"))
@@ -27,7 +27,7 @@ final class CreateSheetViewController: UIViewController {
         burst.translatesAutoresizingMaskIntoConstraints = false
         price.translatesAutoresizingMaskIntoConstraints = false
 
-        let stack = UIStackView(arrangedSubviews: [post, create])
+        let stack = UIStackView(arrangedSubviews: [entry, create])
         stack.spacing = 20
         stack.alignment = .bottom
         view.addSubview(stack)
@@ -40,8 +40,8 @@ final class CreateSheetViewController: UIViewController {
             blur.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             stack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             stack.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -88),
-            post.widthAnchor.constraint(equalToConstant: 136),
-            post.heightAnchor.constraint(equalToConstant: 136),
+            entry.widthAnchor.constraint(equalToConstant: 136),
+            entry.heightAnchor.constraint(equalToConstant: 136),
             create.widthAnchor.constraint(equalToConstant: 136),
             create.heightAnchor.constraint(equalToConstant: 136),
             burst.centerXAnchor.constraint(equalTo: create.centerXAnchor, constant: -25),
@@ -58,7 +58,7 @@ final class CreateSheetViewController: UIViewController {
     }
 
     private enum PublishOptionKind {
-        case post
+        case entry
         case create
     }
 
@@ -111,8 +111,8 @@ final class CreateSheetViewController: UIViewController {
         innerStroke.layer.cornerRadius = 3
 
         let icon: UIView
-        if kind == .post {
-            let imageView = UIImageView(image: UIImage(named: "create_sheet_post_icon"))
+        if kind == .entry {
+            let imageView = UIImageView(image: UIImage(named: "create_sheet_entry_icon"))
             imageView.contentMode = .scaleAspectFit
             icon = imageView
         } else {
@@ -152,8 +152,8 @@ final class CreateSheetViewController: UIViewController {
 
             icon.centerXAnchor.constraint(equalTo: content.centerXAnchor),
             icon.topAnchor.constraint(equalTo: content.topAnchor),
-            icon.widthAnchor.constraint(equalToConstant: kind == .post ? 40 : 36),
-            icon.heightAnchor.constraint(equalToConstant: kind == .post ? 40 : 36),
+            icon.widthAnchor.constraint(equalToConstant: kind == .entry ? 40 : 36),
+            icon.heightAnchor.constraint(equalToConstant: kind == .entry ? 40 : 36),
             label.centerXAnchor.constraint(equalTo: content.centerXAnchor),
             label.topAnchor.constraint(equalTo: icon.bottomAnchor, constant: 27),
             underline.centerXAnchor.constraint(equalTo: content.centerXAnchor),
@@ -169,15 +169,15 @@ final class CreateSheetViewController: UIViewController {
         dismiss(animated: false)
     }
 
-    @objc private func openPost() {
+    @objc private func openEntry() {
         dismiss(animated: false) {
-            UIApplication.shared.topNavigationController?.pushViewController(CreatePostViewController(), animated: true)
+            UIApplication.shared.topNavigationController?.pushViewController(CreateEntryViewController(), animated: true)
         }
     }
 
     @objc private func openGroupCreate() {
         dismiss(animated: false) {
-            UIApplication.shared.topNavigationController?.pushViewController(CreateGroupChatViewController(), animated: true)
+            UIApplication.shared.topNavigationController?.pushViewController(CreateGroupDialogViewController(), animated: true)
         }
     }
 }

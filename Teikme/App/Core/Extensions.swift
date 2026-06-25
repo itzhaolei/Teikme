@@ -2,7 +2,7 @@ import UIKit
 
 extension UIViewController {
     @MainActor
-    func presentInfo(title _: String, message: String) {
+    func presentInfo(title _: String, copy: String) {
         let toastTag = 9_001
         view.viewWithTag(toastTag)?.removeFromSuperview()
 
@@ -12,27 +12,27 @@ extension UIViewController {
         toast.layer.cornerRadius = 12
         toast.alpha = 0
 
-        let messageLabel = UILabel()
-        messageLabel.text = message
-        messageLabel.textColor = .white
-        messageLabel.font = Theme.bodyFont(14)
-        messageLabel.numberOfLines = 0
-        messageLabel.textAlignment = .center
+        let copyLabel = UILabel()
+        copyLabel.text = copy
+        copyLabel.textColor = .white
+        copyLabel.font = Theme.bodyFont(14)
+        copyLabel.numberOfLines = 0
+        copyLabel.textAlignment = .center
 
         view.addSubview(toast)
-        toast.addSubview(messageLabel)
+        toast.addSubview(copyLabel)
         toast.translatesAutoresizingMaskIntoConstraints = false
-        messageLabel.translatesAutoresizingMaskIntoConstraints = false
+        copyLabel.translatesAutoresizingMaskIntoConstraints = false
 
         NSLayoutConstraint.activate([
             toast.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             toast.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             toast.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 32),
             toast.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -32),
-            messageLabel.leadingAnchor.constraint(equalTo: toast.leadingAnchor, constant: 22),
-            messageLabel.trailingAnchor.constraint(equalTo: toast.trailingAnchor, constant: -22),
-            messageLabel.topAnchor.constraint(equalTo: toast.topAnchor, constant: 18),
-            messageLabel.bottomAnchor.constraint(equalTo: toast.bottomAnchor, constant: -18)
+            copyLabel.leadingAnchor.constraint(equalTo: toast.leadingAnchor, constant: 22),
+            copyLabel.trailingAnchor.constraint(equalTo: toast.trailingAnchor, constant: -22),
+            copyLabel.topAnchor.constraint(equalTo: toast.topAnchor, constant: 18),
+            copyLabel.bottomAnchor.constraint(equalTo: toast.bottomAnchor, constant: -18)
         ])
 
         UIView.animate(withDuration: 0.2) {

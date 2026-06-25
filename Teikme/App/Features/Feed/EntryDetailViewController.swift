@@ -1,0 +1,236 @@
+import UIKit
+
+final class EntryDetailViewController: BaseViewController {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        addTopNavigationBar(
+            leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
+            rightImage: UIImage(named: "voice_room_more_icon")?.withRenderingMode(.alwaysOriginal),
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) },
+            onRightTap: { [weak self] in self?.reportTapped() }
+        )
+        let image = UIImageView(image: UIImage(named: "entry_detail_hero_visual"))
+        image.contentMode = .scaleAspectFill
+        image.clipsToBounds = true
+        image.isUserInteractionEnabled = true
+        let imageMask = VerticalEdgeFadeView()
+        image.addSubview(imageMask)
+        imageMask.translatesAutoresizingMaskIntoConstraints = false
+        let authorView = UIView()
+        let avatar = UIImageView(image: UIImage(named: "entry_detail_author_avatar"))
+        avatar.contentMode = .scaleAspectFill
+        avatar.layer.cornerRadius = 32.5
+        avatar.clipsToBounds = true
+        let name = UILabel()
+        name.text = "Nolly"
+        name.textColor = .white
+        name.font = Theme.titleFont(20)
+        image.addSubview(authorView)
+        authorView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openOtherProfile)))
+        authorView.isUserInteractionEnabled = true
+        [avatar, name].forEach {
+            authorView.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        authorView.translatesAutoresizingMaskIntoConstraints = false
+        let caption = bodyLabel("When performance meets luxury – the ultimate car upgrade. 🔧✨ #CustomCars #CarEnthusiast", size: 16, color: .white, lines: 0)
+        let acclaim = SquareIconActionButton(imageName: "entry_detail_acclaim_icon", tintable: true)
+        acclaim.addTarget(self, action: #selector(acclaimTapped(_:)), for: .touchUpInside)
+        let connect = ConnectActionButton()
+        connect.addTarget(self, action: #selector(connectTapped(_:)), for: .touchUpInside)
+        let remark = SquareIconActionButton(imageName: "entry_detail_remark_icon")
+        remark.addTarget(self, action: #selector(showRemarks), for: .touchUpInside)
+        [image, caption, acclaim, connect, remark].forEach {
+            view.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        NSLayoutConstraint.activate([
+            image.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            image.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            image.topAnchor.constraint(equalTo: view.topAnchor),
+            image.heightAnchor.constraint(equalTo: image.widthAnchor, multiplier: 1182.0 / 750.0),
+            imageMask.leadingAnchor.constraint(equalTo: image.leadingAnchor),
+            imageMask.trailingAnchor.constraint(equalTo: image.trailingAnchor),
+            imageMask.topAnchor.constraint(equalTo: image.topAnchor),
+            imageMask.bottomAnchor.constraint(equalTo: image.bottomAnchor),
+            authorView.leadingAnchor.constraint(equalTo: image.leadingAnchor, constant: 20),
+            authorView.trailingAnchor.constraint(equalTo: image.trailingAnchor, constant: -20),
+            authorView.bottomAnchor.constraint(equalTo: image.bottomAnchor, constant: -10),
+            authorView.heightAnchor.constraint(equalToConstant: 65),
+            avatar.leadingAnchor.constraint(equalTo: authorView.leadingAnchor),
+            avatar.topAnchor.constraint(equalTo: authorView.topAnchor),
+            avatar.widthAnchor.constraint(equalToConstant: 65),
+            avatar.heightAnchor.constraint(equalToConstant: 65),
+            name.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 16),
+            name.centerYAnchor.constraint(equalTo: avatar.centerYAnchor),
+            caption.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            caption.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            caption.topAnchor.constraint(equalTo: image.bottomAnchor, constant: 18),
+            acclaim.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            acclaim.centerYAnchor.constraint(equalTo: connect.centerYAnchor),
+            acclaim.widthAnchor.constraint(equalToConstant: 54),
+            acclaim.heightAnchor.constraint(equalToConstant: 54),
+            connect.leadingAnchor.constraint(equalTo: acclaim.trailingAnchor, constant: 8),
+            connect.trailingAnchor.constraint(equalTo: remark.leadingAnchor, constant: -8),
+            connect.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+            connect.heightAnchor.constraint(equalToConstant: 54),
+            remark.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            remark.centerYAnchor.constraint(equalTo: connect.centerYAnchor),
+            remark.widthAnchor.constraint(equalToConstant: 54),
+            remark.heightAnchor.constraint(equalToConstant: 54)
+        ])
+    }
+
+    @objc private func showRemarks() {
+        let sheet = RemarksPanelViewController()
+        sheet.modalPresentationStyle = .overFullScreen
+        sheet.modalTransitionStyle = .crossDissolve
+        present(sheet, animated: true)
+    }
+
+    @objc private func reportTapped() {
+        let sheet = ReportBlockViewController()
+        sheet.modalPresentationStyle = .overFullScreen
+        sheet.modalTransitionStyle = .crossDissolve
+        present(sheet, animated: true)
+    }
+
+    @objc private func acclaimTapped(_ sender: UIControl) {
+        sender.isSelected.toggle()
+    }
+
+    @objc private func connectTapped(_ sender: UIControl) {
+        sender.isSelected.toggle()
+    }
+
+    @objc private func openOtherProfile() {
+        UIApplication.shared.topNavigationController?.pushViewController(OtherProfileViewController(), animated: true)
+    }
+}
+
+private final class SquareIconActionButton: UIControl {
+    private let icon = UIImageView()
+    private let tintable: Bool
+
+    override var isSelected: Bool {
+        didSet {
+            updateTint()
+        }
+    }
+
+    init(imageName: String, tintable: Bool = false) {
+        self.tintable = tintable
+        super.init(frame: .zero)
+        backgroundColor = .white
+        layer.cornerRadius = 4
+
+        let renderingMode: UIImage.RenderingMode = tintable ? .alwaysTemplate : .alwaysOriginal
+        icon.image = UIImage(named: imageName)?.withRenderingMode(renderingMode)
+        icon.contentMode = .scaleAspectFit
+        icon.isUserInteractionEnabled = false
+        addSubview(icon)
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        updateTint()
+
+        NSLayoutConstraint.activate([
+            icon.centerXAnchor.constraint(equalTo: centerXAnchor),
+            icon.centerYAnchor.constraint(equalTo: centerYAnchor),
+            icon.widthAnchor.constraint(equalToConstant: 28),
+            icon.heightAnchor.constraint(equalToConstant: 28)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func updateTint() {
+        guard tintable else { return }
+        icon.tintColor = isSelected ? Theme.orange : UIColor(red: 142 / 255, green: 142 / 255, blue: 142 / 255, alpha: 1)
+    }
+}
+
+private final class ConnectActionButton: UIControl {
+    private let innerStroke = UIView()
+    private let plus = PlusMarkView()
+    private let title = UILabel()
+
+    override var isSelected: Bool {
+        didSet {
+            updateState()
+        }
+    }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = Theme.orange
+        layer.cornerRadius = 4
+
+        innerStroke.isUserInteractionEnabled = false
+        innerStroke.layer.borderColor = UIColor.black.withAlphaComponent(0.6).cgColor
+        innerStroke.layer.borderWidth = 1.3
+
+        plus.backgroundColor = .clear
+        plus.lineWidth = 2
+        plus.isUserInteractionEnabled = false
+
+        title.text = "Follow"
+        title.textColor = .black
+        title.font = Theme.titleFont(16)
+        title.isUserInteractionEnabled = false
+
+        [innerStroke, plus, title].forEach {
+            addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            innerStroke.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+            innerStroke.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            innerStroke.topAnchor.constraint(equalTo: topAnchor, constant: 8),
+            innerStroke.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
+            plus.centerYAnchor.constraint(equalTo: centerYAnchor),
+            plus.trailingAnchor.constraint(equalTo: title.leadingAnchor, constant: -8),
+            plus.widthAnchor.constraint(equalToConstant: 22),
+            plus.heightAnchor.constraint(equalToConstant: 22),
+            title.centerXAnchor.constraint(equalTo: centerXAnchor, constant: 12),
+            title.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ])
+        updateState()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func updateState() {
+        backgroundColor = isSelected ? .white : Theme.orange
+        title.text = isSelected ? "Unfollow" : "Follow"
+        title.textColor = isSelected ? Theme.orange : .black
+        innerStroke.isHidden = isSelected
+        plus.isHidden = isSelected
+        plus.strokeColor = .black
+    }
+}
+
+private final class VerticalEdgeFadeView: UIView {
+    override class var layerClass: AnyClass { CAGradientLayer.self }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        let gradient = layer as! CAGradientLayer
+        gradient.startPoint = CGPoint(x: 0.5, y: 0)
+        gradient.endPoint = CGPoint(x: 0.5, y: 1)
+        gradient.colors = [
+            UIColor.black.withAlphaComponent(0.5).cgColor,
+            UIColor.black.withAlphaComponent(0).cgColor,
+            UIColor.black.withAlphaComponent(0.5).cgColor
+        ]
+        gradient.locations = [0, 0.5, 1]
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}

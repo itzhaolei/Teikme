@@ -22,30 +22,30 @@
 		200000000000000000000102 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000002 /* AppState.swift */; };
 		200000000000000000000103 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000003 /* Theme.swift */; };
 		200000000000000000000104 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000004 /* Extensions.swift */; };
-		200000000000000000000105 /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000005 /* ChatMessage.swift */; };
+		200000000000000000000105 /* DialogLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000005 /* DialogLine.swift */; };
 		200000000000000000000106 /* BaseViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000006 /* BaseViewController.swift */; };
 		200000000000000000000107 /* BasicListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000007 /* BasicListViewController.swift */; };
 		200000000000000000000108 /* PlaceholderTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000008 /* PlaceholderTextView.swift */; };
 		200000000000000000000109 /* SharedViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000009 /* SharedViews.swift */; };
-		20000000000000000000011B /* InsufficientBalanceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000001B /* InsufficientBalanceViewController.swift */; };
 		20000000000000000000010A /* AICarFitViewControllers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000A /* AICarFitViewControllers.swift */; };
 		20000000000000000000010B /* LoginViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000B /* LoginViewController.swift */; };
 		20000000000000000000010C /* OnboardingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000C /* OnboardingViewController.swift */; };
 		20000000000000000000010D /* VideoCallViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000D /* VideoCallViewController.swift */; };
-		20000000000000000000010E /* ChatViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000E /* ChatViewController.swift */; };
-		20000000000000000000010F /* CommentsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000F /* CommentsViewController.swift */; };
-		200000000000000000000110 /* PostDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000010 /* PostDetailViewController.swift */; };
+		20000000000000000000010E /* DialogViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000E /* DialogViewController.swift */; };
+		20000000000000000000010F /* RemarksPanelViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000F /* RemarksPanelViewController.swift */; };
+		200000000000000000000110 /* EntryDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000010 /* EntryDetailViewController.swift */; };
 		200000000000000000000111 /* ReportBlockViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000011 /* ReportBlockViewController.swift */; };
-		200000000000000000000122 /* ReportViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000020 /* ReportViewController.swift */; };
 		200000000000000000000112 /* GroupViewControllers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000012 /* GroupViewControllers.swift */; };
 		200000000000000000000113 /* HomeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000013 /* HomeViewController.swift */; };
-		200000000000000000000114 /* MessagesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000014 /* MessagesViewController.swift */; };
+		200000000000000000000114 /* InboxViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000014 /* InboxViewController.swift */; };
 		200000000000000000000115 /* ProfileViewControllers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000015 /* ProfileViewControllers.swift */; };
-		200000000000000000000116 /* CreatePostViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000016 /* CreatePostViewController.swift */; };
+		200000000000000000000116 /* CreateEntryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000016 /* CreateEntryViewController.swift */; };
 		200000000000000000000117 /* CreateSheetViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000017 /* CreateSheetViewController.swift */; };
 		200000000000000000000118 /* SettingsViewControllers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000018 /* SettingsViewControllers.swift */; };
 		200000000000000000000119 /* VoiceRoomViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000019 /* VoiceRoomViewController.swift */; };
 		20000000000000000000011A /* WalletViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000001A /* WalletViewController.swift */; };
+		20000000000000000000011B /* InsufficientBalanceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000001B /* InsufficientBalanceViewController.swift */; };
+		200000000000000000000122 /* ReportViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000020 /* ReportViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -66,30 +66,30 @@
 		200000000000000000000002 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppState.swift; path = Teikme/App/Core/AppState.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000003 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Theme.swift; path = Teikme/App/Core/DesignSystem/Theme.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000004 /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Extensions.swift; path = Teikme/App/Core/Extensions.swift; sourceTree = SOURCE_ROOT; };
-		200000000000000000000005 /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChatMessage.swift; path = Teikme/App/Core/Models/ChatMessage.swift; sourceTree = SOURCE_ROOT; };
+		200000000000000000000005 /* DialogLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DialogLine.swift; path = Teikme/App/Core/Models/DialogLine.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000006 /* BaseViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BaseViewController.swift; path = Teikme/App/Core/UI/BaseViewController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000007 /* BasicListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BasicListViewController.swift; path = Teikme/App/Core/UI/BasicListViewController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000008 /* PlaceholderTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlaceholderTextView.swift; path = Teikme/App/Core/UI/PlaceholderTextView.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000009 /* SharedViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SharedViews.swift; path = Teikme/App/Core/UI/SharedViews.swift; sourceTree = SOURCE_ROOT; };
-		20000000000000000000001B /* InsufficientBalanceViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = InsufficientBalanceViewController.swift; path = Teikme/App/Core/UI/InsufficientBalanceViewController.swift; sourceTree = SOURCE_ROOT; };
 		20000000000000000000000A /* AICarFitViewControllers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AICarFitViewControllers.swift; path = Teikme/App/Features/AICarFit/AICarFitViewControllers.swift; sourceTree = SOURCE_ROOT; };
 		20000000000000000000000B /* LoginViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LoginViewController.swift; path = Teikme/App/Features/Auth/LoginViewController.swift; sourceTree = SOURCE_ROOT; };
 		20000000000000000000000C /* OnboardingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OnboardingViewController.swift; path = Teikme/App/Features/Auth/OnboardingViewController.swift; sourceTree = SOURCE_ROOT; };
 		20000000000000000000000D /* VideoCallViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VideoCallViewController.swift; path = Teikme/App/Features/Calls/VideoCallViewController.swift; sourceTree = SOURCE_ROOT; };
-		20000000000000000000000E /* ChatViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChatViewController.swift; path = Teikme/App/Features/Chat/ChatViewController.swift; sourceTree = SOURCE_ROOT; };
-		20000000000000000000000F /* CommentsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommentsViewController.swift; path = Teikme/App/Features/Feed/CommentsViewController.swift; sourceTree = SOURCE_ROOT; };
-		200000000000000000000010 /* PostDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PostDetailViewController.swift; path = Teikme/App/Features/Feed/PostDetailViewController.swift; sourceTree = SOURCE_ROOT; };
+		20000000000000000000000E /* DialogViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DialogViewController.swift; path = Teikme/App/Features/Dialog/DialogViewController.swift; sourceTree = SOURCE_ROOT; };
+		20000000000000000000000F /* RemarksPanelViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RemarksPanelViewController.swift; path = Teikme/App/Features/Feed/RemarksPanelViewController.swift; sourceTree = SOURCE_ROOT; };
+		200000000000000000000010 /* EntryDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EntryDetailViewController.swift; path = Teikme/App/Features/Feed/EntryDetailViewController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000011 /* ReportBlockViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ReportBlockViewController.swift; path = Teikme/App/Features/Feed/ReportBlockViewController.swift; sourceTree = SOURCE_ROOT; };
-		200000000000000000000020 /* ReportViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ReportViewController.swift; path = Teikme/App/Features/Feed/ReportViewController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000012 /* GroupViewControllers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GroupViewControllers.swift; path = Teikme/App/Features/Groups/GroupViewControllers.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000013 /* HomeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HomeViewController.swift; path = Teikme/App/Features/Home/HomeViewController.swift; sourceTree = SOURCE_ROOT; };
-		200000000000000000000014 /* MessagesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MessagesViewController.swift; path = Teikme/App/Features/Messages/MessagesViewController.swift; sourceTree = SOURCE_ROOT; };
+		200000000000000000000014 /* InboxViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = InboxViewController.swift; path = Teikme/App/Features/Inbox/InboxViewController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000015 /* ProfileViewControllers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProfileViewControllers.swift; path = Teikme/App/Features/Profile/ProfileViewControllers.swift; sourceTree = SOURCE_ROOT; };
-		200000000000000000000016 /* CreatePostViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CreatePostViewController.swift; path = Teikme/App/Features/Publish/CreatePostViewController.swift; sourceTree = SOURCE_ROOT; };
+		200000000000000000000016 /* CreateEntryViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CreateEntryViewController.swift; path = Teikme/App/Features/Publish/CreateEntryViewController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000017 /* CreateSheetViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CreateSheetViewController.swift; path = Teikme/App/Features/Publish/CreateSheetViewController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000018 /* SettingsViewControllers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsViewControllers.swift; path = Teikme/App/Features/Settings/SettingsViewControllers.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000019 /* VoiceRoomViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VoiceRoomViewController.swift; path = Teikme/App/Features/VoiceRoom/VoiceRoomViewController.swift; sourceTree = SOURCE_ROOT; };
 		20000000000000000000001A /* WalletViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WalletViewController.swift; path = Teikme/App/Features/Wallet/WalletViewController.swift; sourceTree = SOURCE_ROOT; };
+		20000000000000000000001B /* InsufficientBalanceViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = InsufficientBalanceViewController.swift; path = Teikme/App/Core/UI/InsufficientBalanceViewController.swift; sourceTree = SOURCE_ROOT; };
+		200000000000000000000020 /* ReportViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ReportViewController.swift; path = Teikme/App/Features/Feed/ReportViewController.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -188,7 +188,7 @@
 		300000000000000000000003 /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				200000000000000000000005 /* ChatMessage.swift */,
+				200000000000000000000005 /* DialogLine.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -211,11 +211,11 @@
 				300000000000000000000006 /* AICarFit */,
 				300000000000000000000007 /* Auth */,
 				300000000000000000000008 /* Calls */,
-				300000000000000000000009 /* Chat */,
+				300000000000000000000009 /* Dialog */,
 				30000000000000000000000A /* Feed */,
 				30000000000000000000000B /* Groups */,
 				30000000000000000000000C /* Home */,
-				30000000000000000000000D /* Messages */,
+				30000000000000000000000D /* Inbox */,
 				30000000000000000000000E /* Profile */,
 				30000000000000000000000F /* Publish */,
 				300000000000000000000010 /* Settings */,
@@ -250,19 +250,19 @@
 			path = Calls;
 			sourceTree = "<group>";
 		};
-		300000000000000000000009 /* Chat */ = {
+		300000000000000000000009 /* Dialog */ = {
 			isa = PBXGroup;
 			children = (
-				20000000000000000000000E /* ChatViewController.swift */,
+				20000000000000000000000E /* DialogViewController.swift */,
 			);
-			path = Chat;
+			path = Dialog;
 			sourceTree = "<group>";
 		};
 		30000000000000000000000A /* Feed */ = {
 			isa = PBXGroup;
 			children = (
-				20000000000000000000000F /* CommentsViewController.swift */,
-				200000000000000000000010 /* PostDetailViewController.swift */,
+				20000000000000000000000F /* RemarksPanelViewController.swift */,
+				200000000000000000000010 /* EntryDetailViewController.swift */,
 				200000000000000000000011 /* ReportBlockViewController.swift */,
 				200000000000000000000020 /* ReportViewController.swift */,
 			);
@@ -285,12 +285,12 @@
 			path = Home;
 			sourceTree = "<group>";
 		};
-		30000000000000000000000D /* Messages */ = {
+		30000000000000000000000D /* Inbox */ = {
 			isa = PBXGroup;
 			children = (
-				200000000000000000000014 /* MessagesViewController.swift */,
+				200000000000000000000014 /* InboxViewController.swift */,
 			);
-			path = Messages;
+			path = Inbox;
 			sourceTree = "<group>";
 		};
 		30000000000000000000000E /* Profile */ = {
@@ -304,7 +304,7 @@
 		30000000000000000000000F /* Publish */ = {
 			isa = PBXGroup;
 			children = (
-				200000000000000000000016 /* CreatePostViewController.swift */,
+				200000000000000000000016 /* CreateEntryViewController.swift */,
 				200000000000000000000017 /* CreateSheetViewController.swift */,
 			);
 			path = Publish;
@@ -417,7 +417,7 @@
 				200000000000000000000102 /* AppState.swift in Sources */,
 				200000000000000000000103 /* Theme.swift in Sources */,
 				200000000000000000000104 /* Extensions.swift in Sources */,
-				200000000000000000000105 /* ChatMessage.swift in Sources */,
+				200000000000000000000105 /* DialogLine.swift in Sources */,
 				200000000000000000000106 /* BaseViewController.swift in Sources */,
 				200000000000000000000107 /* BasicListViewController.swift in Sources */,
 				200000000000000000000108 /* PlaceholderTextView.swift in Sources */,
@@ -427,16 +427,16 @@
 				20000000000000000000010B /* LoginViewController.swift in Sources */,
 				20000000000000000000010C /* OnboardingViewController.swift in Sources */,
 				20000000000000000000010D /* VideoCallViewController.swift in Sources */,
-				20000000000000000000010E /* ChatViewController.swift in Sources */,
-				20000000000000000000010F /* CommentsViewController.swift in Sources */,
-				200000000000000000000110 /* PostDetailViewController.swift in Sources */,
+				20000000000000000000010E /* DialogViewController.swift in Sources */,
+				20000000000000000000010F /* RemarksPanelViewController.swift in Sources */,
+				200000000000000000000110 /* EntryDetailViewController.swift in Sources */,
 				200000000000000000000111 /* ReportBlockViewController.swift in Sources */,
 				200000000000000000000122 /* ReportViewController.swift in Sources */,
 				200000000000000000000112 /* GroupViewControllers.swift in Sources */,
 				200000000000000000000113 /* HomeViewController.swift in Sources */,
-				200000000000000000000114 /* MessagesViewController.swift in Sources */,
+				200000000000000000000114 /* InboxViewController.swift in Sources */,
 				200000000000000000000115 /* ProfileViewControllers.swift in Sources */,
-				200000000000000000000116 /* CreatePostViewController.swift in Sources */,
+				200000000000000000000116 /* CreateEntryViewController.swift in Sources */,
 				200000000000000000000117 /* CreateSheetViewController.swift in Sources */,
 				200000000000000000000118 /* SettingsViewControllers.swift in Sources */,
 				200000000000000000000119 /* VoiceRoomViewController.swift in Sources */,
@@ -572,7 +572,7 @@
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Teikme/App/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.teikme.local;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -594,7 +594,7 @@
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Teikme/App/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.teikme.local;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

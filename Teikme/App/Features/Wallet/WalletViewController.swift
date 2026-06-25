@@ -139,6 +139,6 @@ final class WalletViewController: BaseViewController {
 
     @objc private func recharge(_ sender: UIButton) {
         AppState.shared.walletBalance += sender.tag
-        presentInfo(title: "Credits Updated", message: "Experience credits were added for local app features. No purchase was made.")
+        presentInfo(title: "Credits Updated", copy: "Experience credits were added for local app features. No purchase was made.")
     }
 }

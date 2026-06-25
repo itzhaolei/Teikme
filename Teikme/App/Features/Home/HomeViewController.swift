@@ -14,7 +14,7 @@ final class HomeViewController: BaseViewController {
     private func build() {
         addTopNavigationBar(
             rightImage: UIImage(named: "home_nav_action_icon"),
-            onRightTap: { [weak self] in self?.openMessages() }
+            onRightTap: { [weak self] in self?.openInbox() }
         )
         view.addSubview(scroll)
         scroll.addSubview(content)
@@ -180,7 +180,7 @@ final class HomeViewController: BaseViewController {
             ("bike_detail", "Interior", "Every detail is tuned for the rider.", 54)
         ]
         let category = categories[index]
-        let card = postCard(imageName: category.0, author: category.1, caption: category.2, likes: category.3)
+        let card = entryCard(imageName: category.0, author: category.1, caption: category.2, acclaimCount: category.3)
         categoryContent.addSubview(card)
         card.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
@@ -192,17 +192,17 @@ final class HomeViewController: BaseViewController {
         categoryCard = card
     }
 
-    private func postCard(imageName: String, author: String, caption: String, likes: Int) -> UIView {
-        FeedPostCardView(imageName: imageName, author: author, caption: caption, likes: likes) { [weak self] in
-            self?.openPostDetail()
+    private func entryCard(imageName: String, author: String, caption: String, acclaimCount: Int) -> UIView {
+        FeedEntryCardView(imageName: imageName, author: author, caption: caption, acclaimCount: acclaimCount) { [weak self] in
+            self?.openEntryDetail()
         }
     }
 
-    private func blockedContentCard(message: String) -> UIView {
+    private func restrictedContentCard(copy: String) -> UIView {
         let card = UIView()
         card.backgroundColor = .black
         card.layer.cornerRadius = 4
-        let label = bodyLabel(message, size: 15, color: .white, lines: 0)
+        let label = bodyLabel(copy, size: 15, color: .white, lines: 0)
         label.textAlignment = .center
         card.addSubview(label)
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -216,8 +216,8 @@ final class HomeViewController: BaseViewController {
 
     @objc private func openAI() { UIApplication.shared.topNavigationController?.pushViewController(AIIntroViewController(), animated: true) }
     @objc private func openVoiceRoom() { UIApplication.shared.topNavigationController?.pushViewController(VoiceRoomViewController(), animated: true) }
-    private func openMessages() { UIApplication.shared.topNavigationController?.pushViewController(MessagesViewController(), animated: true) }
-    @objc private func openPostDetail() { UIApplication.shared.topNavigationController?.pushViewController(PostDetailViewController(), animated: true) }
+    private func openInbox() { UIApplication.shared.topNavigationController?.pushViewController(InboxViewController(), animated: true) }
+    @objc private func openEntryDetail() { UIApplication.shared.topNavigationController?.pushViewController(EntryDetailViewController(), animated: true) }
 }
 
 private final class CategorySelectorView: UIView {

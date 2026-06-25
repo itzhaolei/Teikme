@@ -51,7 +51,7 @@ final class VoiceRoomViewController: BaseViewController {
 
     @objc private func toggle() {
         recording.toggle()
-        presentInfo(title: recording ? "Joined Room" : "Room Muted", message: "RideChat is showing a local room preview. No microphone audio is captured.")
+        presentInfo(title: recording ? "Joined Room" : "Room Muted", copy: "RideChat is showing a local room preview. No microphone audio is captured.")
     }
 
     @objc private func openMore() {
@@ -89,16 +89,16 @@ extension VoiceRoomViewController: UITableViewDataSource, UITableViewDelegate {
 final class VoiceRoomDetailViewController: BaseViewController {
     override var showsCustomBackButton: Bool { false }
 
-    private let messageScrollView = UIScrollView()
-    private let messageContentView = UIView()
-    private let messageStack = UIStackView()
+    private let lineScrollView = UIScrollView()
+    private let lineContentView = UIView()
+    private let lineStack = UIStackView()
     private let inputBar = VoiceRoomInputBar()
     private let recordingIndicator = VoiceRoomRecordingIndicatorView()
     private var inputBarBottomConstraint: NSLayoutConstraint?
 
-    private let messages: [VoiceRoomMessage] = [
+    private let lines: [VoiceRoomLine] = [
         .voice(name: "Yokura", avatarName: "trends_cell_main_image", duration: "12'", width: 139),
-        .text(name: "Kolly", avatarName: "blocklist_avatar", text: "Thinking about swapping out my stock exhaust for something louder.", width: 336),
+        .text(name: "Kolly", avatarName: "restricted_roster_avatar", text: "Thinking about swapping out my stock exhaust for something louder.", width: 336),
         .voice(name: "Yokura", avatarName: "trends_cell_main_image", duration: "12'", width: 139),
         .text(name: "Lucas", avatarName: "room_riders_background", text: "Definitely go for a titanium exhaust. Lightweight and sounds amazing!", width: 347)
     ]
@@ -133,13 +133,13 @@ final class VoiceRoomDetailViewController: BaseViewController {
         )
 
         let participants = VoiceRoomParticipantsView()
-        messageScrollView.showsVerticalScrollIndicator = false
-        messageScrollView.alwaysBounceVertical = true
+        lineScrollView.showsVerticalScrollIndicator = false
+        lineScrollView.alwaysBounceVertical = true
 
-        messageStack.axis = .vertical
-        messageStack.alignment = .leading
-        messageStack.spacing = 12
-        messages.forEach { messageStack.addArrangedSubview(VoiceRoomMessageBubbleView(message: $0)) }
+        lineStack.axis = .vertical
+        lineStack.alignment = .leading
+        lineStack.spacing = 12
+        lines.forEach { lineStack.addArrangedSubview(VoiceRoomLineBubbleView(line: $0)) }
 
         inputBar.onSend = { [weak self] in
             self?.view.endEditing(true)
@@ -153,15 +153,15 @@ final class VoiceRoomDetailViewController: BaseViewController {
         dismissKeyboardTap.delegate = self
         view.addGestureRecognizer(dismissKeyboardTap)
 
-        messageScrollView.addSubview(messageContentView)
-        messageContentView.addSubview(messageStack)
+        lineScrollView.addSubview(lineContentView)
+        lineContentView.addSubview(lineStack)
 
-        [participants, messageScrollView, inputBar, recordingIndicator].forEach {
+        [participants, lineScrollView, inputBar, recordingIndicator].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
-        messageContentView.translatesAutoresizingMaskIntoConstraints = false
-        messageStack.translatesAutoresizingMaskIntoConstraints = false
+        lineContentView.translatesAutoresizingMaskIntoConstraints = false
+        lineStack.translatesAutoresizingMaskIntoConstraints = false
 
         inputBarBottomConstraint = inputBar.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -(view.safeAreaInsets.bottom + 20))
 
@@ -183,22 +183,22 @@ final class VoiceRoomDetailViewController: BaseViewController {
             participants.centerYAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: -22),
             participants.heightAnchor.constraint(equalToConstant: 40),
 
-            messageScrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            messageScrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            messageScrollView.topAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: 64),
-            messageScrollView.bottomAnchor.constraint(equalTo: inputBar.topAnchor, constant: -32),
+            lineScrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            lineScrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            lineScrollView.topAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: 64),
+            lineScrollView.bottomAnchor.constraint(equalTo: inputBar.topAnchor, constant: -32),
 
-            messageContentView.leadingAnchor.constraint(equalTo: messageScrollView.contentLayoutGuide.leadingAnchor),
-            messageContentView.trailingAnchor.constraint(equalTo: messageScrollView.contentLayoutGuide.trailingAnchor),
-            messageContentView.topAnchor.constraint(equalTo: messageScrollView.contentLayoutGuide.topAnchor),
-            messageContentView.bottomAnchor.constraint(equalTo: messageScrollView.contentLayoutGuide.bottomAnchor),
-            messageContentView.widthAnchor.constraint(equalTo: messageScrollView.frameLayoutGuide.widthAnchor),
-            messageContentView.heightAnchor.constraint(greaterThanOrEqualTo: messageScrollView.frameLayoutGuide.heightAnchor),
+            lineContentView.leadingAnchor.constraint(equalTo: lineScrollView.contentLayoutGuide.leadingAnchor),
+            lineContentView.trailingAnchor.constraint(equalTo: lineScrollView.contentLayoutGuide.trailingAnchor),
+            lineContentView.topAnchor.constraint(equalTo: lineScrollView.contentLayoutGuide.topAnchor),
+            lineContentView.bottomAnchor.constraint(equalTo: lineScrollView.contentLayoutGuide.bottomAnchor),
+            lineContentView.widthAnchor.constraint(equalTo: lineScrollView.frameLayoutGuide.widthAnchor),
+            lineContentView.heightAnchor.constraint(greaterThanOrEqualTo: lineScrollView.frameLayoutGuide.heightAnchor),
 
-            messageStack.leadingAnchor.constraint(equalTo: messageContentView.leadingAnchor, constant: 20),
-            messageStack.trailingAnchor.constraint(lessThanOrEqualTo: messageContentView.trailingAnchor, constant: -20),
-            messageStack.topAnchor.constraint(greaterThanOrEqualTo: messageContentView.topAnchor),
-            messageStack.bottomAnchor.constraint(equalTo: messageContentView.bottomAnchor),
+            lineStack.leadingAnchor.constraint(equalTo: lineContentView.leadingAnchor, constant: 20),
+            lineStack.trailingAnchor.constraint(lessThanOrEqualTo: lineContentView.trailingAnchor, constant: -20),
+            lineStack.topAnchor.constraint(greaterThanOrEqualTo: lineContentView.topAnchor),
+            lineStack.bottomAnchor.constraint(equalTo: lineContentView.bottomAnchor),
 
             inputBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             inputBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
@@ -216,7 +216,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        scrollMessagesToBottom()
+        scrollLinesToBottom()
     }
 
     override func viewSafeAreaInsetsDidChange() {
@@ -237,12 +237,12 @@ final class VoiceRoomDetailViewController: BaseViewController {
         present(sheet, animated: true)
     }
 
-    private func scrollMessagesToBottom() {
+    private func scrollLinesToBottom() {
         let bottomOffset = max(
-            -messageScrollView.adjustedContentInset.top,
-            messageScrollView.contentSize.height - messageScrollView.bounds.height + messageScrollView.adjustedContentInset.bottom
+            -lineScrollView.adjustedContentInset.top,
+            lineScrollView.contentSize.height - lineScrollView.bounds.height + lineScrollView.adjustedContentInset.bottom
         )
-        messageScrollView.setContentOffset(CGPoint(x: 0, y: bottomOffset), animated: false)
+        lineScrollView.setContentOffset(CGPoint(x: 0, y: bottomOffset), animated: false)
     }
 
     private func observeKeyboard() {
@@ -280,7 +280,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
         let options = UIView.AnimationOptions(rawValue: curveRaw << 16)
         UIView.animate(withDuration: duration, delay: 0, options: options) {
             self.view.layoutIfNeeded()
-            self.scrollMessagesToBottom()
+            self.scrollLinesToBottom()
         }
     }
 
@@ -296,7 +296,7 @@ extension VoiceRoomDetailViewController: UIGestureRecognizerDelegate {
     }
 }
 
-private enum VoiceRoomMessage {
+private enum VoiceRoomLine {
     case voice(name: String, avatarName: String, duration: String, width: CGFloat)
     case text(name: String, avatarName: String, text: String, width: CGFloat)
 
@@ -330,7 +330,7 @@ private final class VoiceRoomParticipantsView: UIView {
         layer.cornerRadius = 4
 
         let first = avatar("nolly_avatar")
-        let second = avatar("blocklist_avatar")
+        let second = avatar("restricted_roster_avatar")
         let third = avatar("room_riders_background")
         let count = UILabel()
         count.text = "+12"
@@ -376,19 +376,19 @@ private final class VoiceRoomParticipantsView: UIView {
     }
 }
 
-private final class VoiceRoomMessageBubbleView: UIView {
-    init(message: VoiceRoomMessage) {
+private final class VoiceRoomLineBubbleView: UIView {
+    init(line: VoiceRoomLine) {
         super.init(frame: .zero)
         backgroundColor = .black
         layer.cornerRadius = 4
 
-        let avatar = UIImageView(image: UIImage(named: message.avatarName))
+        let avatar = UIImageView(image: UIImage(named: line.avatarName))
         avatar.contentMode = .scaleAspectFill
         avatar.layer.cornerRadius = 20
         avatar.clipsToBounds = true
 
         let nameLabel = UILabel()
-        nameLabel.text = message.name
+        nameLabel.text = line.name
         nameLabel.textColor = .white
         nameLabel.font = Theme.bodyFont(17)
 
@@ -406,13 +406,13 @@ private final class VoiceRoomMessageBubbleView: UIView {
             nameLabel.topAnchor.constraint(equalTo: topAnchor, constant: 18)
         ]
 
-        switch message {
+        switch line {
         case .voice(_, _, let duration, _):
             let voice = VoiceRoomAudioPill(duration: duration)
             addSubview(voice)
             voice.translatesAutoresizingMaskIntoConstraints = false
             constraints += [
-                widthAnchor.constraint(equalToConstant: message.bubbleWidth),
+                widthAnchor.constraint(equalToConstant: line.bubbleWidth),
                 voice.leadingAnchor.constraint(equalTo: nameLabel.leadingAnchor),
                 voice.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 6),
                 voice.widthAnchor.constraint(equalToConstant: 66),
@@ -429,7 +429,7 @@ private final class VoiceRoomMessageBubbleView: UIView {
             addSubview(textLabel)
             textLabel.translatesAutoresizingMaskIntoConstraints = false
             constraints += [
-                widthAnchor.constraint(equalToConstant: message.bubbleWidth),
+                widthAnchor.constraint(equalToConstant: line.bubbleWidth),
                 textLabel.leadingAnchor.constraint(equalTo: nameLabel.leadingAnchor),
                 textLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
                 textLabel.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 6),

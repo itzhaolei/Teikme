@@ -49,16 +49,16 @@ class BasicListViewController: BaseViewController {
     }
 }
 
-class UserActionListViewController: BaseViewController {
+class MemberActionListViewController: BaseViewController {
     private let screenTitle: String
-    private let users: [String]
+    private let members: [String]
     private let actionTitle: String
     private let stack = UIStackView()
     override var showsCustomBackButton: Bool { false }
 
-    init(title: String, users: [String], actionTitle: String) {
+    init(title: String, members: [String], actionTitle: String) {
         screenTitle = title
-        self.users = users
+        self.members = members
         self.actionTitle = actionTitle
         super.init(nibName: nil, bundle: nil)
         modalPresentationStyle = .pageSheet
@@ -84,8 +84,8 @@ class UserActionListViewController: BaseViewController {
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
             stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 126)
         ])
-        users.forEach { user in
-            let cell = UserActionListCell(name: user, actionTitle: actionTitle)
+        members.forEach { member in
+            let cell = MemberActionListCell(name: member, actionTitle: actionTitle)
             stack.addArrangedSubview(cell)
             cell.heightAnchor.constraint(equalToConstant: 64).isActive = true
         }
