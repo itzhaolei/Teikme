@@ -482,7 +482,7 @@ final class EditProfileViewController: BaseViewController, UIImagePickerControll
             self?.presentPicker(sourceType: .camera)
         })
         sheet.addAction(UIAlertAction(title: "取消", style: .cancel))
-        if let popover = sheet.popoverPresentationController {
+        if traitCollection.userInterfaceIdiom == .pad, let popover = sheet.popoverPresentationController {
             popover.sourceView = view
             popover.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY, width: 0, height: 0)
             popover.permittedArrowDirections = []
