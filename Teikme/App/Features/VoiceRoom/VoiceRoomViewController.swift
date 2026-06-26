@@ -1,3 +1,4 @@
+@preconcurrency import AVFoundation
 import UIKit
 
 final class VoiceRoomViewController: BaseViewController {
@@ -111,6 +112,11 @@ final class VoiceRoomDetailViewController: BaseViewController {
     private let recordingIndicator = VoiceRoomRecordingIndicatorView()
     private var inputBarBottomConstraint: NSLayoutConstraint?
     private var lines: [VoiceRoomLine] = []
+    private var audioRecorder: AVAudioRecorder?
+    private var audioRecorderURL: URL?
+    private var audioPlayer: AVAudioPlayer?
+    private var playingDialogToken: String?
+    private var wantsVoiceCapture = false
 
     init(roomToken: String? = nil) {
         contextToken = roomToken
@@ -172,10 +178,17 @@ final class VoiceRoomDetailViewController: BaseViewController {
             self?.view.endEditing(true)
         }
         inputBar.onRecordingStateChange = { [weak self] isRecording in
-            self?.recordingIndicator.setRecording(isRecording)
+            if isRecording {
+                self?.beginVoiceCapture()
+            } else if self?.audioRecorder == nil {
+                self?.recordingIndicator.setRecording(false)
+            }
         }
         inputBar.onVoiceFinished = { [weak self] in
-            self?.addVoiceLine()
+            self?.finishVoiceCapture()
+        }
+        inputBar.onVoiceCancelled = { [weak self] in
+            self?.cancelVoiceCapture()
         }
 
         let dismissKeyboardTap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
@@ -259,6 +272,8 @@ final class VoiceRoomDetailViewController: BaseViewController {
     }
 
     deinit {
+        audioRecorder?.stop()
+        audioPlayer?.stop()
         NotificationCenter.default.removeObserver(self)
     }
 
@@ -288,14 +303,18 @@ final class VoiceRoomDetailViewController: BaseViewController {
         lines = AppState.shared.riderRoomDialogs(roomToken: contextToken).map { dialog in
             if dialog.lineKind == "voice" {
                 return .voice(
+                    dialogToken: dialog.dialogToken,
                     name: dialog.displayAlias,
                     avatarName: dialog.avatarAsset,
                     duration: dialog.durationText ?? "12'",
+                    audioResource: dialog.audioResource,
+                    isPlaying: dialog.dialogToken == playingDialogToken,
                     isMine: dialog.accountToken == activeToken
                 )
             }
 
             return .text(
+                dialogToken: dialog.dialogToken,
                 name: dialog.displayAlias,
                 avatarName: dialog.avatarAsset,
                 text: dialog.bodyText,
@@ -310,7 +329,11 @@ final class VoiceRoomDetailViewController: BaseViewController {
             lineStack.removeArrangedSubview($0)
             $0.removeFromSuperview()
         }
-        lines.forEach { lineStack.addArrangedSubview(VoiceRoomLineBubbleView(line: $0)) }
+        lines.forEach { line in
+            lineStack.addArrangedSubview(VoiceRoomLineBubbleView(line: line) { [weak self] tappedLine in
+                self?.playVoiceLine(tappedLine)
+            })
+        }
         view.setNeedsLayout()
         view.layoutIfNeeded()
         scrollLinesToBottom()
@@ -323,10 +346,135 @@ final class VoiceRoomDetailViewController: BaseViewController {
         }
     }
 
-    private func addVoiceLine() {
+    private func addVoiceLine(durationText: String, audioResource: String?) {
         guard let contextToken else { return }
-        if AppState.shared.addRiderRoomVoiceDialog(roomToken: contextToken, durationText: "12'") {
+        if AppState.shared.addRiderRoomVoiceDialog(roomToken: contextToken, durationText: durationText, audioResource: audioResource) {
             reloadRoomLines()
+        }
+    }
+
+    private func beginVoiceCapture() {
+        wantsVoiceCapture = true
+        let session = AVAudioSession.sharedInstance()
+        switch session.recordPermission {
+        case .granted:
+            startVoiceCapture()
+        case .denied:
+            recordingIndicator.setRecording(false)
+            presentInfo(title: "", copy: "Microphone access is required to record audio.")
+        case .undetermined:
+            session.requestRecordPermission { [weak self] allowed in
+                DispatchQueue.main.async {
+                    if allowed, self?.wantsVoiceCapture == true {
+                        self?.startVoiceCapture()
+                    } else {
+                        self?.recordingIndicator.setRecording(false)
+                        if !allowed {
+                            self?.presentInfo(title: "", copy: "Microphone access is required to record audio.")
+                        }
+                    }
+                }
+            }
+        @unknown default:
+            recordingIndicator.setRecording(false)
+        }
+    }
+
+    private func startVoiceCapture() {
+        guard wantsVoiceCapture, audioRecorder == nil else { return }
+
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+            try session.setActive(true)
+
+            let url = try VoiceRoomAudioStore.makeAudioURL()
+            let settings: [String: Any] = [
+                AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
+                AVSampleRateKey: 44_100,
+                AVNumberOfChannelsKey: 1,
+                AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
+            ]
+            let recorder = try AVAudioRecorder(url: url, settings: settings)
+            recorder.delegate = self
+            recorder.prepareToRecord()
+            recorder.record()
+            audioRecorder = recorder
+            audioRecorderURL = url
+            recordingIndicator.setRecording(true)
+        } catch {
+            audioRecorder = nil
+            audioRecorderURL = nil
+            recordingIndicator.setRecording(false)
+            presentInfo(title: "", copy: "Unable to start recording.")
+        }
+    }
+
+    private func finishVoiceCapture() {
+        wantsVoiceCapture = false
+        guard let recorder = audioRecorder, let url = audioRecorderURL else {
+            recordingIndicator.setRecording(false)
+            return
+        }
+
+        let duration = max(1, Int(ceil(recorder.currentTime)))
+        recorder.stop()
+        audioRecorder = nil
+        audioRecorderURL = nil
+        recordingIndicator.setRecording(false)
+
+        guard FileManager.default.fileExists(atPath: url.path),
+              let resource = VoiceRoomAudioStore.reference(for: url)
+        else {
+            presentInfo(title: "", copy: "Unable to save recording.")
+            return
+        }
+
+        addVoiceLine(durationText: "\(duration)'", audioResource: resource)
+    }
+
+    private func cancelVoiceCapture() {
+        wantsVoiceCapture = false
+        audioRecorder?.stop()
+        audioRecorder = nil
+        recordingIndicator.setRecording(false)
+        if let audioRecorderURL {
+            try? FileManager.default.removeItem(at: audioRecorderURL)
+        }
+        audioRecorderURL = nil
+    }
+
+    private func playVoiceLine(_ line: VoiceRoomLine) {
+        guard case .voice(let dialogToken, _, _, _, let audioResource, _, _) = line,
+              let audioResource,
+              let url = VoiceRoomAudioStore.url(for: audioResource)
+        else { return }
+
+        if playingDialogToken == dialogToken {
+            audioPlayer?.stop()
+            audioPlayer = nil
+            playingDialogToken = nil
+            reloadRoomLines()
+            return
+        }
+
+        do {
+            audioPlayer?.stop()
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+            try session.setActive(true)
+            let player = try AVAudioPlayer(contentsOf: url)
+            player.delegate = self
+            player.prepareToPlay()
+            audioPlayer = player
+            playingDialogToken = dialogToken
+            reloadRoomLines()
+            player.play()
+        } catch {
+            playingDialogToken = nil
+            audioPlayer = nil
+            reloadRoomLines()
+            presentInfo(title: "", copy: "Unable to play recording.")
         }
     }
 
@@ -395,28 +543,58 @@ extension VoiceRoomDetailViewController: UIGestureRecognizerDelegate {
     }
 }
 
+extension VoiceRoomDetailViewController: @preconcurrency AVAudioRecorderDelegate, @preconcurrency AVAudioPlayerDelegate {
+    func audioRecorderEncodeErrorDidOccur(_ recorder: AVAudioRecorder, error: Error?) {
+        audioRecorder = nil
+        audioRecorderURL = nil
+        recordingIndicator.setRecording(false)
+        presentInfo(title: "", copy: "Unable to save recording.")
+    }
+
+    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        playingDialogToken = nil
+        audioPlayer = nil
+        reloadRoomLines()
+    }
+
+    func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        playingDialogToken = nil
+        audioPlayer = nil
+        reloadRoomLines()
+    }
+}
+
 private enum VoiceRoomLine {
-    case voice(name: String, avatarName: String?, duration: String, isMine: Bool)
-    case text(name: String, avatarName: String?, text: String, isMine: Bool)
+    case voice(dialogToken: String, name: String, avatarName: String?, duration: String, audioResource: String?, isPlaying: Bool, isMine: Bool)
+    case text(dialogToken: String, name: String, avatarName: String?, text: String, isMine: Bool)
 
     var name: String {
         switch self {
-        case .voice(let name, _, _, _), .text(let name, _, _, _):
+        case .voice(_, let name, _, _, _, _, _), .text(_, let name, _, _, _):
             return name
         }
     }
 
     var avatarName: String? {
         switch self {
-        case .voice(_, let avatarName, _, _), .text(_, let avatarName, _, _):
+        case .voice(_, _, let avatarName, _, _, _, _), .text(_, _, let avatarName, _, _):
             return avatarName
         }
     }
 
     var isMine: Bool {
         switch self {
-        case .voice(_, _, _, let isMine), .text(_, _, _, let isMine):
+        case .voice(_, _, _, _, _, _, let isMine), .text(_, _, _, _, let isMine):
             return isMine
+        }
+    }
+
+    var isPlaying: Bool {
+        switch self {
+        case .voice(_, _, _, _, _, let isPlaying, _):
+            return isPlaying
+        case .text:
+            return false
         }
     }
 
@@ -492,7 +670,7 @@ private final class VoiceRoomParticipantsView: UIView {
 }
 
 private final class VoiceRoomLineBubbleView: UIView {
-    init(line: VoiceRoomLine) {
+    init(line: VoiceRoomLine, onVoiceTap: @escaping (VoiceRoomLine) -> Void) {
         super.init(frame: .zero)
         backgroundColor = .clear
 
@@ -528,8 +706,10 @@ private final class VoiceRoomLineBubbleView: UIView {
         ]
 
         switch line {
-        case .voice(_, _, let duration, _):
-            let voice = VoiceRoomAudioPill(duration: duration)
+        case .voice(_, _, _, let duration, _, let isPlaying, _):
+            let voice = VoiceRoomAudioPill(duration: duration, isPlaying: isPlaying) {
+                onVoiceTap(line)
+            }
             bubble.addSubview(voice)
             voice.translatesAutoresizingMaskIntoConstraints = false
             constraints += [
@@ -545,7 +725,7 @@ private final class VoiceRoomLineBubbleView: UIView {
             } else {
                 constraints.append(voice.trailingAnchor.constraint(lessThanOrEqualTo: bubble.trailingAnchor, constant: -16))
             }
-        case .text(_, _, let text, _):
+        case .text(_, _, _, let text, _):
             let textLabel = UILabel()
             textLabel.text = text
             textLabel.textColor = .white
@@ -602,21 +782,26 @@ private final class VoiceRoomLineBubbleView: UIView {
 }
 
 private final class VoiceRoomAudioPill: UIView {
-    init(duration: String) {
+    init(duration: String, isPlaying: Bool, onTap: @escaping () -> Void) {
         super.init(frame: .zero)
         backgroundColor = .white
         layer.cornerRadius = 12
+        isUserInteractionEnabled = true
 
         let bars = VoiceWaveBarsView()
+        bars.setPlaying(isPlaying)
         let label = UILabel()
         label.text = duration
         label.textColor = .black
         label.font = Theme.bodyFont(11)
+        let tap = UITapGestureRecognizer(target: self, action: #selector(tapped))
 
         [bars, label].forEach {
             addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
+        addGestureRecognizer(tap)
+        self.onTap = onTap
 
         NSLayoutConstraint.activate([
             bars.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
@@ -631,9 +816,17 @@ private final class VoiceRoomAudioPill: UIView {
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
+
+    private var onTap: (() -> Void)?
+
+    @objc private func tapped() {
+        onTap?()
+    }
 }
 
 private final class VoiceWaveBarsView: UIView {
+    private var bars: [UIView] = []
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         let heights: [CGFloat] = [5, 10, 14, 8, 12, 6]
@@ -654,7 +847,24 @@ private final class VoiceWaveBarsView: UIView {
             } else {
                 bar.leadingAnchor.constraint(equalTo: leadingAnchor).isActive = true
             }
+            bars.append(bar)
             previous = bar
+        }
+    }
+
+    func setPlaying(_ playing: Bool) {
+        bars.enumerated().forEach { index, bar in
+            bar.layer.removeAnimation(forKey: "roomAudioWave")
+            bar.backgroundColor = playing ? Theme.orange : .black
+            guard playing else { return }
+            let animation = CABasicAnimation(keyPath: "transform.scale.y")
+            animation.fromValue = 0.45
+            animation.toValue = 1.25
+            animation.duration = 0.28 + Double(index % 3) * 0.06
+            animation.autoreverses = true
+            animation.repeatCount = .infinity
+            animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            bar.layer.add(animation, forKey: "roomAudioWave")
         }
     }
 
@@ -663,10 +873,54 @@ private final class VoiceWaveBarsView: UIView {
     }
 }
 
+private enum VoiceRoomAudioStore {
+    private static let folderReference = "rider_media/room_audio"
+
+    static func makeAudioURL() throws -> URL {
+        let folder = try audioFolderURL()
+        return folder.appendingPathComponent("\(UUID().uuidString).m4a")
+    }
+
+    static func reference(for url: URL) -> String? {
+        guard url.path.contains("/\(folderReference)/") else { return nil }
+        return "\(folderReference)/\(url.lastPathComponent)"
+    }
+
+    static func url(for reference: String) -> URL? {
+        guard reference.hasPrefix("\(folderReference)/"),
+              let supportURL = try? FileManager.default.url(
+                for: .applicationSupportDirectory,
+                in: .userDomainMask,
+                appropriateFor: nil,
+                create: true
+              )
+        else { return nil }
+
+        return supportURL
+            .appendingPathComponent("Teikme", isDirectory: true)
+            .appendingPathComponent(reference)
+    }
+
+    private static func audioFolderURL() throws -> URL {
+        let supportURL = try FileManager.default.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        )
+        let folder = supportURL
+            .appendingPathComponent("Teikme", isDirectory: true)
+            .appendingPathComponent(folderReference, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+}
+
 private final class VoiceRoomInputBar: UIView {
     var onSend: ((String) -> Void)?
     var onRecordingStateChange: ((Bool) -> Void)?
     var onVoiceFinished: (() -> Void)?
+    var onVoiceCancelled: (() -> Void)?
 
     var recordingCenterXAnchor: NSLayoutXAxisAnchor { mic.centerXAnchor }
 
@@ -789,6 +1043,7 @@ private final class VoiceRoomInputBar: UIView {
             onVoiceFinished?()
         case .cancelled, .failed:
             onRecordingStateChange?(false)
+            onVoiceCancelled?()
         default:
             break
         }

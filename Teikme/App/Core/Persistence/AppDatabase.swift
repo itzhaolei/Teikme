@@ -69,6 +69,7 @@ struct RiderRoomDialogSnapshot {
     let lineKind: String
     let bodyText: String
     let durationText: String?
+    let audioResource: String?
     let createdAt: Date
 }
 
@@ -704,6 +705,7 @@ final class AppDatabase {
                 table.column("line_kind", .text).notNull()
                 table.column("body_text", .text).notNull().defaults(to: "")
                 table.column("duration_text", .text)
+                table.column("audio_resource", .text)
                 table.column("state", .text).notNull().defaults(to: "active")
                 table.column("created_at", .datetime).notNull()
                 table.column("updated_at", .datetime).notNull()
@@ -786,6 +788,15 @@ final class AppDatabase {
                         now
                     ]
                 )
+            }
+        }
+
+        migrator.registerMigration("add rider room dialog audio resource") { db in
+            let columns = Set(try String.fetchAll(db, sql: "SELECT name FROM pragma_table_info('rider_room_dialog')"))
+            if !columns.contains("audio_resource") {
+                try db.alter(table: "rider_room_dialog") { table in
+                    table.add(column: "audio_resource", .text)
+                }
             }
         }
 
@@ -1502,6 +1513,7 @@ final class AppDatabase {
                        d.line_kind,
                        d.body_text,
                        d.duration_text,
+                       d.audio_resource,
                        d.created_at
                 FROM rider_room_dialog d
                 JOIN rider_account a ON a.account_token = d.account_token
@@ -1522,6 +1534,7 @@ final class AppDatabase {
                     lineKind: row["line_kind"],
                     bodyText: row["body_text"],
                     durationText: row["duration_text"],
+                    audioResource: row["audio_resource"],
                     createdAt: createdAt
                 )
             }
@@ -1532,14 +1545,14 @@ final class AppDatabase {
     func addRiderRoomTextDialog(roomToken: String, bodyText: String) -> Bool {
         let trimmedText = bodyText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !roomToken.isEmpty, !trimmedText.isEmpty else { return false }
-        return addRiderRoomDialog(roomToken: roomToken, lineKind: "text", bodyText: trimmedText, durationText: nil)
+        return addRiderRoomDialog(roomToken: roomToken, lineKind: "text", bodyText: trimmedText, durationText: nil, audioResource: nil)
     }
 
     @discardableResult
-    func addRiderRoomVoiceDialog(roomToken: String, durationText: String) -> Bool {
+    func addRiderRoomVoiceDialog(roomToken: String, durationText: String, audioResource: String?) -> Bool {
         let trimmedDuration = durationText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !roomToken.isEmpty, !trimmedDuration.isEmpty else { return false }
-        return addRiderRoomDialog(roomToken: roomToken, lineKind: "voice", bodyText: "", durationText: trimmedDuration)
+        return addRiderRoomDialog(roomToken: roomToken, lineKind: "voice", bodyText: "", durationText: trimmedDuration, audioResource: audioResource)
     }
 
     @discardableResult
@@ -1547,7 +1560,8 @@ final class AppDatabase {
         roomToken: String,
         lineKind: String,
         bodyText: String,
-        durationText: String?
+        durationText: String?,
+        audioResource: String?
     ) -> Bool {
         do {
             return try writer.write { db in
@@ -1593,10 +1607,11 @@ final class AppDatabase {
                         line_kind,
                         body_text,
                         duration_text,
+                        audio_resource,
                         state,
                         created_at,
                         updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)
                     """,
                     arguments: [
                         UUID().uuidString,
@@ -1605,6 +1620,7 @@ final class AppDatabase {
                         lineKind,
                         bodyText,
                         durationText,
+                        audioResource,
                         now,
                         now
                     ]

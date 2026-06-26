@@ -110,8 +110,8 @@ final class AppState {
     }
 
     @discardableResult
-    func addRiderRoomVoiceDialog(roomToken: String, durationText: String) -> Bool {
-        let saved = AppDatabase.shared.addRiderRoomVoiceDialog(roomToken: roomToken, durationText: durationText)
+    func addRiderRoomVoiceDialog(roomToken: String, durationText: String, audioResource: String?) -> Bool {
+        let saved = AppDatabase.shared.addRiderRoomVoiceDialog(roomToken: roomToken, durationText: durationText, audioResource: audioResource)
         if saved {
             NotificationCenter.default.post(name: .riderRoomDialogsDidChange, object: roomToken)
             NotificationCenter.default.post(name: .riderRoomsDidChange, object: nil)
