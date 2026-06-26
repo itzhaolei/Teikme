@@ -6,11 +6,12 @@ final class VideoCallViewController: BaseViewController {
     private var dialogThread: RiderDialogThreadSnapshot?
     private let rearCameraView = UIView()
     private let frontCameraView = UIView()
-    private let rearSession = AVCaptureSession()
-    private let frontSession = AVCaptureSession()
+    private let multiCameraSession = AVCaptureMultiCamSession()
+    private let singleCameraSession = AVCaptureSession()
     private var rearPreviewLayer: AVCaptureVideoPreviewLayer?
     private var frontPreviewLayer: AVCaptureVideoPreviewLayer?
     private var didConfigureCameras = false
+    private var usesMultiCameraSession = false
     private let durationLabel = UILabel()
     private var callStartedAt: Date?
     private var callTimer: Timer?
@@ -144,76 +145,104 @@ final class VideoCallViewController: BaseViewController {
             return
         }
         didConfigureCameras = true
-        let rearConfigured = configureCameraSession(
-            rearSession,
-            position: .back,
-            targetView: rearCameraView,
-            previewLayerStore: { [weak self] in self?.rearPreviewLayer = $0 }
-        )
-        let frontConfigured = configureCameraSession(
-            frontSession,
-            position: .front,
-            targetView: frontCameraView,
-            previewLayerStore: { [weak self] in self?.frontPreviewLayer = $0 }
-        )
+        let configured = AVCaptureMultiCamSession.isMultiCamSupported
+            ? configureMultiCameraSession()
+            : configureSingleCameraSession()
 
-        if !rearConfigured, !frontConfigured {
+        if !configured.rear, !configured.front {
             presentInfo(title: "", copy: "No camera input is available.")
             return
         }
-        if !rearConfigured {
+        if !configured.rear {
             presentInfo(title: "", copy: "Rear camera is unavailable.")
-        } else if !frontConfigured {
+        } else if !configured.front {
             presentInfo(title: "", copy: "Front camera is unavailable.")
         }
         startCameraCapture()
     }
 
-    private func configureCameraSession(
-        _ session: AVCaptureSession,
+    private func configureMultiCameraSession() -> (rear: Bool, front: Bool) {
+        usesMultiCameraSession = true
+        multiCameraSession.beginConfiguration()
+        multiCameraSession.sessionPreset = .high
+        defer { multiCameraSession.commitConfiguration() }
+
+        let rearConfigured = configureCameraInput(
+            position: .back,
+            session: multiCameraSession,
+            targetView: rearCameraView,
+            previewLayerStore: { [weak self] in self?.rearPreviewLayer = $0 }
+        )
+        let frontConfigured = configureCameraInput(
+            position: .front,
+            session: multiCameraSession,
+            targetView: frontCameraView,
+            previewLayerStore: { [weak self] in self?.frontPreviewLayer = $0 }
+        )
+        return (rearConfigured, frontConfigured)
+    }
+
+    private func configureSingleCameraSession() -> (rear: Bool, front: Bool) {
+        usesMultiCameraSession = false
+        singleCameraSession.beginConfiguration()
+        singleCameraSession.sessionPreset = .high
+        defer { singleCameraSession.commitConfiguration() }
+
+        let rearConfigured = configureCameraInput(
+            position: .back,
+            session: singleCameraSession,
+            targetView: rearCameraView,
+            previewLayerStore: { [weak self] in self?.rearPreviewLayer = $0 }
+        )
+        return (rearConfigured, false)
+    }
+
+    private func configureCameraInput(
         position: AVCaptureDevice.Position,
+        session: AVCaptureSession,
         targetView: UIView,
         previewLayerStore: (AVCaptureVideoPreviewLayer) -> Void
     ) -> Bool {
-        session.beginConfiguration()
-        session.sessionPreset = .high
-        defer { session.commitConfiguration() }
-
         guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position),
               let input = try? AVCaptureDeviceInput(device: device),
               session.canAddInput(input) else {
             return false
         }
-        session.addInput(input)
+        session.addInputWithNoConnections(input)
 
-        let previewLayer = AVCaptureVideoPreviewLayer(session: session)
+        let previewLayer = AVCaptureVideoPreviewLayer(sessionWithNoConnection: session)
         previewLayer.videoGravity = .resizeAspectFill
         previewLayer.frame = targetView.bounds
         targetView.layer.insertSublayer(previewLayer, at: 0)
         previewLayerStore(previewLayer)
+
+        guard let videoPort = input.ports.first(where: { $0.mediaType == .video }) else {
+            previewLayer.removeFromSuperlayer()
+            return false
+        }
+        let connection = AVCaptureConnection(inputPort: videoPort, videoPreviewLayer: previewLayer)
+        guard session.canAddConnection(connection) else {
+            previewLayer.removeFromSuperlayer()
+            return false
+        }
+        session.addConnection(connection)
         return true
     }
 
     private func startCameraCapture() {
-        DispatchQueue.global(qos: .userInitiated).async { [rearSession, frontSession] in
-            if !rearSession.isRunning {
-                rearSession.startRunning()
-            }
-            if !frontSession.isRunning {
-                frontSession.startRunning()
+        let session = usesMultiCameraSession ? multiCameraSession : singleCameraSession
+        DispatchQueue.global(qos: .userInitiated).async {
+            if !session.isRunning {
+                session.startRunning()
             }
         }
     }
 
     private func stopCameraCapture() {
-        let rearSession = rearSession
-        let frontSession = frontSession
+        let session = usesMultiCameraSession ? multiCameraSession : singleCameraSession
         DispatchQueue.global(qos: .userInitiated).async {
-            if rearSession.isRunning {
-                rearSession.stopRunning()
-            }
-            if frontSession.isRunning {
-                frontSession.stopRunning()
+            if session.isRunning {
+                session.stopRunning()
             }
         }
     }
