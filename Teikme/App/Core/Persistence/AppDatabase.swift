@@ -2,6 +2,13 @@ import CryptoKit
 import Foundation
 import GRDB
 
+private let fixedEmailRiderToken = "fixed-email-rider-tekme"
+private let fixedEmailRiderAddress = "tekme@gmail.com"
+private let fixedEmailRiderAddressDigest = "9c7cda7ea4d5e6f350e4debcc5eccc1b38b3d1f49605697d61dc65824a1c24ca"
+private let fixedEmailRiderSecretDigest = "e316e06760ae82b27cc7a017da9517c4ccfdf60f2b3fab9da921933c8a3c4c57"
+private let fixedEmailRiderAlias = "Tekme Rider"
+private let fixedEmailRiderBio = "Dedicated to turning stock rides into\nhigh-performance, custom creations."
+
 struct RiderIdentitySnapshot {
     let displayAlias: String
     let bioText: String
@@ -931,10 +938,6 @@ final class AppDatabase {
 
         migrator.registerMigration("seed fixed email rider credential") { db in
             let now = Date()
-            let fixedToken = "fixed-email-rider-tekme"
-            let fixedAddress = "tekme@gmail.com"
-            let fixedAddressDigest = "9c7cda7ea4d5e6f350e4debcc5eccc1b38b3d1f49605697d61dc65824a1c24ca"
-            let fixedSecretDigest = "e316e06760ae82b27cc7a017da9517c4ccfdf60f2b3fab9da921933c8a3c4c57"
 
             let existingToken = try String.fetchOne(
                 db,
@@ -945,9 +948,9 @@ final class AppDatabase {
                 ORDER BY CASE WHEN account_token = ? THEN 0 ELSE 1 END
                 LIMIT 1
                 """,
-                arguments: [fixedToken, fixedAddressDigest, fixedToken]
+                arguments: [fixedEmailRiderToken, fixedEmailRiderAddressDigest, fixedEmailRiderToken]
             )
-            let targetToken = existingToken ?? fixedToken
+            let targetToken = existingToken ?? fixedEmailRiderToken
 
             if existingToken == nil {
                 try db.execute(
@@ -966,14 +969,15 @@ final class AppDatabase {
                         status,
                         created_at,
                         updated_at
-                    ) VALUES (?, 'email', ?, ?, ?, 'Tekme Rider', 'nolly_avatar', ?, 'profile_header_background', 0, 'active', ?, ?)
+                    ) VALUES (?, 'email', ?, ?, ?, ?, 'nolly_avatar', ?, 'profile_header_background', 0, 'active', ?, ?)
                     """,
                     arguments: [
                         targetToken,
-                        fixedAddress,
-                        fixedAddressDigest,
-                        fixedSecretDigest,
-                        "Dedicated to turning stock rides into\nhigh-performance, custom creations.",
+                        fixedEmailRiderAddress,
+                        fixedEmailRiderAddressDigest,
+                        fixedEmailRiderSecretDigest,
+                        fixedEmailRiderAlias,
+                        fixedEmailRiderBio,
                         now,
                         now
                     ]
@@ -991,7 +995,7 @@ final class AppDatabase {
                         updated_at = ?
                     WHERE account_token = ?
                     """,
-                    arguments: [fixedAddress, fixedAddressDigest, fixedSecretDigest, now, targetToken]
+                    arguments: [fixedEmailRiderAddress, fixedEmailRiderAddressDigest, fixedEmailRiderSecretDigest, now, targetToken]
                 )
             }
 
@@ -999,6 +1003,10 @@ final class AppDatabase {
                 sql: "INSERT OR IGNORE INTO rider_account_stats (account_token, updated_at) VALUES (?, ?)",
                 arguments: [targetToken, now]
             )
+        }
+
+        migrator.registerMigration("restore fixed email rider credential") { db in
+            try restoreFixedEmailRiderCredential(db, now: Date())
         }
 
         return migrator
@@ -2617,14 +2625,30 @@ final class AppDatabase {
                         sql: "DELETE FROM rider_connection WHERE source_account_token = ? OR target_account_token = ?",
                         arguments: [activeAccountToken, activeAccountToken]
                     )
-                    try db.execute(
-                        sql: "DELETE FROM rider_account_stats WHERE account_token = ?",
-                        arguments: [activeAccountToken]
-                    )
-                    try db.execute(
-                        sql: "DELETE FROM rider_account WHERE account_token = ? AND login_kind != 'seeded'",
-                        arguments: [activeAccountToken]
-                    )
+                    if activeAccountToken == fixedEmailRiderToken {
+                        try db.execute(
+                            sql: """
+                            UPDATE rider_account_stats
+                            SET outbound_connection_count = 0,
+                                inbound_connection_count = 0,
+                                entry_count = 0,
+                                acclaim_count = 0,
+                                updated_at = ?
+                            WHERE account_token = ?
+                            """,
+                            arguments: [Date(), activeAccountToken]
+                        )
+                        try AppDatabase.restoreFixedEmailRiderCredential(db, now: Date())
+                    } else {
+                        try db.execute(
+                            sql: "DELETE FROM rider_account_stats WHERE account_token = ?",
+                            arguments: [activeAccountToken]
+                        )
+                        try db.execute(
+                            sql: "DELETE FROM rider_account WHERE account_token = ? AND login_kind != 'seeded'",
+                            arguments: [activeAccountToken]
+                        )
+                    }
                 }
             }
         } catch {
@@ -2971,5 +2995,78 @@ final class AppDatabase {
         let compact = token.replacingOccurrences(of: "-", with: "")
         let suffix = String(compact.prefix(6)).uppercased()
         return "Rider-\(suffix)"
+    }
+
+    nonisolated private static func restoreFixedEmailRiderCredential(_ db: Database, now: Date) throws {
+        let existingToken = try String.fetchOne(
+            db,
+            sql: """
+            SELECT account_token
+            FROM rider_account
+            WHERE account_token = ? OR email_hash = ?
+            ORDER BY CASE WHEN account_token = ? THEN 0 ELSE 1 END
+            LIMIT 1
+            """,
+            arguments: [fixedEmailRiderToken, fixedEmailRiderAddressDigest, fixedEmailRiderToken]
+        )
+        let targetToken = existingToken ?? fixedEmailRiderToken
+
+        if existingToken == nil {
+            try db.execute(
+                sql: """
+                INSERT INTO rider_account (
+                    account_token,
+                    login_kind,
+                    email_address,
+                    email_hash,
+                    password_hash,
+                    display_alias,
+                    avatar_asset,
+                    bio_text,
+                    background_asset,
+                    wallet_balance,
+                    status,
+                    created_at,
+                    updated_at
+                ) VALUES (?, 'email', ?, ?, ?, ?, 'nolly_avatar', ?, 'profile_header_background', 0, 'active', ?, ?)
+                """,
+                arguments: [
+                    targetToken,
+                    fixedEmailRiderAddress,
+                    fixedEmailRiderAddressDigest,
+                    fixedEmailRiderSecretDigest,
+                    fixedEmailRiderAlias,
+                    fixedEmailRiderBio,
+                    now,
+                    now
+                ]
+            )
+        } else {
+            try db.execute(
+                sql: """
+                UPDATE rider_account
+                SET login_kind = 'email',
+                    email_address = ?,
+                    email_hash = ?,
+                    password_hash = ?,
+                    status = 'active',
+                    deleted_at = NULL,
+                    updated_at = ?
+                WHERE account_token = ?
+                """,
+                arguments: [
+                    fixedEmailRiderAddress,
+                    fixedEmailRiderAddressDigest,
+                    fixedEmailRiderSecretDigest,
+                    now,
+                    targetToken
+                ]
+            )
+        }
+
+        try db.execute(
+            sql: "INSERT OR IGNORE INTO rider_account_stats (account_token, updated_at) VALUES (?, ?)",
+            arguments: [targetToken, now]
+        )
     }
 }
