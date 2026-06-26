@@ -7,7 +7,9 @@ final class VideoCallViewController: BaseViewController {
     private let rearCameraView = UIView()
     private let frontCameraView = UIView()
     private let cameraSession = AVCaptureSession()
+    private let frontCameraSession = AVCaptureSession()
     private var rearPreviewLayer: AVCaptureVideoPreviewLayer?
+    private var frontPreviewLayer: AVCaptureVideoPreviewLayer?
     private var didConfigureCameras = false
     private var didRequestCameraAccess = false
     private let durationLabel = UILabel()
@@ -92,6 +94,7 @@ final class VideoCallViewController: BaseViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         rearPreviewLayer?.frame = rearCameraView.bounds
+        frontPreviewLayer?.frame = frontCameraView.bounds
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -153,6 +156,7 @@ final class VideoCallViewController: BaseViewController {
         }
         didConfigureCameras = true
         let rearConfigured = configureCameraSession()
+        _ = configureFrontCameraSession()
 
         if !rearConfigured {
             presentInfo(title: "", copy: "No camera input is available.")
@@ -210,20 +214,52 @@ final class VideoCallViewController: BaseViewController {
         return nil
     }
 
+    private func configureFrontCameraSession() -> Bool {
+        frontCameraSession.beginConfiguration()
+        if frontCameraSession.canSetSessionPreset(.medium) {
+            frontCameraSession.sessionPreset = .medium
+        }
+        defer { frontCameraSession.commitConfiguration() }
+
+        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front),
+              let input = try? AVCaptureDeviceInput(device: device),
+              frontCameraSession.canAddInput(input) else {
+            return false
+        }
+        frontCameraSession.addInput(input)
+
+        let previewLayer = AVCaptureVideoPreviewLayer(session: frontCameraSession)
+        previewLayer.videoGravity = .resizeAspectFill
+        previewLayer.frame = frontCameraView.bounds
+        frontCameraView.layer.insertSublayer(previewLayer, at: 0)
+        frontPreviewLayer = previewLayer
+        return true
+    }
+
     private func startCameraCapture() {
         let cameraSession = cameraSession
+        let frontCameraSession = frontCameraSession
         DispatchQueue.global(qos: .userInitiated).async {
             if !cameraSession.isRunning {
                 cameraSession.startRunning()
+            }
+            DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 0.35) {
+                if !frontCameraSession.isRunning {
+                    frontCameraSession.startRunning()
+                }
             }
         }
     }
 
     private func stopCameraCapture() {
         let cameraSession = cameraSession
+        let frontCameraSession = frontCameraSession
         DispatchQueue.global(qos: .userInitiated).async {
             if cameraSession.isRunning {
                 cameraSession.stopRunning()
+            }
+            if frontCameraSession.isRunning {
+                frontCameraSession.stopRunning()
             }
         }
     }
