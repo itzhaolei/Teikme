@@ -12,9 +12,7 @@ final class VoiceRoomViewController: BaseViewController {
         addTopNavigationBar(
             title: "RideChat Rooms",
             leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
-            rightImage: UIImage(named: "voice_room_more_icon")?.withRenderingMode(.alwaysOriginal),
-            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) },
-            onRightTap: { [weak self] in self?.openMore() }
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
         )
         let bg = UIImageView(image: UIImage(named: "onboarding_hero_clean"))
         bg.contentMode = .scaleAspectFill
@@ -65,13 +63,6 @@ final class VoiceRoomViewController: BaseViewController {
     @objc private func toggle() {
         recording.toggle()
         presentInfo(title: recording ? "Joined Room" : "Room Muted", copy: "RideChat is showing a local room preview. No microphone audio is captured.")
-    }
-
-    @objc private func openMore() {
-        let sheet = ReportBlockViewController()
-        sheet.modalPresentationStyle = .overFullScreen
-        sheet.modalTransitionStyle = .crossDissolve
-        self.present(sheet, animated: true)
     }
 
     @objc private func riderRoomsDidChange() {
