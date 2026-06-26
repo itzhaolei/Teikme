@@ -505,6 +505,8 @@ private final class VoiceRoomLineBubbleView: UIView {
         nameLabel.text = line.name
         nameLabel.textColor = .white
         nameLabel.font = Theme.bodyFont(17)
+        let nameWidth = ceil((line.name as NSString).size(withAttributes: [.font: nameLabel.font as Any]).width)
+        let fittedBubbleWidth = min(max(line.bubbleWidth, 12 + 40 + 8 + nameWidth + 16), 336)
 
         addSubview(avatar)
         addSubview(nameLabel)
@@ -517,7 +519,8 @@ private final class VoiceRoomLineBubbleView: UIView {
             avatar.widthAnchor.constraint(equalToConstant: 40),
             avatar.heightAnchor.constraint(equalToConstant: 40),
             nameLabel.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 8),
-            nameLabel.topAnchor.constraint(equalTo: topAnchor, constant: 18)
+            nameLabel.topAnchor.constraint(equalTo: topAnchor, constant: 18),
+            nameLabel.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -16)
         ]
 
         switch line {
@@ -526,7 +529,7 @@ private final class VoiceRoomLineBubbleView: UIView {
             addSubview(voice)
             voice.translatesAutoresizingMaskIntoConstraints = false
             constraints += [
-                widthAnchor.constraint(equalToConstant: line.bubbleWidth),
+                widthAnchor.constraint(equalToConstant: fittedBubbleWidth),
                 voice.leadingAnchor.constraint(equalTo: nameLabel.leadingAnchor),
                 voice.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 6),
                 voice.widthAnchor.constraint(equalToConstant: 66),
@@ -543,7 +546,7 @@ private final class VoiceRoomLineBubbleView: UIView {
             addSubview(textLabel)
             textLabel.translatesAutoresizingMaskIntoConstraints = false
             constraints += [
-                widthAnchor.constraint(equalToConstant: line.bubbleWidth),
+                widthAnchor.constraint(equalToConstant: fittedBubbleWidth),
                 textLabel.leadingAnchor.constraint(equalTo: nameLabel.leadingAnchor),
                 textLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
                 textLabel.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 6),
