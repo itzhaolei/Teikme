@@ -2587,8 +2587,18 @@ final class AppDatabase {
 
         do {
             try writer.write { db in
+                try db.execute(
+                    sql: """
+                    UPDATE rider_account
+                    SET visitor_token = NULL,
+                        updated_at = ?
+                    WHERE visitor_token = ?
+                        AND login_kind != 'visitor'
+                    """,
+                    arguments: [now, visitorToken]
+                )
+
                 let accountToken = try findAccountToken(db, visitorToken: visitorToken)
-                    ?? findAccountToken(db, deviceToken: deviceToken)
                     ?? createAccount(
                         db,
                         accountToken: UUID().uuidString,
@@ -2928,7 +2938,7 @@ final class AppDatabase {
     private func findAccountToken(_ db: Database, visitorToken: String) throws -> String? {
         try String.fetchOne(
             db,
-            sql: "SELECT account_token FROM rider_account WHERE visitor_token = ? AND status = 'active' ORDER BY id DESC LIMIT 1",
+            sql: "SELECT account_token FROM rider_account WHERE visitor_token = ? AND login_kind = 'visitor' AND status = 'active' ORDER BY id DESC LIMIT 1",
             arguments: [visitorToken]
         )
     }
