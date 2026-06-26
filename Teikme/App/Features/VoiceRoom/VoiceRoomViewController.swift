@@ -120,6 +120,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
     private var voiceCaptureStartedAt: Date?
     private var voiceCaptureTimer: Timer?
     private var isSimulatedVoiceCaptureActive = false
+    private var simulatedVoicePlaybackWorkItem: DispatchWorkItem?
     private let maximumVoiceCaptureDuration: TimeInterval = 60
 
     init(roomToken: String? = nil) {
@@ -276,6 +277,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
     }
 
     deinit {
+        simulatedVoicePlaybackWorkItem?.cancel()
         audioRecorder?.stop()
         audioPlayer?.stop()
         Self.deactivateSharedAudioSession()
@@ -551,6 +553,25 @@ final class VoiceRoomDetailViewController: BaseViewController {
             return
         }
 
+#if targetEnvironment(simulator)
+        simulatedVoicePlaybackWorkItem?.cancel()
+        audioPlayer?.stop()
+        audioPlayer = nil
+        playingDialogToken = dialogToken
+        reloadRoomLines()
+
+        let workItem = DispatchWorkItem { [weak self] in
+            Task { @MainActor in
+                guard self?.playingDialogToken == dialogToken else { return }
+                self?.playingDialogToken = nil
+                self?.reloadRoomLines()
+            }
+        }
+        simulatedVoicePlaybackWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + simulatedPlaybackDuration(for: line), execute: workItem)
+        _ = url
+        return
+#else
         do {
             audioPlayer?.stop()
             let session = AVAudioSession.sharedInstance()
@@ -570,6 +591,13 @@ final class VoiceRoomDetailViewController: BaseViewController {
             reloadRoomLines()
             presentInfo(title: "", copy: "Unable to play recording.")
         }
+#endif
+    }
+
+    private func simulatedPlaybackDuration(for line: VoiceRoomLine) -> TimeInterval {
+        guard case .voice(_, _, _, let duration, _, _, _) = line else { return 1 }
+        let digits = duration.filter(\.isNumber)
+        return TimeInterval(max(1, min(Int(digits) ?? 1, Int(maximumVoiceCaptureDuration))))
     }
 
     private func deactivateAudioSession() {
@@ -577,7 +605,11 @@ final class VoiceRoomDetailViewController: BaseViewController {
     }
 
     nonisolated private static func deactivateSharedAudioSession() {
+#if targetEnvironment(simulator)
+        return
+#else
         try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+#endif
     }
 
     private func observeKeyboard() {
@@ -840,17 +872,11 @@ private final class VoiceRoomLineBubbleView: UIView {
             textLabel.numberOfLines = 0
             bubble.addSubview(textLabel)
             textLabel.translatesAutoresizingMaskIntoConstraints = false
-            let textWidth = ceil((text as NSString).boundingRect(
-                with: CGSize(width: 260, height: CGFloat.greatestFiniteMagnitude),
-                options: [.usesLineFragmentOrigin, .usesFontLeading],
-                attributes: [.font: textLabel.font as Any],
-                context: nil
-            ).width)
-            let contentWidth = min(max(textWidth, 66), 260)
             constraints += [
                 textLabel.leadingAnchor.constraint(equalTo: nameLabel.leadingAnchor),
                 textLabel.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 6),
-                textLabel.widthAnchor.constraint(equalToConstant: contentWidth),
+                textLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 260),
+                textLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 66),
                 textLabel.bottomAnchor.constraint(equalTo: bubble.bottomAnchor, constant: -15),
                 heightAnchor.constraint(greaterThanOrEqualToConstant: 80)
             ]
