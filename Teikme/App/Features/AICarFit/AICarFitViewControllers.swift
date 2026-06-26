@@ -470,11 +470,20 @@ final class AIResultViewController: BaseViewController {
             return
         }
 
+        let fileURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("teikme_ai_result_\(UUID().uuidString).jpg")
+        do {
+            try imageData.write(to: fileURL, options: .atomic)
+        } catch {
+            presentInfo(title: "", copy: "Save failed. Please try again.")
+            return
+        }
+
         PHPhotoLibrary.shared().performChanges {
-            let creationRequest = PHAssetCreationRequest.forAsset()
-            creationRequest.addResource(with: .photo, data: imageData, options: nil)
+            PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: fileURL)
         } completionHandler: { [weak self] success, _ in
             DispatchQueue.main.async {
+                try? FileManager.default.removeItem(at: fileURL)
                 self?.presentInfo(
                     title: "",
                     copy: success ? "Saved to photo library." : "Save failed. Please try again."
