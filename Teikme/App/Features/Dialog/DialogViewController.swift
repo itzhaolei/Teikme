@@ -1,7 +1,8 @@
 import UIKit
 
 final class DialogViewController: BaseViewController {
-    private let peerAccountToken: String?
+    private let dialogToken: String?
+    private var dialogThread: RiderDialogThreadSnapshot?
     private var peerDisplayAlias = "Pyrlen"
     private var sections = [
         DialogSection(
@@ -17,21 +18,22 @@ final class DialogViewController: BaseViewController {
     private let inputBar = DialogInputBar()
     private var inputBarBottomConstraint: NSLayoutConstraint?
 
-    init(peerAccountToken: String? = nil) {
-        self.peerAccountToken = peerAccountToken
+    init(dialogToken: String? = nil) {
+        self.dialogToken = dialogToken
         super.init(nibName: nil, bundle: nil)
     }
 
     required init?(coder: NSCoder) {
-        self.peerAccountToken = nil
+        self.dialogToken = nil
         super.init(coder: coder)
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        if let peerAccountToken, let profile = AppState.shared.riderProfile(accountToken: peerAccountToken) {
-            peerDisplayAlias = profile.displayAlias
-            AppState.shared.registerPrivateDialog(peerAccountToken: peerAccountToken)
+        if let dialogToken,
+           let thread = AppState.shared.privateDialogThread(dialogToken: dialogToken) {
+            dialogThread = thread
+            peerDisplayAlias = thread.displayAlias
         }
         let navigationBar = addTopNavigationBar(
             leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
@@ -135,8 +137,8 @@ final class DialogViewController: BaseViewController {
     private func dispatchLine(_ text: String) {
         let copy = text.isEmpty ? "Looks clean!" : text
         sections[sections.count - 1].lines.append(DialogLine(content: .text(copy), isMine: true))
-        if let peerAccountToken {
-            AppState.shared.registerPrivateDialog(peerAccountToken: peerAccountToken, previewText: copy)
+        if let peerAccountToken = dialogThread?.peerAccountToken {
+            dialogThread = AppState.shared.registerPrivateDialog(peerAccountToken: peerAccountToken, previewText: copy)
         }
         reload()
     }

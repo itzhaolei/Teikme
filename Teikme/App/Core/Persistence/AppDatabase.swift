@@ -1531,53 +1531,53 @@ final class AppDatabase {
         }) ?? []
     }
 
+    func privateDialogThread(dialogToken: String) -> RiderDialogThreadSnapshot? {
+        let trimmedToken = dialogToken.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedToken.isEmpty else { return nil }
+        return try? writer.read { db in
+            guard let accountToken = try activeAccountToken(db) else { return nil }
+            return try privateDialogThread(db, dialogToken: trimmedToken, activeToken: accountToken)
+        }
+    }
+
     @discardableResult
     func registerPrivateDialog(peerAccountToken: String, previewText: String) -> RiderDialogThreadSnapshot? {
-        let trimmedPreview = previewText.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
             return try writer.write { db in
                 guard let accountToken = try activeAccountToken(db),
                       accountToken != peerAccountToken else {
                     return nil
                 }
-
-                let pair = [accountToken, peerAccountToken].sorted()
-                let now = Date()
-                let existingToken = try String.fetchOne(
+                return try upsertPrivateDialog(
                     db,
-                    sql: """
-                    SELECT dialog_token
-                    FROM rider_private_dialog
-                    WHERE first_account_token = ?
-                      AND second_account_token = ?
-                    LIMIT 1
-                    """,
-                    arguments: [pair[0], pair[1]]
+                    activeToken: accountToken,
+                    peerToken: peerAccountToken,
+                    previewText: previewText
                 )
-                let dialogToken = existingToken ?? UUID().uuidString
-                let preview = trimmedPreview.isEmpty ? "Started a conversation." : trimmedPreview
+            }
+        } catch {
+            assertionFailure("Unable to register rider dialog: \(error)")
+            return nil
+        }
+    }
 
-                try db.execute(
-                    sql: """
-                    INSERT INTO rider_private_dialog (
-                        dialog_token,
-                        first_account_token,
-                        second_account_token,
-                        preview_text,
-                        unread_count,
-                        state,
-                        created_at,
-                        updated_at
-                    ) VALUES (?, ?, ?, ?, 0, 'active', ?, ?)
-                    ON CONFLICT(first_account_token, second_account_token) DO UPDATE SET
-                        preview_text = excluded.preview_text,
-                        state = 'active',
-                        updated_at = excluded.updated_at
-                    """,
-                    arguments: [dialogToken, pair[0], pair[1], preview, now, now]
+    @discardableResult
+    func registerPrivateDialog(peerAlias: String, previewText: String) -> RiderDialogThreadSnapshot? {
+        let trimmedAlias = peerAlias.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedAlias.isEmpty else { return nil }
+        do {
+            return try writer.write { db in
+                guard let targetToken = try accountToken(db, displayAlias: trimmedAlias),
+                      let activeToken = try activeAccountToken(db),
+                      targetToken != activeToken else {
+                    return nil
+                }
+                return try upsertPrivateDialog(
+                    db,
+                    activeToken: activeToken,
+                    peerToken: targetToken,
+                    previewText: previewText
                 )
-
-                return try privateDialogThread(db, dialogToken: dialogToken, activeToken: accountToken)
             }
         } catch {
             assertionFailure("Unable to register rider dialog: \(error)")
@@ -2388,6 +2388,52 @@ final class AppDatabase {
             sql: "SELECT account_token FROM rider_account WHERE lower(display_alias) = lower(?) AND status = 'active' ORDER BY id DESC LIMIT 1",
             arguments: [displayAlias]
         )
+    }
+
+    private func upsertPrivateDialog(
+        _ db: Database,
+        activeToken: String,
+        peerToken: String,
+        previewText: String
+    ) throws -> RiderDialogThreadSnapshot? {
+        let pair = [activeToken, peerToken].sorted()
+        let now = Date()
+        let existingToken = try String.fetchOne(
+            db,
+            sql: """
+            SELECT dialog_token
+            FROM rider_private_dialog
+            WHERE first_account_token = ?
+              AND second_account_token = ?
+            LIMIT 1
+            """,
+            arguments: [pair[0], pair[1]]
+        )
+        let dialogToken = existingToken ?? UUID().uuidString
+        let trimmedPreview = previewText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let preview = trimmedPreview.isEmpty ? "Started a conversation." : trimmedPreview
+
+        try db.execute(
+            sql: """
+            INSERT INTO rider_private_dialog (
+                dialog_token,
+                first_account_token,
+                second_account_token,
+                preview_text,
+                unread_count,
+                state,
+                created_at,
+                updated_at
+            ) VALUES (?, ?, ?, ?, 0, 'active', ?, ?)
+            ON CONFLICT(first_account_token, second_account_token) DO UPDATE SET
+                preview_text = excluded.preview_text,
+                state = 'active',
+                updated_at = excluded.updated_at
+            """,
+            arguments: [dialogToken, pair[0], pair[1], preview, now, now]
+        )
+
+        return try privateDialogThread(db, dialogToken: dialogToken, activeToken: activeToken)
     }
 
     private func privateDialogThread(_ db: Database, dialogToken: String, activeToken: String) throws -> RiderDialogThreadSnapshot? {

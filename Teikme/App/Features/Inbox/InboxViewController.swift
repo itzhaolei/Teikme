@@ -121,7 +121,7 @@ final class InboxViewController: BaseViewController {
         let row = UIControl()
         row.backgroundColor = .black
         row.layer.cornerRadius = 4
-        row.accessibilityIdentifier = item.peerAccountToken
+        row.accessibilityIdentifier = item.dialogToken
         row.addTarget(self, action: #selector(openDialogFromRow(_:)), for: .touchUpInside)
         let image = UIImageView(image: appVisualImage(reference: item.avatarAsset, fallback: "inbox_cell_avatar"))
         image.contentMode = .scaleAspectFill
@@ -180,7 +180,7 @@ final class InboxViewController: BaseViewController {
 
     @objc private func openDialogFromRow(_ sender: UIControl) {
         guard let token = sender.accessibilityIdentifier else { return }
-        UIApplication.shared.topNavigationController?.pushViewController(DialogViewController(peerAccountToken: token), animated: true)
+        UIApplication.shared.topNavigationController?.pushViewController(DialogViewController(dialogToken: token), animated: true)
     }
 }
 

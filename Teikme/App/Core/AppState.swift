@@ -93,9 +93,22 @@ final class AppState {
         AppDatabase.shared.privateDialogThreads()
     }
 
+    func privateDialogThread(dialogToken: String) -> RiderDialogThreadSnapshot? {
+        AppDatabase.shared.privateDialogThread(dialogToken: dialogToken)
+    }
+
     @discardableResult
     func registerPrivateDialog(peerAccountToken: String, previewText: String = "") -> RiderDialogThreadSnapshot? {
         let item = AppDatabase.shared.registerPrivateDialog(peerAccountToken: peerAccountToken, previewText: previewText)
+        if item != nil {
+            NotificationCenter.default.post(name: .riderPrivateDialogsDidChange, object: nil)
+        }
+        return item
+    }
+
+    @discardableResult
+    func registerPrivateDialog(peerAlias: String, previewText: String = "") -> RiderDialogThreadSnapshot? {
+        let item = AppDatabase.shared.registerPrivateDialog(peerAlias: peerAlias, previewText: previewText)
         if item != nil {
             NotificationCenter.default.post(name: .riderPrivateDialogsDidChange, object: nil)
         }

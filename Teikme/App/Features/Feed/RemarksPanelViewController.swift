@@ -399,7 +399,7 @@ private final class RemarkCell: UITableViewCell {
 
     func configure(name: String, avatarAsset: String?, copy: String) {
         nameLabel.text = name
-        avatar.image = appVisualImage(reference: avatarAsset, fallback: "remarks_cell_avatar")
+        avatar.image = appVisualImage(reference: avatarAsset, fallback: "nolly_avatar")
         copyLabel.text = copy
     }
 }

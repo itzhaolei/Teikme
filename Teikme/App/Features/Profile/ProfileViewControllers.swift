@@ -353,7 +353,10 @@ final class AudienceViewController: MemberActionListViewController {
             membersProvider: { AppState.shared.inboundConnectionAliases },
             actionTitle: "Chat",
             emptyCopy: "No riders are following you yet.",
-            onAction: { _ in UIApplication.shared.topNavigationController?.pushViewController(DialogViewController(), animated: true) }
+            onAction: { alias in
+                guard let thread = AppState.shared.registerPrivateDialog(peerAlias: alias) else { return }
+                UIApplication.shared.topNavigationController?.pushViewController(DialogViewController(dialogToken: thread.dialogToken), animated: true)
+            }
         )
     }
 
@@ -933,7 +936,11 @@ final class OtherProfileViewController: BaseViewController {
     }
 
     @objc private func openDialog() {
-        UIApplication.shared.topNavigationController?.pushViewController(DialogViewController(peerAccountToken: accountToken), animated: true)
+        guard let accountToken,
+              let thread = AppState.shared.registerPrivateDialog(peerAccountToken: accountToken) else {
+            return
+        }
+        UIApplication.shared.topNavigationController?.pushViewController(DialogViewController(dialogToken: thread.dialogToken), animated: true)
     }
 }
 
