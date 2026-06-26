@@ -154,7 +154,6 @@ final class WalletViewController: BaseViewController {
             switch result {
             case .success:
                 amountLabel.attributedText = Theme.attributedTitle("\(AppState.shared.walletBalance)", size: 26)
-                presentInfo(title: "Credits Updated", copy: "Experience credits were added for local app features. No purchase was made.")
             case .failure(let error):
                 presentInfo(title: "", copy: error.message)
             }
