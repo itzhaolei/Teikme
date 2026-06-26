@@ -395,8 +395,12 @@ final class VoiceRoomDetailViewController: BaseViewController {
             audioPlayer = nil
             playingDialogToken = nil
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+            try session.setCategory(.record, mode: .default)
             try session.setActive(true)
+            guard let availableInputs = session.availableInputs, !availableInputs.isEmpty else {
+                deactivateAudioSession()
+                throw VoiceRoomAudioError.noInputDevice
+            }
 
             let url = try VoiceRoomAudioStore.makeAudioURL()
             let settings: [String: Any] = [
@@ -421,7 +425,11 @@ final class VoiceRoomDetailViewController: BaseViewController {
             stopVoiceCaptureTimer()
             recordingIndicator.setRecording(false, elapsed: 0)
             deactivateAudioSession()
-            presentInfo(title: "", copy: "Unable to start recording.")
+            if case VoiceRoomAudioError.noInputDevice = error {
+                presentInfo(title: "", copy: "No microphone input is available.")
+            } else {
+                presentInfo(title: "", copy: "Unable to start recording.")
+            }
         }
     }
 
@@ -512,7 +520,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
         do {
             audioPlayer?.stop()
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+            try session.setCategory(.playback, mode: .default)
             try session.setActive(true)
             let player = try AVAudioPlayer(contentsOf: url)
             player.delegate = self
@@ -979,6 +987,10 @@ private enum VoiceRoomAudioStore {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return folder
     }
+}
+
+private enum VoiceRoomAudioError: Error {
+    case noInputDevice
 }
 
 private final class VoiceRoomInputBar: UIView {
