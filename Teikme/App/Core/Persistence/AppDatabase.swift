@@ -99,6 +99,19 @@ struct RiderDialogThreadSnapshot {
     let updatedAt: Date
 }
 
+struct RiderPrivateDialogLineSnapshot {
+    let lineToken: String
+    let dialogToken: String
+    let accountToken: String
+    let displayAlias: String
+    let avatarAsset: String?
+    let lineKind: String
+    let bodyText: String
+    let durationText: String?
+    let audioResource: String?
+    let createdAt: Date
+}
+
 @MainActor
 final class AppDatabase {
     static let shared = AppDatabase()
@@ -895,6 +908,27 @@ final class AppDatabase {
             try db.create(index: "idx_rider_private_dialog_second", on: "rider_private_dialog", columns: ["second_account_token", "state", "updated_at"])
         }
 
+        migrator.registerMigration("create private rider dialog lines") { db in
+            try db.create(table: "rider_private_dialog_line", ifNotExists: true) { table in
+                table.autoIncrementedPrimaryKey("id")
+                table.column("line_token", .text).notNull().unique()
+                table.column("dialog_token", .text).notNull()
+                    .references("rider_private_dialog", column: "dialog_token", onDelete: .cascade)
+                table.column("account_token", .text).notNull()
+                    .references("rider_account", column: "account_token", onDelete: .cascade)
+                table.column("line_kind", .text).notNull()
+                table.column("body_text", .text).notNull().defaults(to: "")
+                table.column("duration_text", .text)
+                table.column("audio_resource", .text)
+                table.column("state", .text).notNull().defaults(to: "active")
+                table.column("created_at", .datetime).notNull()
+                table.column("updated_at", .datetime).notNull()
+            }
+
+            try db.create(index: "idx_rider_private_dialog_line_dialog", on: "rider_private_dialog_line", columns: ["dialog_token", "state", "created_at"])
+            try db.create(index: "idx_rider_private_dialog_line_account", on: "rider_private_dialog_line", columns: ["account_token", "state"])
+        }
+
         return migrator
     }
 
@@ -1612,6 +1646,80 @@ final class AppDatabase {
             guard let accountToken = try activeAccountToken(db) else { return nil }
             return try privateDialogThread(db, dialogToken: trimmedToken, activeToken: accountToken)
         }
+    }
+
+    func privateDialogLines(dialogToken: String) -> [RiderPrivateDialogLineSnapshot] {
+        let trimmedToken = dialogToken.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedToken.isEmpty else { return [] }
+
+        return (try? writer.read { db in
+            guard let accountToken = try activeAccountToken(db),
+                  try currentCanAccessPrivateDialog(db, dialogToken: trimmedToken, activeToken: accountToken) else {
+                return []
+            }
+            return try Row.fetchAll(
+                db,
+                sql: """
+                SELECT l.line_token,
+                       l.dialog_token,
+                       l.account_token,
+                       a.display_alias,
+                       a.avatar_asset,
+                       l.line_kind,
+                       l.body_text,
+                       l.duration_text,
+                       l.audio_resource,
+                       l.created_at
+                FROM rider_private_dialog_line l
+                JOIN rider_account a ON a.account_token = l.account_token
+                WHERE l.dialog_token = ?
+                  AND l.state = 'active'
+                  AND a.status = 'active'
+                ORDER BY l.created_at ASC, l.id ASC
+                """,
+                arguments: [trimmedToken]
+            ).compactMap { row in
+                guard let createdAt: Date = row["created_at"] else { return nil }
+                return RiderPrivateDialogLineSnapshot(
+                    lineToken: row["line_token"],
+                    dialogToken: row["dialog_token"],
+                    accountToken: row["account_token"],
+                    displayAlias: row["display_alias"],
+                    avatarAsset: row["avatar_asset"],
+                    lineKind: row["line_kind"],
+                    bodyText: row["body_text"],
+                    durationText: row["duration_text"],
+                    audioResource: row["audio_resource"],
+                    createdAt: createdAt
+                )
+            }
+        }) ?? []
+    }
+
+    @discardableResult
+    func addPrivateDialogTextLine(dialogToken: String, bodyText: String) -> Bool {
+        let trimmedText = bodyText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedText.isEmpty else { return false }
+        return addPrivateDialogLine(
+            dialogToken: dialogToken,
+            lineKind: "text",
+            bodyText: trimmedText,
+            durationText: nil,
+            audioResource: nil
+        )
+    }
+
+    @discardableResult
+    func addPrivateDialogVoiceLine(dialogToken: String, durationText: String, audioResource: String?) -> Bool {
+        let trimmedDuration = durationText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedDuration.isEmpty else { return false }
+        return addPrivateDialogLine(
+            dialogToken: dialogToken,
+            lineKind: "voice",
+            bodyText: "",
+            durationText: trimmedDuration,
+            audioResource: audioResource
+        )
     }
 
     @discardableResult
@@ -2485,6 +2593,9 @@ final class AppDatabase {
         )
         let dialogToken = existingToken ?? UUID().uuidString
         let trimmedPreview = previewText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if existingToken != nil, trimmedPreview.isEmpty {
+            return try privateDialogThread(db, dialogToken: dialogToken, activeToken: activeToken)
+        }
         let preview = trimmedPreview.isEmpty ? "Started a conversation." : trimmedPreview
 
         try db.execute(
@@ -2508,6 +2619,88 @@ final class AppDatabase {
         )
 
         return try privateDialogThread(db, dialogToken: dialogToken, activeToken: activeToken)
+    }
+
+    @discardableResult
+    private func addPrivateDialogLine(
+        dialogToken: String,
+        lineKind: String,
+        bodyText: String,
+        durationText: String?,
+        audioResource: String?
+    ) -> Bool {
+        let trimmedToken = dialogToken.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedToken.isEmpty else { return false }
+
+        do {
+            return try writer.write { db in
+                guard let accountToken = try activeAccountToken(db),
+                      try currentCanAccessPrivateDialog(db, dialogToken: trimmedToken, activeToken: accountToken) else {
+                    return false
+                }
+
+                let now = Date()
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_private_dialog_line (
+                        line_token,
+                        dialog_token,
+                        account_token,
+                        line_kind,
+                        body_text,
+                        duration_text,
+                        audio_resource,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)
+                    """,
+                    arguments: [
+                        UUID().uuidString,
+                        trimmedToken,
+                        accountToken,
+                        lineKind,
+                        bodyText,
+                        durationText,
+                        audioResource,
+                        now,
+                        now
+                    ]
+                )
+
+                let preview = lineKind == "voice" ? "[Voice] \(durationText ?? "")" : bodyText
+                try db.execute(
+                    sql: """
+                    UPDATE rider_private_dialog
+                    SET preview_text = ?,
+                        updated_at = ?
+                    WHERE dialog_token = ?
+                      AND state = 'active'
+                    """,
+                    arguments: [preview, now, trimmedToken]
+                )
+                return true
+            }
+        } catch {
+            assertionFailure("Unable to add rider dialog line: \(error)")
+            return false
+        }
+    }
+
+    private func currentCanAccessPrivateDialog(_ db: Database, dialogToken: String, activeToken: String) throws -> Bool {
+        try Bool.fetchOne(
+            db,
+            sql: """
+            SELECT EXISTS(
+                SELECT 1
+                FROM rider_private_dialog
+                WHERE dialog_token = ?
+                  AND state = 'active'
+                  AND (first_account_token = ? OR second_account_token = ?)
+            )
+            """,
+            arguments: [dialogToken, activeToken, activeToken]
+        ) ?? false
     }
 
     private func privateDialogThread(_ db: Database, dialogToken: String, activeToken: String) throws -> RiderDialogThreadSnapshot? {

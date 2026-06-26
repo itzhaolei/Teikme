@@ -8,6 +8,7 @@ extension Notification.Name {
     static let riderRoomsDidChange = Notification.Name("teikme.riderRoomsDidChange")
     static let riderRoomDialogsDidChange = Notification.Name("teikme.riderRoomDialogsDidChange")
     static let riderPrivateDialogsDidChange = Notification.Name("teikme.riderPrivateDialogsDidChange")
+    static let riderPrivateDialogLinesDidChange = Notification.Name("teikme.riderPrivateDialogLinesDidChange")
     static let walletBalanceDidChange = Notification.Name("teikme.walletBalanceDidChange")
 }
 
@@ -95,6 +96,30 @@ final class AppState {
 
     func privateDialogThread(dialogToken: String) -> RiderDialogThreadSnapshot? {
         AppDatabase.shared.privateDialogThread(dialogToken: dialogToken)
+    }
+
+    func privateDialogLines(dialogToken: String) -> [RiderPrivateDialogLineSnapshot] {
+        AppDatabase.shared.privateDialogLines(dialogToken: dialogToken)
+    }
+
+    @discardableResult
+    func addPrivateDialogTextLine(dialogToken: String, bodyText: String) -> Bool {
+        let saved = AppDatabase.shared.addPrivateDialogTextLine(dialogToken: dialogToken, bodyText: bodyText)
+        if saved {
+            NotificationCenter.default.post(name: .riderPrivateDialogLinesDidChange, object: dialogToken)
+            NotificationCenter.default.post(name: .riderPrivateDialogsDidChange, object: nil)
+        }
+        return saved
+    }
+
+    @discardableResult
+    func addPrivateDialogVoiceLine(dialogToken: String, durationText: String, audioResource: String?) -> Bool {
+        let saved = AppDatabase.shared.addPrivateDialogVoiceLine(dialogToken: dialogToken, durationText: durationText, audioResource: audioResource)
+        if saved {
+            NotificationCenter.default.post(name: .riderPrivateDialogLinesDidChange, object: dialogToken)
+            NotificationCenter.default.post(name: .riderPrivateDialogsDidChange, object: nil)
+        }
+        return saved
     }
 
     @discardableResult

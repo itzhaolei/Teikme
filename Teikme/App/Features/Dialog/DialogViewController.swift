@@ -1,22 +1,26 @@
+@preconcurrency import AVFoundation
 import UIKit
 
 final class DialogViewController: BaseViewController {
     private let dialogToken: String?
     private var dialogThread: RiderDialogThreadSnapshot?
     private var peerDisplayAlias = "Pyrlen"
-    private var sections = [
-        DialogSection(
-            title: "Today",
-            lines: [
-                DialogLine(content: .text("Ugh, my legs are so sore from practice yesterday! 😩"), isMine: true),
-                DialogLine(content: .text("Same! Those jumps were no joke. 😂"), isMine: false),
-                DialogLine(content: .voice(duration: "12'"), isMine: false)
-            ]
-        )
-    ]
+    private var lines: [DialogLine] = []
+    private let scrollView = UIScrollView()
     private let stack = UIStackView()
     private let inputBar = DialogInputBar()
+    private let recordingIndicator = DialogRecordingIndicatorView()
     private var inputBarBottomConstraint: NSLayoutConstraint?
+    private var audioRecorder: AVAudioRecorder?
+    private var audioRecorderURL: URL?
+    private var audioPlayer: AVAudioPlayer?
+    private var playingLineToken: String?
+    private var wantsVoiceCapture = false
+    private var voiceCaptureStartedAt: Date?
+    private var voiceCaptureTimer: Timer?
+    private var isSimulatedVoiceCaptureActive = false
+    private var simulatedVoicePlaybackWorkItem: DispatchWorkItem?
+    private let maximumVoiceCaptureDuration: TimeInterval = 60
 
     init(dialogToken: String? = nil) {
         self.dialogToken = dialogToken
@@ -63,14 +67,26 @@ final class DialogViewController: BaseViewController {
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
 
-        let scroll = UIScrollView()
         stack.axis = .vertical
         stack.spacing = 24
-        scroll.addSubview(stack)
-        view.addSubview(scroll)
+        scrollView.addSubview(stack)
+        view.addSubview(scrollView)
         inputBar.onSend = { [weak self] text in
             self?.view.endEditing(true)
             self?.dispatchLine(text)
+        }
+        inputBar.onRecordingStateChange = { [weak self] isRecording in
+            if isRecording {
+                self?.beginVoiceCapture()
+            } else if self?.audioRecorder == nil, self?.isSimulatedVoiceCaptureActive == false {
+                self?.recordingIndicator.setRecording(false, elapsed: 0)
+            }
+        }
+        inputBar.onVoiceFinished = { [weak self] in
+            self?.finishVoiceCapture()
+        }
+        inputBar.onVoiceCancelled = { [weak self] in
+            self?.cancelVoiceCapture()
         }
 
         let dismissKeyboardTap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
@@ -79,7 +95,8 @@ final class DialogViewController: BaseViewController {
         view.addGestureRecognizer(dismissKeyboardTap)
 
         view.addSubview(inputBar)
-        [scroll, stack, inputBar].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
+        view.addSubview(recordingIndicator)
+        [scrollView, stack, inputBar, recordingIndicator].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
         inputBarBottomConstraint = inputBar.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -(view.safeAreaInsets.bottom + 20))
         NSLayoutConstraint.activate([
             titleLabel.leadingAnchor.constraint(equalTo: navigationBar.leadingAnchor, constant: 62),
@@ -93,22 +110,27 @@ final class DialogViewController: BaseViewController {
             video.centerYAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: -22),
             video.widthAnchor.constraint(equalToConstant: 34),
             video.heightAnchor.constraint(equalToConstant: 34),
-            scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            scroll.topAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: 34),
-            scroll.bottomAnchor.constraint(equalTo: inputBar.topAnchor, constant: -12),
-            stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
-            stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
-            stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
-            stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            scrollView.topAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: 34),
+            scrollView.bottomAnchor.constraint(equalTo: inputBar.topAnchor, constant: -12),
+            stack.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
+            stack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+            stack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
+            stack.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
             inputBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             inputBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             inputBarBottomConstraint!,
-            inputBar.heightAnchor.constraint(equalToConstant: 46)
+            inputBar.heightAnchor.constraint(equalToConstant: 46),
+            recordingIndicator.centerXAnchor.constraint(equalTo: inputBar.recordingCenterXAnchor),
+            recordingIndicator.bottomAnchor.constraint(equalTo: inputBar.topAnchor, constant: -14),
+            recordingIndicator.widthAnchor.constraint(equalToConstant: 204),
+            recordingIndicator.heightAnchor.constraint(equalToConstant: 110)
         ])
-        reload()
+        reloadDialogLines()
         observeKeyboard()
+        observeDialogLines()
     }
 
     override func viewSafeAreaInsetsDidChange() {
@@ -119,28 +141,71 @@ final class DialogViewController: BaseViewController {
     }
 
     deinit {
+        simulatedVoicePlaybackWorkItem?.cancel()
+        audioRecorder?.stop()
+        audioPlayer?.stop()
+        Self.deactivateSharedAudioSession()
         NotificationCenter.default.removeObserver(self)
     }
 
     private func reload() {
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        sections.forEach { section in
-            let day = bodyLabel(section.title, size: 9, color: UIColor.white.withAlphaComponent(0.45))
-            day.textAlignment = .center
-            stack.addArrangedSubview(day)
-            section.lines.forEach { item in
-                stack.addArrangedSubview(DialogBubbleRowView(line: item))
-            }
+        let day = bodyLabel("Today", size: 9, color: UIColor.white.withAlphaComponent(0.45))
+        day.textAlignment = .center
+        stack.addArrangedSubview(day)
+        lines.forEach { item in
+            stack.addArrangedSubview(DialogBubbleRowView(line: item) { [weak self] tappedLine in
+                self?.playVoiceLine(tappedLine)
+            })
         }
+        view.setNeedsLayout()
+        view.layoutIfNeeded()
+        scrollToBottom()
+    }
+
+    private func reloadDialogLines() {
+        guard let dialogToken else {
+            lines = []
+            reload()
+            return
+        }
+
+        let activeToken = AppState.shared.activeAccountToken
+        lines = AppState.shared.privateDialogLines(dialogToken: dialogToken).map { item in
+            if item.lineKind == "voice" {
+                return DialogLine(
+                    lineToken: item.lineToken,
+                    name: item.displayAlias,
+                    avatarName: item.avatarAsset,
+                    content: .voice(duration: item.durationText ?? "1'", audioResource: item.audioResource),
+                    isMine: item.accountToken == activeToken,
+                    isPlaying: item.lineToken == playingLineToken
+                )
+            }
+
+            return DialogLine(
+                lineToken: item.lineToken,
+                name: item.displayAlias,
+                avatarName: item.avatarAsset,
+                content: .text(item.bodyText),
+                isMine: item.accountToken == activeToken
+            )
+        }
+        reload()
     }
 
     private func dispatchLine(_ text: String) {
-        let copy = text.isEmpty ? "Looks clean!" : text
-        sections[sections.count - 1].lines.append(DialogLine(content: .text(copy), isMine: true))
-        if let peerAccountToken = dialogThread?.peerAccountToken {
-            dialogThread = AppState.shared.registerPrivateDialog(peerAccountToken: peerAccountToken, previewText: copy)
+        let copy = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let dialogToken, !copy.isEmpty else { return }
+        runAfterCenterLoading { [weak self] in
+            guard let self else { return }
+            guard AppState.shared.addPrivateDialogTextLine(dialogToken: dialogToken, bodyText: copy) else {
+                self.presentInfo(title: "", copy: "Send failed. Please try again.")
+                return
+            }
+            self.dialogThread = AppState.shared.privateDialogThread(dialogToken: dialogToken)
+            self.reloadDialogLines()
         }
-        reload()
     }
 
     @objc private func openVideo() {
@@ -158,6 +223,272 @@ final class DialogViewController: BaseViewController {
         present(sheet, animated: true)
     }
 
+    private func addVoiceLine(durationText: String, audioResource: String?) {
+        guard let dialogToken else { return }
+        if AppState.shared.addPrivateDialogVoiceLine(dialogToken: dialogToken, durationText: durationText, audioResource: audioResource) {
+            dialogThread = AppState.shared.privateDialogThread(dialogToken: dialogToken)
+            reloadDialogLines()
+        }
+    }
+
+    private func beginVoiceCapture() {
+        wantsVoiceCapture = true
+#if targetEnvironment(simulator)
+        startVoiceCapture()
+        return
+#endif
+        let session = AVAudioSession.sharedInstance()
+        switch session.recordPermission {
+        case .granted:
+            startVoiceCapture()
+        case .denied:
+            recordingIndicator.setRecording(false, elapsed: 0)
+            deactivateAudioSession()
+            presentInfo(title: "", copy: "Microphone access is required to record audio.")
+        case .undetermined:
+            session.requestRecordPermission { [weak self] allowed in
+                DispatchQueue.main.async {
+                    if allowed, self?.wantsVoiceCapture == true {
+                        self?.startVoiceCapture()
+                    } else {
+                        self?.recordingIndicator.setRecording(false, elapsed: 0)
+                        self?.deactivateAudioSession()
+                        if !allowed {
+                            self?.presentInfo(title: "", copy: "Microphone access is required to record audio.")
+                        }
+                    }
+                }
+            }
+        @unknown default:
+            recordingIndicator.setRecording(false, elapsed: 0)
+            deactivateAudioSession()
+        }
+    }
+
+    private func startVoiceCapture() {
+        guard wantsVoiceCapture, audioRecorder == nil, !isSimulatedVoiceCaptureActive else { return }
+
+        do {
+            audioPlayer?.stop()
+            audioPlayer = nil
+            playingLineToken = nil
+#if targetEnvironment(simulator)
+            let url = try DialogAudioStore.makeAudioURL(withExtension: "wav")
+            audioRecorderURL = url
+            voiceCaptureStartedAt = Date()
+            isSimulatedVoiceCaptureActive = true
+            recordingIndicator.setRecording(true, elapsed: 0)
+            startVoiceCaptureTimer()
+            return
+#else
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.record, mode: .default)
+            try session.setActive(true)
+            guard let availableInputs = session.availableInputs, !availableInputs.isEmpty else {
+                deactivateAudioSession()
+                throw DialogAudioError.noInputDevice
+            }
+
+            let url = try DialogAudioStore.makeAudioURL()
+            let settings: [String: Any] = [
+                AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
+                AVSampleRateKey: 44_100,
+                AVNumberOfChannelsKey: 1,
+                AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
+            ]
+            let recorder = try AVAudioRecorder(url: url, settings: settings)
+            recorder.delegate = self
+            recorder.prepareToRecord()
+            recorder.record()
+            audioRecorder = recorder
+            audioRecorderURL = url
+            voiceCaptureStartedAt = Date()
+            recordingIndicator.setRecording(true, elapsed: 0)
+            startVoiceCaptureTimer()
+#endif
+        } catch {
+            audioRecorder = nil
+            audioRecorderURL = nil
+            voiceCaptureStartedAt = nil
+            isSimulatedVoiceCaptureActive = false
+            stopVoiceCaptureTimer()
+            recordingIndicator.setRecording(false, elapsed: 0)
+            deactivateAudioSession()
+            if case DialogAudioError.noInputDevice = error {
+                presentInfo(title: "", copy: "No microphone input is available.")
+            } else {
+                presentInfo(title: "", copy: "Unable to start recording.")
+            }
+        }
+    }
+
+    private func finishVoiceCapture() {
+        wantsVoiceCapture = false
+        guard let url = audioRecorderURL, audioRecorder != nil || isSimulatedVoiceCaptureActive else {
+            stopVoiceCaptureTimer()
+            voiceCaptureStartedAt = nil
+            isSimulatedVoiceCaptureActive = false
+            recordingIndicator.setRecording(false, elapsed: 0)
+            return
+        }
+
+        let duration = currentVoiceCaptureDuration()
+        if let recorder = audioRecorder {
+            recorder.stop()
+        } else if isSimulatedVoiceCaptureActive {
+            do {
+                try DialogAudioStore.writeSilentWave(to: url, duration: duration)
+            } catch {
+                audioRecorder = nil
+                audioRecorderURL = nil
+                voiceCaptureStartedAt = nil
+                isSimulatedVoiceCaptureActive = false
+                stopVoiceCaptureTimer()
+                recordingIndicator.setRecording(false, elapsed: 0)
+                presentInfo(title: "", copy: "Unable to save recording.")
+                return
+            }
+        }
+
+        audioRecorder = nil
+        audioRecorderURL = nil
+        voiceCaptureStartedAt = nil
+        isSimulatedVoiceCaptureActive = false
+        stopVoiceCaptureTimer()
+        recordingIndicator.setRecording(false, elapsed: 0)
+        deactivateAudioSession()
+
+        guard FileManager.default.fileExists(atPath: url.path),
+              let resource = DialogAudioStore.reference(for: url)
+        else {
+            presentInfo(title: "", copy: "Unable to save recording.")
+            return
+        }
+
+        runAfterCenterLoading { [weak self] in
+            self?.addVoiceLine(durationText: "\(duration)'", audioResource: resource)
+        }
+    }
+
+    private func cancelVoiceCapture() {
+        wantsVoiceCapture = false
+        audioRecorder?.stop()
+        audioRecorder = nil
+        isSimulatedVoiceCaptureActive = false
+        voiceCaptureStartedAt = nil
+        stopVoiceCaptureTimer()
+        recordingIndicator.setRecording(false, elapsed: 0)
+        deactivateAudioSession()
+        if let audioRecorderURL {
+            try? FileManager.default.removeItem(at: audioRecorderURL)
+        }
+        audioRecorderURL = nil
+    }
+
+    private func startVoiceCaptureTimer() {
+        stopVoiceCaptureTimer()
+        voiceCaptureTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.voiceCaptureTimerTick()
+            }
+        }
+    }
+
+    private func stopVoiceCaptureTimer() {
+        voiceCaptureTimer?.invalidate()
+        voiceCaptureTimer = nil
+    }
+
+    private func voiceCaptureTimerTick() {
+        let duration = currentVoiceCaptureDuration()
+        recordingIndicator.setRecording(true, elapsed: duration)
+        if TimeInterval(duration) >= maximumVoiceCaptureDuration {
+            finishVoiceCapture()
+        }
+    }
+
+    private func currentVoiceCaptureDuration() -> Int {
+        guard let voiceCaptureStartedAt else { return 1 }
+        return min(max(1, Int(ceil(Date().timeIntervalSince(voiceCaptureStartedAt)))), Int(maximumVoiceCaptureDuration))
+    }
+
+    private func playVoiceLine(_ line: DialogLine) {
+        guard case .voice(let duration, let audioResource) = line.content,
+              let audioResource,
+              let url = DialogAudioStore.url(for: audioResource)
+        else { return }
+
+        if playingLineToken == line.lineToken {
+            audioPlayer?.stop()
+            audioPlayer = nil
+            playingLineToken = nil
+            deactivateAudioSession()
+            reloadDialogLines()
+            return
+        }
+
+#if targetEnvironment(simulator)
+        simulatedVoicePlaybackWorkItem?.cancel()
+        audioPlayer?.stop()
+        audioPlayer = nil
+        playingLineToken = line.lineToken
+        reloadDialogLines()
+
+        let workItem = DispatchWorkItem { [weak self] in
+            Task { @MainActor in
+                guard self?.playingLineToken == line.lineToken else { return }
+                self?.playingLineToken = nil
+                self?.reloadDialogLines()
+            }
+        }
+        simulatedVoicePlaybackWorkItem = workItem
+        let digits = duration.filter(\.isNumber)
+        DispatchQueue.main.asyncAfter(deadline: .now() + TimeInterval(max(1, min(Int(digits) ?? 1, 60))), execute: workItem)
+        _ = url
+        return
+#else
+        do {
+            audioPlayer?.stop()
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .default)
+            try session.setActive(true)
+            let player = try AVAudioPlayer(contentsOf: url)
+            player.delegate = self
+            player.prepareToPlay()
+            audioPlayer = player
+            playingLineToken = line.lineToken
+            reloadDialogLines()
+            player.play()
+        } catch {
+            playingLineToken = nil
+            audioPlayer = nil
+            deactivateAudioSession()
+            reloadDialogLines()
+            presentInfo(title: "", copy: "Unable to play recording.")
+        }
+#endif
+    }
+
+    private func scrollToBottom() {
+        let bottomOffset = max(
+            -scrollView.adjustedContentInset.top,
+            scrollView.contentSize.height - scrollView.bounds.height + scrollView.adjustedContentInset.bottom
+        )
+        scrollView.setContentOffset(CGPoint(x: 0, y: bottomOffset), animated: false)
+    }
+
+    private func deactivateAudioSession() {
+        Self.deactivateSharedAudioSession()
+    }
+
+    nonisolated private static func deactivateSharedAudioSession() {
+#if targetEnvironment(simulator)
+        return
+#else
+        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+#endif
+    }
+
     private func observeKeyboard() {
         NotificationCenter.default.addObserver(
             self,
@@ -171,6 +502,21 @@ final class DialogViewController: BaseViewController {
             name: UIResponder.keyboardWillHideNotification,
             object: nil
         )
+    }
+
+    private func observeDialogLines() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(privateDialogLinesDidChange(_:)),
+            name: .riderPrivateDialogLinesDidChange,
+            object: nil
+        )
+    }
+
+    @objc private func privateDialogLinesDidChange(_ notification: Notification) {
+        guard let token = notification.object as? String, token == dialogToken else { return }
+        dialogThread = AppState.shared.privateDialogThread(dialogToken: token)
+        reloadDialogLines()
     }
 
     @objc private func keyboardWillChangeFrame(_ notification: Notification) {
@@ -193,6 +539,7 @@ final class DialogViewController: BaseViewController {
         let options = UIView.AnimationOptions(rawValue: curveRaw << 16)
         UIView.animate(withDuration: duration, delay: 0, options: options) {
             self.view.layoutIfNeeded()
+            self.scrollToBottom()
         }
     }
 
@@ -208,6 +555,198 @@ extension DialogViewController: UIGestureRecognizerDelegate {
     }
 }
 
+extension DialogViewController: @preconcurrency AVAudioRecorderDelegate, @preconcurrency AVAudioPlayerDelegate {
+    func audioRecorderEncodeErrorDidOccur(_ recorder: AVAudioRecorder, error: Error?) {
+        audioRecorder = nil
+        audioRecorderURL = nil
+        voiceCaptureStartedAt = nil
+        stopVoiceCaptureTimer()
+        recordingIndicator.setRecording(false, elapsed: 0)
+        deactivateAudioSession()
+        presentInfo(title: "", copy: "Unable to save recording.")
+    }
+
+    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        playingLineToken = nil
+        audioPlayer = nil
+        deactivateAudioSession()
+        reloadDialogLines()
+    }
+
+    func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        playingLineToken = nil
+        audioPlayer = nil
+        deactivateAudioSession()
+        reloadDialogLines()
+    }
+}
+
+private final class DialogRecordingIndicatorView: UIView {
+    private let waveformBars: [UIView]
+    private let durationLabel = UILabel()
+
+    override init(frame: CGRect) {
+        let background = UIImageView(image: UIImage(named: "voice_room_recording_bubble"))
+        background.contentMode = .scaleToFill
+        let barHeights: [CGFloat] = [8, 14, 20, 12, 17, 24, 16, 12, 19, 11, 7]
+        waveformBars = barHeights.enumerated().map { index, height in
+            let bar = UIView()
+            bar.backgroundColor = index < 5 ? Theme.orange : UIColor.black.withAlphaComponent(0.18)
+            bar.layer.cornerRadius = 1
+            bar.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([
+                bar.widthAnchor.constraint(equalToConstant: 2),
+                bar.heightAnchor.constraint(equalToConstant: height)
+            ])
+            return bar
+        }
+
+        super.init(frame: frame)
+        isHidden = true
+        isUserInteractionEnabled = false
+
+        let waveform = UIStackView(arrangedSubviews: waveformBars)
+        waveform.axis = .horizontal
+        waveform.alignment = .center
+        waveform.spacing = 3
+
+        durationLabel.text = "00:00"
+        durationLabel.textColor = UIColor.black.withAlphaComponent(0.55)
+        durationLabel.font = Theme.adventorFont(11)
+        durationLabel.textAlignment = .center
+
+        [background, waveform, durationLabel].forEach {
+            addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        NSLayoutConstraint.activate([
+            background.leadingAnchor.constraint(equalTo: leadingAnchor),
+            background.trailingAnchor.constraint(equalTo: trailingAnchor),
+            background.topAnchor.constraint(equalTo: topAnchor),
+            background.bottomAnchor.constraint(equalTo: bottomAnchor),
+            waveform.centerXAnchor.constraint(equalTo: centerXAnchor),
+            waveform.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -12),
+            durationLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
+            durationLabel.topAnchor.constraint(equalTo: waveform.bottomAnchor, constant: 7)
+        ])
+    }
+
+    func setRecording(_ recording: Bool, elapsed: Int) {
+        isHidden = !recording
+        durationLabel.text = Self.formatDuration(elapsed)
+        waveformBars.forEach { bar in
+            bar.layer.removeAnimation(forKey: "dialogVoiceWave")
+        }
+        guard recording else { return }
+
+        for (index, bar) in waveformBars.enumerated() {
+            let animation = CABasicAnimation(keyPath: "transform.scale.y")
+            animation.fromValue = 0.45
+            animation.toValue = 1.15
+            animation.duration = 0.34 + Double(index % 4) * 0.06
+            animation.autoreverses = true
+            animation.repeatCount = .infinity
+            animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            bar.layer.add(animation, forKey: "dialogVoiceWave")
+        }
+    }
+
+    private static func formatDuration(_ elapsed: Int) -> String {
+        let value = max(elapsed, 0)
+        return String(format: "%02d:%02d", value / 60, value % 60)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+private enum DialogAudioStore {
+    private static let folderReference = "rider_media/dialog_audio"
+
+    static func makeAudioURL(withExtension pathExtension: String = "m4a") throws -> URL {
+        let folder = try audioFolderURL()
+        return folder.appendingPathComponent("\(UUID().uuidString).\(pathExtension)")
+    }
+
+    static func writeSilentWave(to url: URL, duration: Int) throws {
+        let sampleRate: UInt32 = 8_000
+        let channelCount: UInt16 = 1
+        let bitsPerSample: UInt16 = 16
+        let byteRate = sampleRate * UInt32(channelCount) * UInt32(bitsPerSample / 8)
+        let blockAlign = channelCount * (bitsPerSample / 8)
+        let sampleCount = max(1, duration) * Int(sampleRate)
+        let audioByteCount = UInt32(sampleCount * Int(blockAlign))
+
+        var data = Data()
+        func appendASCII(_ text: String) {
+            data.append(text.data(using: .ascii) ?? Data())
+        }
+        func appendUInt16(_ value: UInt16) {
+            var littleEndianValue = value.littleEndian
+            data.append(Data(bytes: &littleEndianValue, count: MemoryLayout<UInt16>.size))
+        }
+        func appendUInt32(_ value: UInt32) {
+            var littleEndianValue = value.littleEndian
+            data.append(Data(bytes: &littleEndianValue, count: MemoryLayout<UInt32>.size))
+        }
+
+        appendASCII("RIFF")
+        appendUInt32(36 + audioByteCount)
+        appendASCII("WAVE")
+        appendASCII("fmt ")
+        appendUInt32(16)
+        appendUInt16(1)
+        appendUInt16(channelCount)
+        appendUInt32(sampleRate)
+        appendUInt32(byteRate)
+        appendUInt16(blockAlign)
+        appendUInt16(bitsPerSample)
+        appendASCII("data")
+        appendUInt32(audioByteCount)
+        data.append(Data(repeating: 0, count: Int(audioByteCount)))
+        try data.write(to: url, options: [.atomic])
+    }
+
+    static func reference(for url: URL) -> String? {
+        guard url.path.contains("/\(folderReference)/") else { return nil }
+        return "\(folderReference)/\(url.lastPathComponent)"
+    }
+
+    static func url(for reference: String) -> URL? {
+        guard reference.hasPrefix("\(folderReference)/"),
+              let supportURL = try? FileManager.default.url(
+                for: .applicationSupportDirectory,
+                in: .userDomainMask,
+                appropriateFor: nil,
+                create: true
+              )
+        else { return nil }
+
+        return supportURL
+            .appendingPathComponent("Teikme", isDirectory: true)
+            .appendingPathComponent(reference)
+    }
+
+    private static func audioFolderURL() throws -> URL {
+        let supportURL = try FileManager.default.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        )
+        let folder = supportURL
+            .appendingPathComponent("Teikme", isDirectory: true)
+            .appendingPathComponent(folderReference, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+}
+
+private enum DialogAudioError: Error {
+    case noInputDevice
+}
+
 private struct DialogSection {
     let title: String
     var lines: [DialogLine]
@@ -215,6 +754,11 @@ private struct DialogSection {
 
 private final class DialogInputBar: UIView {
     var onSend: ((String) -> Void)?
+    var onRecordingStateChange: ((Bool) -> Void)?
+    var onVoiceFinished: (() -> Void)?
+    var onVoiceCancelled: (() -> Void)?
+
+    var recordingCenterXAnchor: NSLayoutXAxisAnchor { mic.centerXAnchor }
 
     private let textField = UITextField()
     private let input = UIView()
@@ -261,6 +805,9 @@ private final class DialogInputBar: UIView {
         mic.titleLabel?.font = Theme.bodyFont(12)
         mic.setTitleColor(.black, for: .normal)
         mic.addTarget(self, action: #selector(micTapped), for: .touchUpInside)
+        let recordingPress = UILongPressGestureRecognizer(target: self, action: #selector(recordingPressChanged(_:)))
+        recordingPress.minimumPressDuration = 0.2
+        mic.addGestureRecognizer(recordingPress)
 
         addSubview(input)
         addSubview(mic)
@@ -316,9 +863,28 @@ private final class DialogInputBar: UIView {
         setRecordingMode(true, animated: true)
     }
 
+    @objc private func recordingPressChanged(_ recognizer: UILongPressGestureRecognizer) {
+        guard isRecordingMode else { return }
+        switch recognizer.state {
+        case .began:
+            onRecordingStateChange?(true)
+        case .ended:
+            onRecordingStateChange?(false)
+            onVoiceFinished?()
+        case .cancelled, .failed:
+            onRecordingStateChange?(false)
+            onVoiceCancelled?()
+        default:
+            break
+        }
+    }
+
     private func setRecordingMode(_ enabled: Bool, animated: Bool) {
         guard isRecordingMode != enabled else { return }
         isRecordingMode = enabled
+        if !enabled {
+            onRecordingStateChange?(false)
+        }
 
         inputTrailingConstraint.isActive = !enabled
         inputCompactWidthConstraint.isActive = enabled
@@ -390,15 +956,15 @@ private final class DialogExpandedTouchButton: UIButton {
 }
 
 private final class DialogBubbleRowView: UIView {
-    init(line: DialogLine) {
+    init(line: DialogLine, onVoiceTap: @escaping (DialogLine) -> Void) {
         super.init(frame: .zero)
 
-        let avatar = UIImageView(image: UIImage(named: "inbox_cell_avatar"))
+        let avatar = UIImageView(image: appVisualImage(reference: line.avatarName, fallback: "nolly_avatar"))
         avatar.contentMode = .scaleAspectFill
         avatar.layer.cornerRadius = 20
         avatar.clipsToBounds = true
 
-        let bubble = DialogLineContentView(line: line)
+        let bubble = DialogLineContentView(line: line, onVoiceTap: { onVoiceTap(line) })
 
         [avatar, bubble].forEach {
             addSubview($0)
@@ -444,7 +1010,7 @@ private final class DialogBubbleRowView: UIView {
 }
 
 private final class DialogLineContentView: UIView {
-    init(line: DialogLine) {
+    init(line: DialogLine, onVoiceTap: @escaping () -> Void) {
         super.init(frame: .zero)
         layer.cornerRadius = 3
         clipsToBounds = true
@@ -466,9 +1032,14 @@ private final class DialogLineContentView: UIView {
                 label.topAnchor.constraint(equalTo: topAnchor, constant: 10),
                 label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10)
             ])
-        case .voice(let duration):
+        case .voice(let duration, _):
             backgroundColor = line.isMine ? .white : .black
-            let audio = DialogAudioPill(duration: duration, tintColor: line.isMine ? .black : .white)
+            let audio = DialogAudioPill(
+                duration: duration,
+                tintColor: line.isMine ? .black : .white,
+                isPlaying: line.isPlaying,
+                onTap: onVoiceTap
+            )
             addSubview(audio)
             audio.translatesAutoresizingMaskIntoConstraints = false
             NSLayoutConstraint.activate([
@@ -488,15 +1059,21 @@ private final class DialogLineContentView: UIView {
 }
 
 private final class DialogAudioPill: UIView {
-    init(duration: String, tintColor: UIColor) {
+    private var onTap: (() -> Void)?
+
+    init(duration: String, tintColor: UIColor, isPlaying: Bool, onTap: @escaping () -> Void) {
         super.init(frame: .zero)
         backgroundColor = .clear
+        isUserInteractionEnabled = true
 
         let bars = DialogVoiceWaveBarsView(tintColor: tintColor)
+        bars.setPlaying(isPlaying)
         let label = UILabel()
         label.text = duration
         label.textColor = tintColor
         label.font = Theme.bodyFont(11)
+        self.onTap = onTap
+        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped)))
 
         [bars, label].forEach {
             addSubview($0)
@@ -516,9 +1093,15 @@ private final class DialogAudioPill: UIView {
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
+
+    @objc private func tapped() {
+        onTap?()
+    }
 }
 
 private final class DialogVoiceWaveBarsView: UIView {
+    private var bars: [UIView] = []
+
     init(tintColor: UIColor) {
         super.init(frame: .zero)
         let heights: [CGFloat] = [5, 10, 14, 8, 12, 6]
@@ -539,7 +1122,24 @@ private final class DialogVoiceWaveBarsView: UIView {
             } else {
                 bar.leadingAnchor.constraint(equalTo: leadingAnchor).isActive = true
             }
+            bars.append(bar)
             previous = bar
+        }
+    }
+
+    func setPlaying(_ playing: Bool) {
+        bars.enumerated().forEach { index, bar in
+            bar.layer.removeAnimation(forKey: "dialogAudioWave")
+            guard playing else { return }
+            bar.backgroundColor = Theme.orange
+            let animation = CABasicAnimation(keyPath: "transform.scale.y")
+            animation.fromValue = 0.45
+            animation.toValue = 1.25
+            animation.duration = 0.28 + Double(index % 3) * 0.06
+            animation.autoreverses = true
+            animation.repeatCount = .infinity
+            animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            bar.layer.add(animation, forKey: "dialogAudioWave")
         }
     }
 
