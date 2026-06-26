@@ -1,3 +1,4 @@
+import Photos
 import UIKit
 
 private func aiCarFitPreviewCopy(model: String, bodyKit: String, style: String) -> String {
@@ -429,7 +430,54 @@ final class AIResultViewController: BaseViewController {
         ])
     }
 
-    @objc private func downloadTapped() {}
+    @objc private func downloadTapped() {
+        let image = appVisualImage(reference: creation?.imageResource, fallback: "ai_result_finished_image")
+        guard let image else {
+            presentInfo(title: "", copy: "Save failed. Please try again.")
+            return
+        }
+
+        switch PHPhotoLibrary.authorizationStatus(for: .addOnly) {
+        case .authorized, .limited:
+            saveImageToPhotoLibrary(image)
+        case .notDetermined:
+            PHPhotoLibrary.requestAuthorization(for: .addOnly) { [weak self] status in
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    if status == .authorized || status == .limited {
+                        self.saveImageToPhotoLibrary(image)
+                    } else {
+                        self.presentInfo(title: "", copy: "Photo library access is required to save.")
+                    }
+                }
+            }
+        case .denied, .restricted:
+            presentInfo(title: "", copy: "Photo library access is required to save.")
+        @unknown default:
+            presentInfo(title: "", copy: "Save failed. Please try again.")
+        }
+    }
+
+    private func saveImageToPhotoLibrary(_ image: UIImage) {
+        UIImageWriteToSavedPhotosAlbum(
+            image,
+            self,
+            #selector(image(_:didFinishSavingWithError:contextInfo:)),
+            nil
+        )
+    }
+
+    @objc private func image(
+        _ image: UIImage,
+        didFinishSavingWithError error: Error?,
+        contextInfo: UnsafeRawPointer
+    ) {
+        if error == nil {
+            presentInfo(title: "", copy: "Saved to photo library.")
+        } else {
+            presentInfo(title: "", copy: "Save failed. Please try again.")
+        }
+    }
 
     private func presentActionSheet() {
         let sheet = ReportBlockViewController(targetMember: "Nolly", targetContent: "AI CarFit result")
