@@ -50,6 +50,7 @@ struct RiderRoomSnapshot {
     let coverResource: String
     let descriptionText: String
     let displayAlias: String
+    let memberCount: Int
     let createdAt: Date
 }
 
@@ -468,6 +469,89 @@ final class AppDatabase {
             }
 
             try db.create(index: "idx_rider_room_state_created", on: "rider_room", columns: ["state", "created_at"])
+        }
+
+        migrator.registerMigration("seed rider rooms and rosters") { db in
+            try db.create(table: "rider_room_roster", ifNotExists: true) { table in
+                table.autoIncrementedPrimaryKey("id")
+                table.column("room_token", .text).notNull()
+                    .references("rider_room", column: "room_token", onDelete: .cascade)
+                table.column("account_token", .text).notNull()
+                    .references("rider_account", column: "account_token", onDelete: .cascade)
+                table.column("role_text", .text).notNull().defaults(to: "participant")
+                table.column("state", .text).notNull().defaults(to: "active")
+                table.column("created_at", .datetime).notNull()
+                table.column("updated_at", .datetime).notNull()
+                table.uniqueKey(["room_token", "account_token"])
+            }
+
+            try db.create(index: "idx_rider_room_roster_room", on: "rider_room_roster", columns: ["room_token", "state"])
+
+            let now = Date()
+            let seededRooms: [(String, String, String, String, [String])] = [
+                (
+                    "seed-room-luxury-ride-modders",
+                    "seed-rider-006",
+                    "room_modders_background",
+                    "Luxury Ride Modders",
+                    [
+                        "seed-rider-006", "seed-rider-001", "seed-rider-002", "seed-rider-003",
+                        "seed-rider-004", "seed-rider-005", "seed-rider-007", "seed-rider-008",
+                        "seed-rider-009", "seed-rider-010", "seed-rider-011", "seed-rider-012",
+                        "seed-rider-013", "seed-rider-014", "seed-rider-015", "seed-rider-016"
+                    ]
+                ),
+                (
+                    "seed-room-luxury-riders",
+                    "seed-rider-014",
+                    "room_riders_background",
+                    "Luxury Riders",
+                    [
+                        "seed-rider-014", "seed-rider-017", "seed-rider-018", "seed-rider-019",
+                        "seed-rider-020", "seed-rider-001", "seed-rider-004", "seed-rider-009"
+                    ]
+                )
+            ]
+
+            for (index, room) in seededRooms.enumerated() {
+                let createdAt = now.addingTimeInterval(TimeInterval(-(index + 1) * 3_600))
+                try db.execute(
+                    sql: """
+                    INSERT OR IGNORE INTO rider_room (
+                        room_token,
+                        account_token,
+                        cover_resource,
+                        description_text,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, ?, 'active', ?, ?)
+                    """,
+                    arguments: [room.0, room.1, room.2, room.3, createdAt, now]
+                )
+
+                for (memberIndex, accountToken) in room.4.enumerated() {
+                    try db.execute(
+                        sql: """
+                        INSERT OR IGNORE INTO rider_room_roster (
+                            room_token,
+                            account_token,
+                            role_text,
+                            state,
+                            created_at,
+                            updated_at
+                        ) VALUES (?, ?, ?, 'active', ?, ?)
+                        """,
+                        arguments: [
+                            room.0,
+                            accountToken,
+                            accountToken == room.1 ? "owner" : "participant",
+                            createdAt.addingTimeInterval(TimeInterval(memberIndex * 45)),
+                            now
+                        ]
+                    )
+                }
+            }
         }
 
         migrator.registerMigration("create rider restriction ledger") { db in
@@ -1237,12 +1321,16 @@ final class AppDatabase {
                        r.cover_resource,
                        r.description_text,
                        a.display_alias,
+                       COUNT(ro.account_token) AS member_count,
                        r.created_at
                 FROM rider_room r
                 JOIN rider_account a ON a.account_token = r.account_token
+                LEFT JOIN rider_room_roster ro ON ro.room_token = r.room_token
+                    AND ro.state = 'active'
                 WHERE r.state = 'active'
                   AND a.status = 'active'
-                ORDER BY r.created_at DESC, r.id DESC
+                GROUP BY r.room_token
+                ORDER BY member_count DESC, r.created_at DESC, r.id DESC
                 """
             ).compactMap { row in
                 guard let createdAt: Date = row["created_at"] else { return nil }
@@ -1252,6 +1340,7 @@ final class AppDatabase {
                     coverResource: row["cover_resource"],
                     descriptionText: row["description_text"],
                     displayAlias: row["display_alias"],
+                    memberCount: row["member_count"],
                     createdAt: createdAt
                 )
             }
@@ -1426,6 +1515,7 @@ final class AppDatabase {
                     """,
                     arguments: [spendingAmount, now, accountToken]
                 )
+                let roomToken = UUID().uuidString
                 try db.execute(
                     sql: """
                     INSERT INTO rider_room (
@@ -1439,13 +1529,30 @@ final class AppDatabase {
                     ) VALUES (?, ?, ?, ?, 'active', ?, ?)
                     """,
                     arguments: [
-                        UUID().uuidString,
+                        roomToken,
                         accountToken,
                         coverResource,
                         trimmedText,
                         now,
                         now
                     ]
+                )
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_room_roster (
+                        room_token,
+                        account_token,
+                        role_text,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, 'owner', 'active', ?, ?)
+                    ON CONFLICT(room_token, account_token) DO UPDATE SET
+                        role_text = 'owner',
+                        state = 'active',
+                        updated_at = excluded.updated_at
+                    """,
+                    arguments: [roomToken, accountToken, now, now]
                 )
                 return true
             }

@@ -5,6 +5,7 @@ extension Notification.Name {
     static let riderEntriesDidChange = Notification.Name("teikme.riderEntriesDidChange")
     static let riderLinksDidChange = Notification.Name("teikme.riderLinksDidChange")
     static let riderRoomsDidChange = Notification.Name("teikme.riderRoomsDidChange")
+    static let walletBalanceDidChange = Notification.Name("teikme.walletBalanceDidChange")
 }
 
 @MainActor
@@ -154,6 +155,7 @@ final class AppState {
 
     func addWalletBalance(_ amount: Int) {
         AppDatabase.shared.addCurrentWalletBalance(amount)
+        NotificationCenter.default.post(name: .walletBalanceDidChange, object: nil)
     }
 
     @discardableResult
@@ -173,6 +175,7 @@ final class AppState {
         )
         if creation != nil {
             NotificationCenter.default.post(name: .riderCreationsDidChange, object: nil)
+            NotificationCenter.default.post(name: .walletBalanceDidChange, object: nil)
         }
         return creation
     }
@@ -230,6 +233,7 @@ final class AppState {
         )
         if saved {
             NotificationCenter.default.post(name: .riderRoomsDidChange, object: nil)
+            NotificationCenter.default.post(name: .walletBalanceDidChange, object: nil)
         }
         return saved
     }

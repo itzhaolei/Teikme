@@ -166,14 +166,8 @@ final class HomeViewController: BaseViewController {
         }
 
         let rooms = AppState.shared.riderRooms
-        if rooms.isEmpty {
-            [("Luxury Ride Modders", "room_modders_background"), ("Luxury Riders", "room_riders_background")].forEach { title, backgroundName in
-                appendRoomCard(title: title, backgroundName: backgroundName)
-            }
-        } else {
-            rooms.forEach { room in
-                appendRoomCard(title: room.descriptionText, backgroundName: room.coverResource)
-            }
+        rooms.forEach { room in
+            appendRoomCard(title: room.descriptionText, backgroundName: room.coverResource)
         }
     }
 

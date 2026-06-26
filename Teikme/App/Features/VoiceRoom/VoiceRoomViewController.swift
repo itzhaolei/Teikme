@@ -80,14 +80,7 @@ final class VoiceRoomViewController: BaseViewController {
 
     private func reloadRooms() {
         let rooms = AppState.shared.riderRooms
-        if rooms.isEmpty {
-            roomItems = [
-                ("Luxury Ride Modders", "room_modders_background"),
-                ("Luxury Riders", "room_riders_background")
-            ]
-        } else {
-            roomItems = rooms.map { ($0.descriptionText, $0.coverResource) }
-        }
+        roomItems = rooms.map { ($0.descriptionText, $0.coverResource) }
         tableView.reloadData()
     }
 }

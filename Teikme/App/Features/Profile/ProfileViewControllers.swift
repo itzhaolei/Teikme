@@ -18,6 +18,7 @@ final class ProfileViewController: BaseViewController {
     private let bio = UILabel()
     private let connectionsButton = UIButton(type: .custom)
     private let audienceButton = UIButton(type: .custom)
+    private let walletAmountLabel = UILabel()
     private let creationsStack = UIStackView()
 
     override func viewDidLoad() {
@@ -139,6 +140,7 @@ final class ProfileViewController: BaseViewController {
         let stats = AppState.shared.riderStats
         configureStatsButton(connectionsButton, count: stats.outboundConnectionCount, label: "Following")
         configureStatsButton(audienceButton, count: stats.inboundConnectionCount, label: "Followers")
+        reloadWalletBalance()
         reloadCreations()
     }
 
@@ -184,6 +186,12 @@ final class ProfileViewController: BaseViewController {
             name: .riderLinksDidChange,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(walletBalanceDidChange),
+            name: .walletBalanceDidChange,
+            object: nil
+        )
     }
 
     @objc private func creationsDidChange() {
@@ -192,6 +200,10 @@ final class ProfileViewController: BaseViewController {
 
     @objc private func riderLinksDidChange() {
         reloadRiderIdentity()
+    }
+
+    @objc private func walletBalanceDidChange() {
+        reloadWalletBalance()
     }
 
     private func makeStatsView() -> UIStackView {
@@ -222,7 +234,43 @@ final class ProfileViewController: BaseViewController {
     }
 
     private func walletCard() -> UIView {
-        WalletBalanceBannerView(description: "Wallet", amount: AppState.shared.walletBalance)
+        let card = UIView()
+        card.layer.cornerRadius = 4
+        card.clipsToBounds = true
+
+        let background = UIImageView(image: UIImage(named: "wallet_banner_background"))
+        background.contentMode = .scaleAspectFill
+        background.clipsToBounds = true
+
+        let descriptionLabel = UILabel()
+        descriptionLabel.text = "Wallet"
+        descriptionLabel.textColor = .white
+        descriptionLabel.font = Theme.bodyFont(16, weight: .bold)
+
+        walletAmountLabel.textColor = .white
+        walletAmountLabel.font = Theme.titleFont(26)
+        reloadWalletBalance()
+
+        [background, descriptionLabel, walletAmountLabel].forEach {
+            card.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+
+        NSLayoutConstraint.activate([
+            background.leadingAnchor.constraint(equalTo: card.leadingAnchor),
+            background.trailingAnchor.constraint(equalTo: card.trailingAnchor),
+            background.topAnchor.constraint(equalTo: card.topAnchor),
+            background.bottomAnchor.constraint(equalTo: card.bottomAnchor),
+            descriptionLabel.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
+            descriptionLabel.topAnchor.constraint(equalTo: card.topAnchor, constant: 20),
+            walletAmountLabel.leadingAnchor.constraint(equalTo: descriptionLabel.leadingAnchor),
+            walletAmountLabel.topAnchor.constraint(equalTo: descriptionLabel.bottomAnchor, constant: 8)
+        ])
+        return card
+    }
+
+    private func reloadWalletBalance() {
+        walletAmountLabel.attributedText = Theme.attributedTitle("\(AppState.shared.walletBalance)", size: 26)
     }
 
     @objc private func openWallet() { UIApplication.shared.topNavigationController?.pushViewController(WalletViewController(), animated: true) }
