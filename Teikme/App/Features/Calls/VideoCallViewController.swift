@@ -6,8 +6,7 @@ final class VideoCallViewController: BaseViewController {
     private var dialogThread: RiderDialogThreadSnapshot?
     private let rearCameraView = UIView()
     private let frontCameraView = UIView()
-    private let rearSession = AVCaptureSession()
-    private let frontSession = AVCaptureSession()
+    private let cameraSession = AVCaptureMultiCamSession()
     private var rearPreviewLayer: AVCaptureVideoPreviewLayer?
     private var frontPreviewLayer: AVCaptureVideoPreviewLayer?
     private var didConfigureCameras = false
@@ -155,80 +154,90 @@ final class VideoCallViewController: BaseViewController {
             return
         }
         didConfigureCameras = true
-        let rearConfigured = configureRearCameraSession()
-        let frontConfigured = configureFrontCameraSession()
+        guard AVCaptureMultiCamSession.isMultiCamSupported else {
+            presentInfo(title: "", copy: "Video call camera is unavailable on this device.")
+            return
+        }
 
-        if !rearConfigured, !frontConfigured {
+        let configured = configureCameraSession()
+
+        if !configured.rear, !configured.front {
             presentInfo(title: "", copy: "No camera input is available.")
             return
         }
         startCameraCapture()
     }
 
-    private func configureRearCameraSession() -> Bool {
-        rearSession.beginConfiguration()
-        rearSession.sessionPreset = .high
-        defer { rearSession.commitConfiguration() }
+    private func configureCameraSession() -> (rear: Bool, front: Bool) {
+        cameraSession.beginConfiguration()
+        defer { cameraSession.commitConfiguration() }
 
-        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
+        let rearConfigured = configureCameraPreview(position: .back, targetView: rearCameraView) { [weak self] in
+            self?.rearPreviewLayer = $0
+        }
+        let frontConfigured = configureCameraPreview(position: .front, targetView: frontCameraView) { [weak self] in
+            self?.frontPreviewLayer = $0
+        }
+        return (rearConfigured, frontConfigured)
+    }
+
+    private func configureCameraPreview(
+        position: AVCaptureDevice.Position,
+        targetView: UIView,
+        previewLayerStore: (AVCaptureVideoPreviewLayer) -> Void
+    ) -> Bool {
+        guard let device = cameraDevice(position: position),
               let input = try? AVCaptureDeviceInput(device: device),
-              rearSession.canAddInput(input) else {
+              cameraSession.canAddInput(input) else {
             return false
         }
-        rearSession.addInput(input)
+        cameraSession.addInputWithNoConnections(input)
 
-        let previewLayer = AVCaptureVideoPreviewLayer(session: rearSession)
+        let previewLayer = AVCaptureVideoPreviewLayer(sessionWithNoConnection: cameraSession)
         previewLayer.videoGravity = .resizeAspectFill
-        previewLayer.frame = rearCameraView.bounds
-        rearCameraView.layer.insertSublayer(previewLayer, at: 0)
-        rearPreviewLayer = previewLayer
+        previewLayer.frame = targetView.bounds
+
+        guard let port = input.ports(
+            for: .video,
+            sourceDeviceType: device.deviceType,
+            sourceDevicePosition: position
+        ).first else {
+            return false
+        }
+
+        let connection = AVCaptureConnection(inputPort: port, videoPreviewLayer: previewLayer)
+        guard cameraSession.canAddConnection(connection) else {
+            return false
+        }
+
+        cameraSession.addConnection(connection)
+        targetView.layer.insertSublayer(previewLayer, at: 0)
+        previewLayerStore(previewLayer)
         return true
     }
 
-    private func configureFrontCameraSession() -> Bool {
-        frontSession.beginConfiguration()
-        frontSession.sessionPreset = .medium
-        defer { frontSession.commitConfiguration() }
-
-        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front),
-              let input = try? AVCaptureDeviceInput(device: device),
-              frontSession.canAddInput(input) else {
-            return false
-        }
-        frontSession.addInput(input)
-
-        let previewLayer = AVCaptureVideoPreviewLayer(session: frontSession)
-        previewLayer.videoGravity = .resizeAspectFill
-        previewLayer.frame = frontCameraView.bounds
-        frontCameraView.layer.insertSublayer(previewLayer, at: 0)
-        frontPreviewLayer = previewLayer
-        return true
+    private func cameraDevice(position: AVCaptureDevice.Position) -> AVCaptureDevice? {
+        AVCaptureDevice.DiscoverySession(
+            deviceTypes: [.builtInWideAngleCamera, .builtInDualWideCamera, .builtInDualCamera, .builtInTripleCamera],
+            mediaType: .video,
+            position: position
+        ).devices.first
     }
 
     private func startCameraCapture() {
-        let rearSession = rearSession
-        let frontSession = frontSession
+        let cameraSession = cameraSession
         DispatchQueue.global(qos: .userInitiated).async {
-            if !rearSession.isRunning {
-                rearSession.startRunning()
-            }
-            DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 0.4) {
-                if !frontSession.isRunning {
-                    frontSession.startRunning()
-                }
+            if !cameraSession.isRunning {
+                cameraSession.startRunning()
             }
         }
     }
 
     private func stopCameraCapture() {
-        let rearSession = rearSession
-        let frontSession = frontSession
+        let cameraSession = cameraSession
         DispatchQueue.global(qos: .userInitiated).async {
-            if rearSession.isRunning {
-                rearSession.stopRunning()
-            }
-            if frontSession.isRunning {
-                frontSession.stopRunning()
+            if cameraSession.isRunning {
+                cameraSession.stopRunning()
             }
         }
     }
