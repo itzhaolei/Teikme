@@ -119,6 +119,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
     private var wantsVoiceCapture = false
     private var voiceCaptureStartedAt: Date?
     private var voiceCaptureTimer: Timer?
+    private var isSimulatedVoiceCaptureActive = false
     private let maximumVoiceCaptureDuration: TimeInterval = 60
 
     init(roomToken: String? = nil) {
@@ -183,7 +184,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
         inputBar.onRecordingStateChange = { [weak self] isRecording in
             if isRecording {
                 self?.beginVoiceCapture()
-            } else if self?.audioRecorder == nil {
+            } else if self?.audioRecorder == nil, self?.isSimulatedVoiceCaptureActive == false {
                 self?.recordingIndicator.setRecording(false, elapsed: 0)
             }
         }
@@ -359,6 +360,10 @@ final class VoiceRoomDetailViewController: BaseViewController {
 
     private func beginVoiceCapture() {
         wantsVoiceCapture = true
+#if targetEnvironment(simulator)
+        startVoiceCapture()
+        return
+#endif
         let session = AVAudioSession.sharedInstance()
         switch session.recordPermission {
         case .granted:
@@ -388,12 +393,21 @@ final class VoiceRoomDetailViewController: BaseViewController {
     }
 
     private func startVoiceCapture() {
-        guard wantsVoiceCapture, audioRecorder == nil else { return }
+        guard wantsVoiceCapture, audioRecorder == nil, !isSimulatedVoiceCaptureActive else { return }
 
         do {
             audioPlayer?.stop()
             audioPlayer = nil
             playingDialogToken = nil
+#if targetEnvironment(simulator)
+            let url = try VoiceRoomAudioStore.makeAudioURL(withExtension: "wav")
+            audioRecorderURL = url
+            voiceCaptureStartedAt = Date()
+            isSimulatedVoiceCaptureActive = true
+            recordingIndicator.setRecording(true, elapsed: 0)
+            startVoiceCaptureTimer()
+            return
+#else
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.record, mode: .default)
             try session.setActive(true)
@@ -418,10 +432,12 @@ final class VoiceRoomDetailViewController: BaseViewController {
             voiceCaptureStartedAt = Date()
             recordingIndicator.setRecording(true, elapsed: 0)
             startVoiceCaptureTimer()
+#endif
         } catch {
             audioRecorder = nil
             audioRecorderURL = nil
             voiceCaptureStartedAt = nil
+            isSimulatedVoiceCaptureActive = false
             stopVoiceCaptureTimer()
             recordingIndicator.setRecording(false, elapsed: 0)
             deactivateAudioSession()
@@ -435,18 +451,35 @@ final class VoiceRoomDetailViewController: BaseViewController {
 
     private func finishVoiceCapture() {
         wantsVoiceCapture = false
-        guard let recorder = audioRecorder, let url = audioRecorderURL else {
+        guard let url = audioRecorderURL, audioRecorder != nil || isSimulatedVoiceCaptureActive else {
             stopVoiceCaptureTimer()
             voiceCaptureStartedAt = nil
+            isSimulatedVoiceCaptureActive = false
             recordingIndicator.setRecording(false, elapsed: 0)
             return
         }
 
         let duration = currentVoiceCaptureDuration()
-        recorder.stop()
+        if let recorder = audioRecorder {
+            recorder.stop()
+        } else if isSimulatedVoiceCaptureActive {
+            do {
+                try VoiceRoomAudioStore.writeSilentWave(to: url, duration: duration)
+            } catch {
+                audioRecorder = nil
+                audioRecorderURL = nil
+                voiceCaptureStartedAt = nil
+                isSimulatedVoiceCaptureActive = false
+                stopVoiceCaptureTimer()
+                recordingIndicator.setRecording(false, elapsed: 0)
+                presentInfo(title: "", copy: "Unable to save recording.")
+                return
+            }
+        }
         audioRecorder = nil
         audioRecorderURL = nil
         voiceCaptureStartedAt = nil
+        isSimulatedVoiceCaptureActive = false
         stopVoiceCaptureTimer()
         recordingIndicator.setRecording(false, elapsed: 0)
         deactivateAudioSession()
@@ -465,6 +498,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
         wantsVoiceCapture = false
         audioRecorder?.stop()
         audioRecorder = nil
+        isSimulatedVoiceCaptureActive = false
         voiceCaptureStartedAt = nil
         stopVoiceCaptureTimer()
         recordingIndicator.setRecording(false, elapsed: 0)
@@ -949,9 +983,48 @@ private final class VoiceWaveBarsView: UIView {
 private enum VoiceRoomAudioStore {
     private static let folderReference = "rider_media/room_audio"
 
-    static func makeAudioURL() throws -> URL {
+    static func makeAudioURL(withExtension pathExtension: String = "m4a") throws -> URL {
         let folder = try audioFolderURL()
-        return folder.appendingPathComponent("\(UUID().uuidString).m4a")
+        return folder.appendingPathComponent("\(UUID().uuidString).\(pathExtension)")
+    }
+
+    static func writeSilentWave(to url: URL, duration: Int) throws {
+        let sampleRate: UInt32 = 8_000
+        let channelCount: UInt16 = 1
+        let bitsPerSample: UInt16 = 16
+        let byteRate = sampleRate * UInt32(channelCount) * UInt32(bitsPerSample / 8)
+        let blockAlign = channelCount * (bitsPerSample / 8)
+        let sampleCount = max(1, duration) * Int(sampleRate)
+        let audioByteCount = UInt32(sampleCount * Int(blockAlign))
+
+        var data = Data()
+        func appendASCII(_ text: String) {
+            data.append(text.data(using: .ascii) ?? Data())
+        }
+        func appendUInt16(_ value: UInt16) {
+            var littleEndianValue = value.littleEndian
+            data.append(Data(bytes: &littleEndianValue, count: MemoryLayout<UInt16>.size))
+        }
+        func appendUInt32(_ value: UInt32) {
+            var littleEndianValue = value.littleEndian
+            data.append(Data(bytes: &littleEndianValue, count: MemoryLayout<UInt32>.size))
+        }
+
+        appendASCII("RIFF")
+        appendUInt32(36 + audioByteCount)
+        appendASCII("WAVE")
+        appendASCII("fmt ")
+        appendUInt32(16)
+        appendUInt16(1)
+        appendUInt16(channelCount)
+        appendUInt32(sampleRate)
+        appendUInt32(byteRate)
+        appendUInt16(blockAlign)
+        appendUInt16(bitsPerSample)
+        appendASCII("data")
+        appendUInt32(audioByteCount)
+        data.append(Data(repeating: 0, count: Int(audioByteCount)))
+        try data.write(to: url, options: [.atomic])
     }
 
     static func reference(for url: URL) -> String? {
