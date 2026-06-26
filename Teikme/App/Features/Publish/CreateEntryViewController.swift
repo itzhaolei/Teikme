@@ -157,7 +157,23 @@ final class CreateEntryViewController: BaseViewController, UIImagePickerControll
     }
 
     @objc private func done() {
-        let caption = entryCopyInput?.effectiveText(default: "Shared a new \(selectedCategory.lowercased()) update.") ?? "Shared a new \(selectedCategory.lowercased()) update."
+        guard selectedCoverImage != nil || selectedCoverReference != nil else {
+            presentInfo(title: "", copy: "Please select a cover image.")
+            return
+        }
+
+        let caption = entryCopyInput?.text.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !caption.isEmpty else {
+            presentInfo(title: "", copy: "Please enter copywriter.")
+            return
+        }
+
+        let category = selectedCategory.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !category.isEmpty else {
+            presentInfo(title: "", copy: "Please select a modification type.")
+            return
+        }
+
         runAfterCenterLoading { [weak self] in
             guard let self else { return }
             let imageResource: String
@@ -168,7 +184,7 @@ final class CreateEntryViewController: BaseViewController, UIImagePickerControll
             }
             let saved = AppState.shared.addPublicEntry(
                 imageResource: imageResource,
-                typeKey: self.selectedCategory,
+                typeKey: category,
                 copyText: caption
             )
             guard saved else {

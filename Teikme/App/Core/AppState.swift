@@ -3,9 +3,11 @@ import Foundation
 extension Notification.Name {
     static let riderCreationsDidChange = Notification.Name("teikme.riderCreationsDidChange")
     static let riderEntriesDidChange = Notification.Name("teikme.riderEntriesDidChange")
+    static let riderEntryRemarksDidChange = Notification.Name("teikme.riderEntryRemarksDidChange")
     static let riderLinksDidChange = Notification.Name("teikme.riderLinksDidChange")
     static let riderRoomsDidChange = Notification.Name("teikme.riderRoomsDidChange")
     static let riderRoomDialogsDidChange = Notification.Name("teikme.riderRoomDialogsDidChange")
+    static let riderPrivateDialogsDidChange = Notification.Name("teikme.riderPrivateDialogsDidChange")
     static let walletBalanceDidChange = Notification.Name("teikme.walletBalanceDidChange")
 }
 
@@ -83,8 +85,38 @@ final class AppState {
         AppDatabase.shared.riderCreations(accountToken: accountToken)
     }
 
+    func seededRiderDirectory(limit: Int = 8) -> [RiderDirectorySnapshot] {
+        AppDatabase.shared.seededRiderDirectory(limit: limit)
+    }
+
+    var privateDialogThreads: [RiderDialogThreadSnapshot] {
+        AppDatabase.shared.privateDialogThreads()
+    }
+
+    @discardableResult
+    func registerPrivateDialog(peerAccountToken: String, previewText: String = "") -> RiderDialogThreadSnapshot? {
+        let item = AppDatabase.shared.registerPrivateDialog(peerAccountToken: peerAccountToken, previewText: previewText)
+        if item != nil {
+            NotificationCenter.default.post(name: .riderPrivateDialogsDidChange, object: nil)
+        }
+        return item
+    }
+
     func publicEntries(typeKey: String) -> [RiderEntrySnapshot] {
         AppDatabase.shared.publicRiderEntries(typeKey: typeKey)
+    }
+
+    func entryRemarks(entryToken: String) -> [RiderEntryRemarkSnapshot] {
+        AppDatabase.shared.entryRemarks(entryToken: entryToken)
+    }
+
+    @discardableResult
+    func addEntryRemark(entryToken: String, bodyText: String) -> Bool {
+        let saved = AppDatabase.shared.addEntryRemark(entryToken: entryToken, bodyText: bodyText)
+        if saved {
+            NotificationCenter.default.post(name: .riderEntryRemarksDidChange, object: entryToken)
+        }
+        return saved
     }
 
     var riderRooms: [RiderRoomSnapshot] {

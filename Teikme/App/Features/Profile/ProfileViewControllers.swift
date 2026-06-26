@@ -541,6 +541,19 @@ final class EditProfileViewController: BaseViewController, UIImagePickerControll
             presentInfo(title: "", copy: "Please enter your name.")
             return
         }
+        let bioText = (bio.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !bioText.isEmpty else {
+            presentInfo(title: "", copy: "Please enter about me.")
+            return
+        }
+        guard selectedAvatarImage != nil || avatarReference != nil else {
+            presentInfo(title: "", copy: "Please select a profile photo.")
+            return
+        }
+        guard selectedBackgroundImage != nil || backgroundReference != nil else {
+            presentInfo(title: "", copy: "Please select a background image.")
+            return
+        }
 
         runAfterCenterLoading { [weak self] in
             guard let self else { return }
@@ -553,7 +566,7 @@ final class EditProfileViewController: BaseViewController, UIImagePickerControll
 
             let saved = AppState.shared.updateRiderIdentity(
                 displayAlias: displayAlias,
-                bioText: (self.bio.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines),
+                bioText: bioText,
                 avatarAsset: self.avatarReference,
                 backgroundAsset: self.backgroundReference
             )
@@ -920,7 +933,7 @@ final class OtherProfileViewController: BaseViewController {
     }
 
     @objc private func openDialog() {
-        UIApplication.shared.topNavigationController?.pushViewController(DialogViewController(), animated: true)
+        UIApplication.shared.topNavigationController?.pushViewController(DialogViewController(peerAccountToken: accountToken), animated: true)
     }
 }
 

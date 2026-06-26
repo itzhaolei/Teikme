@@ -140,7 +140,7 @@ final class EntryDetailViewController: BaseViewController {
     }
 
     @objc private func showRemarks() {
-        let sheet = RemarksPanelViewController()
+        let sheet = RemarksPanelViewController(entryToken: presentation?.entryToken)
         sheet.modalPresentationStyle = .overFullScreen
         sheet.modalTransitionStyle = .crossDissolve
         present(sheet, animated: true)

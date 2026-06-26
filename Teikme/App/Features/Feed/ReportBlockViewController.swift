@@ -4,13 +4,15 @@ final class ReportBlockViewController: UIViewController {
     private let stack = UIStackView()
     private let targetMember: String
     private let targetContent: String?
+    private let showsRestrictionAction: Bool
     private var restrictionButton: UIButton?
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
-    init(targetMember: String = "Nolly", targetContent: String? = nil) {
+    init(targetMember: String = "Nolly", targetContent: String? = nil, showsRestrictionAction: Bool = true) {
         self.targetMember = targetMember
         self.targetContent = targetContent
+        self.showsRestrictionAction = showsRestrictionAction
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -70,7 +72,7 @@ final class ReportBlockViewController: UIViewController {
             sheet.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             sheet.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             sheet.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            sheet.heightAnchor.constraint(equalToConstant: 274),
+            sheet.heightAnchor.constraint(equalToConstant: showsRestrictionAction ? 274 : 204),
             handle.centerXAnchor.constraint(equalTo: sheet.centerXAnchor),
             handle.topAnchor.constraint(equalTo: sheet.topAnchor, constant: 8),
             handle.widthAnchor.constraint(equalToConstant: 64),
@@ -102,7 +104,8 @@ final class ReportBlockViewController: UIViewController {
         reportButton.addTarget(self, action: #selector(report), for: .touchUpInside)
         cancelButton.addTarget(self, action: #selector(close), for: .touchUpInside)
         
-        [blockButton, reportButton, cancelButton].forEach {
+        let buttons = showsRestrictionAction ? [blockButton, reportButton, cancelButton] : [reportButton, cancelButton]
+        buttons.forEach {
             stack.addArrangedSubview($0)
             $0.heightAnchor.constraint(equalToConstant: 50).isActive = true
         }

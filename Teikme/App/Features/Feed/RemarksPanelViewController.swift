@@ -3,19 +3,28 @@ import UIKit
 final class RemarksPanelViewController: UIViewController {
     private struct Remark {
         let name: String
+        let avatarAsset: String?
         let copy: String
     }
 
+    private let entryToken: String?
     private let remarkInput = UITextField()
     private let tableView = UITableView(frame: .zero, style: .plain)
     private var inputBottomConstraint: NSLayoutConstraint?
     private var isKeyboardVisible = false
-    private var remarks: [Remark] = [
-        Remark(name: "Brycen", copy: "That’s a beast! 🔥 What mods did you go for?"),
-        Remark(name: "Tom", copy: "Clean and classy! Those rims are perfect.")
-    ]
+    private var remarks: [Remark] = []
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+
+    init(entryToken: String?) {
+        self.entryToken = entryToken
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        entryToken = nil
+        super.init(coder: coder)
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -109,6 +118,8 @@ final class RemarksPanelViewController: UIViewController {
             input.heightAnchor.constraint(equalToConstant: 46)
         ])
         observeKeyboard()
+        observeRemarks()
+        reloadRemarks()
     }
 
     override func viewSafeAreaInsetsDidChange() {
@@ -120,6 +131,50 @@ final class RemarksPanelViewController: UIViewController {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
+    }
+
+    private func reloadRemarks() {
+        guard let entryToken else {
+            remarks = []
+            tableView.reloadData()
+            updateEmptyState()
+            return
+        }
+
+        remarks = AppState.shared.entryRemarks(entryToken: entryToken).map {
+            Remark(name: $0.displayAlias, avatarAsset: $0.avatarAsset, copy: $0.bodyText)
+        }
+        tableView.reloadData()
+        updateEmptyState()
+    }
+
+    private func updateEmptyState() {
+        tableView.backgroundView = remarks.isEmpty ? emptyRemarksView() : nil
+    }
+
+    private func emptyRemarksView() -> UIView {
+        let container = UIView()
+        let icon = UIImageView(image: UIImage(systemName: "text.bubble")?.withRenderingMode(.alwaysTemplate))
+        icon.tintColor = UIColor.white.withAlphaComponent(0.45)
+        icon.contentMode = .scaleAspectFit
+        let label = UILabel()
+        label.text = "No comments yet."
+        label.textColor = UIColor.white.withAlphaComponent(0.55)
+        label.font = Theme.bodyFont(13)
+        label.textAlignment = .center
+        let stack = UIStackView(arrangedSubviews: [icon, label])
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 10
+        container.addSubview(stack)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            icon.widthAnchor.constraint(equalToConstant: 34),
+            icon.heightAnchor.constraint(equalToConstant: 34),
+            stack.centerXAnchor.constraint(equalTo: container.centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: container.centerYAnchor)
+        ])
+        return container
     }
 
     private func inputBar() -> UIView {
@@ -166,14 +221,28 @@ final class RemarksPanelViewController: UIViewController {
 
     @objc private func publishRemark() {
         guard let text = remarkInput.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else {
+            presentInfo(title: "", copy: "Please enter a comment.")
             return
         }
-        remarks.append(Remark(name: "You", copy: text))
-        remarkInput.text = nil
-        remarkInput.resignFirstResponder()
-        let indexPath = IndexPath(row: remarks.count - 1, section: 0)
-        tableView.insertRows(at: [indexPath], with: .automatic)
-        tableView.scrollToRow(at: indexPath, at: .bottom, animated: true)
+        guard let entryToken else {
+            presentInfo(title: "", copy: "Comment is unavailable.")
+            return
+        }
+
+        runAfterCenterLoading { [weak self] in
+            guard let self else { return }
+            let saved = AppState.shared.addEntryRemark(entryToken: entryToken, bodyText: text)
+            guard saved else {
+                self.presentInfo(title: "", copy: "Save failed. Please try again.")
+                return
+            }
+            self.remarkInput.text = nil
+            self.remarkInput.resignFirstResponder()
+            self.reloadRemarks()
+            if !self.remarks.isEmpty {
+                self.tableView.scrollToRow(at: IndexPath(row: 0, section: 0), at: .top, animated: true)
+            }
+        }
     }
 
     @objc private func close() {
@@ -201,6 +270,20 @@ final class RemarksPanelViewController: UIViewController {
             name: UIResponder.keyboardWillHideNotification,
             object: nil
         )
+    }
+
+    private func observeRemarks() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(entryRemarksDidChange(_:)),
+            name: .riderEntryRemarksDidChange,
+            object: nil
+        )
+    }
+
+    @objc private func entryRemarksDidChange(_ notification: Notification) {
+        guard notification.object as? String == entryToken else { return }
+        reloadRemarks()
     }
 
     @objc private func keyboardWillChangeFrame(_ notification: Notification) {
@@ -241,7 +324,7 @@ extension RemarksPanelViewController: UITableViewDataSource, UITableViewDelegate
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: RemarkCell.reuseIdentifier, for: indexPath) as! RemarkCell
         let remark = remarks[indexPath.row]
-        cell.configure(name: remark.name, copy: remark.copy)
+        cell.configure(name: remark.name, avatarAsset: remark.avatarAsset, copy: remark.copy)
         return cell
     }
 }
@@ -314,8 +397,9 @@ private final class RemarkCell: UITableViewCell {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func configure(name: String, copy: String) {
+    func configure(name: String, avatarAsset: String?, copy: String) {
         nameLabel.text = name
+        avatar.image = appVisualImage(reference: avatarAsset, fallback: "remarks_cell_avatar")
         copyLabel.text = copy
     }
 }

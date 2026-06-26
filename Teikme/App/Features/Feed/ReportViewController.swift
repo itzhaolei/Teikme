@@ -9,7 +9,7 @@ final class ReportViewController: BaseViewController {
         "Advertising harassment",
         "Other"
     ]
-    private var selectedReasonIndex = 0
+    private var selectedReasonIndex: Int?
     private var reasonButtons: [UIButton] = []
     private let descriptionTextView = PlaceholderTextView(placeholder: "Describe more clear reporting information")
 
@@ -131,10 +131,21 @@ final class ReportViewController: BaseViewController {
     }
 
     @objc private func submitTapped() {
+        guard let selectedReasonIndex else {
+            presentInfo(title: "", copy: "Please select a report reason.")
+            return
+        }
+
+        let details = descriptionTextView.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !details.isEmpty else {
+            presentInfo(title: "", copy: "Please enter report details.")
+            return
+        }
+
         let reason = reasons[selectedReasonIndex]
         runAfterCenterLoading { [weak self] in
             guard let self else { return }
-            AppState.shared.recordFlag(member: self.targetMember, content: self.targetContent, reason: reason)
+            AppState.shared.recordFlag(member: self.targetMember, content: self.targetContent, reason: "\(reason) - \(details)")
             self.presentInfo(title: "", copy: "Report submitted successfully.")
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
                 self?.navigationController?.popViewController(animated: true)

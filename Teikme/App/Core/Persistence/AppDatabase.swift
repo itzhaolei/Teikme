@@ -44,6 +44,16 @@ struct RiderEntrySnapshot {
     let acclaimCount: Int
 }
 
+struct RiderEntryRemarkSnapshot {
+    let remarkToken: String
+    let entryToken: String
+    let accountToken: String
+    let displayAlias: String
+    let avatarAsset: String?
+    let bodyText: String
+    let createdAt: Date
+}
+
 struct RiderRoomSnapshot {
     let roomToken: String
     let accountToken: String
@@ -71,6 +81,22 @@ struct RiderRoomDialogSnapshot {
     let durationText: String?
     let audioResource: String?
     let createdAt: Date
+}
+
+struct RiderDirectorySnapshot {
+    let accountToken: String
+    let displayAlias: String
+    let avatarAsset: String?
+}
+
+struct RiderDialogThreadSnapshot {
+    let dialogToken: String
+    let peerAccountToken: String
+    let displayAlias: String
+    let avatarAsset: String?
+    let previewText: String
+    let unreadCount: Int
+    let updatedAt: Date
 }
 
 @MainActor
@@ -694,6 +720,55 @@ final class AppDatabase {
             try db.create(index: "idx_rider_entry_acclaim_account", on: "rider_entry_acclaim", columns: ["account_token", "state"])
         }
 
+        migrator.registerMigration("create rider entry remark ledger") { db in
+            try db.create(table: "rider_entry_remark", ifNotExists: true) { table in
+                table.autoIncrementedPrimaryKey("id")
+                table.column("remark_token", .text).notNull().unique()
+                table.column("entry_token", .text).notNull()
+                    .references("rider_entry", column: "entry_token", onDelete: .cascade)
+                table.column("account_token", .text).notNull()
+                    .references("rider_account", column: "account_token", onDelete: .cascade)
+                table.column("body_text", .text).notNull()
+                table.column("state", .text).notNull().defaults(to: "active")
+                table.column("created_at", .datetime).notNull()
+                table.column("updated_at", .datetime).notNull()
+            }
+
+            try db.create(index: "idx_rider_entry_remark_entry", on: "rider_entry_remark", columns: ["entry_token", "state", "created_at"])
+            try db.create(index: "idx_rider_entry_remark_account", on: "rider_entry_remark", columns: ["account_token", "state"])
+
+            let entryToken = "seed-entry-seed-rider-001-1"
+            let exists = try Bool.fetchOne(
+                db,
+                sql: "SELECT EXISTS(SELECT 1 FROM rider_entry WHERE entry_token = ?)",
+                arguments: [entryToken]
+            ) ?? false
+            guard exists else { return }
+
+            let now = Date()
+            let seededRemarks: [(String, String, String, TimeInterval)] = [
+                ("seed-entry-remark-001", "seed-rider-003", "That setup feels seriously premium. The rim choice is perfect.", -120),
+                ("seed-entry-remark-002", "seed-rider-005", "Clean luxury energy — I’d love to see this with warmer cabin lighting.", -60)
+            ]
+            for item in seededRemarks {
+                let createdAt = now.addingTimeInterval(item.3)
+                try db.execute(
+                    sql: """
+                    INSERT OR IGNORE INTO rider_entry_remark (
+                        remark_token,
+                        entry_token,
+                        account_token,
+                        body_text,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, ?, 'active', ?, ?)
+                    """,
+                    arguments: [item.0, entryToken, item.1, item.2, createdAt, now]
+                )
+            }
+        }
+
         migrator.registerMigration("create rider room dialog ledger") { db in
             try db.create(table: "rider_room_dialog", ifNotExists: true) { table in
                 table.autoIncrementedPrimaryKey("id")
@@ -798,6 +873,26 @@ final class AppDatabase {
                     table.add(column: "audio_resource", .text)
                 }
             }
+        }
+
+        migrator.registerMigration("create private rider dialog roster") { db in
+            try db.create(table: "rider_private_dialog", ifNotExists: true) { table in
+                table.autoIncrementedPrimaryKey("id")
+                table.column("dialog_token", .text).notNull().unique()
+                table.column("first_account_token", .text).notNull()
+                    .references("rider_account", column: "account_token", onDelete: .cascade)
+                table.column("second_account_token", .text).notNull()
+                    .references("rider_account", column: "account_token", onDelete: .cascade)
+                table.column("preview_text", .text).notNull().defaults(to: "")
+                table.column("unread_count", .integer).notNull().defaults(to: 0)
+                table.column("state", .text).notNull().defaults(to: "active")
+                table.column("created_at", .datetime).notNull()
+                table.column("updated_at", .datetime).notNull()
+                table.uniqueKey(["first_account_token", "second_account_token"])
+            }
+
+            try db.create(index: "idx_rider_private_dialog_first", on: "rider_private_dialog", columns: ["first_account_token", "state", "updated_at"])
+            try db.create(index: "idx_rider_private_dialog_second", on: "rider_private_dialog", columns: ["second_account_token", "state", "updated_at"])
         }
 
         return migrator
@@ -1369,6 +1464,127 @@ final class AppDatabase {
         }
     }
 
+    func seededRiderDirectory(limit: Int) -> [RiderDirectorySnapshot] {
+        (try? writer.read { db in
+            try Row.fetchAll(
+                db,
+                sql: """
+                SELECT account_token,
+                       display_alias,
+                       avatar_asset
+                FROM rider_account
+                WHERE login_kind = 'seeded'
+                  AND status = 'active'
+                ORDER BY random()
+                LIMIT ?
+                """,
+                arguments: [max(limit, 0)]
+            ).map {
+                RiderDirectorySnapshot(
+                    accountToken: $0["account_token"],
+                    displayAlias: $0["display_alias"],
+                    avatarAsset: $0["avatar_asset"]
+                )
+            }
+        }) ?? []
+    }
+
+    func privateDialogThreads() -> [RiderDialogThreadSnapshot] {
+        (try? writer.read { db in
+            guard let accountToken = try activeAccountToken(db) else { return [] }
+            return try Row.fetchAll(
+                db,
+                sql: """
+                SELECT d.dialog_token,
+                       CASE
+                           WHEN d.first_account_token = ? THEN d.second_account_token
+                           ELSE d.first_account_token
+                       END AS peer_account_token,
+                       a.display_alias,
+                       a.avatar_asset,
+                       d.preview_text,
+                       d.unread_count,
+                       d.updated_at
+                FROM rider_private_dialog d
+                JOIN rider_account a ON a.account_token = CASE
+                    WHEN d.first_account_token = ? THEN d.second_account_token
+                    ELSE d.first_account_token
+                END
+                WHERE (d.first_account_token = ? OR d.second_account_token = ?)
+                  AND d.state = 'active'
+                  AND a.status = 'active'
+                ORDER BY d.updated_at DESC, d.id DESC
+                """,
+                arguments: [accountToken, accountToken, accountToken, accountToken]
+            ).compactMap { row in
+                guard let updatedAt: Date = row["updated_at"] else { return nil }
+                return RiderDialogThreadSnapshot(
+                    dialogToken: row["dialog_token"],
+                    peerAccountToken: row["peer_account_token"],
+                    displayAlias: row["display_alias"],
+                    avatarAsset: row["avatar_asset"],
+                    previewText: row["preview_text"],
+                    unreadCount: row["unread_count"],
+                    updatedAt: updatedAt
+                )
+            }
+        }) ?? []
+    }
+
+    @discardableResult
+    func registerPrivateDialog(peerAccountToken: String, previewText: String) -> RiderDialogThreadSnapshot? {
+        let trimmedPreview = previewText.trimmingCharacters(in: .whitespacesAndNewlines)
+        do {
+            return try writer.write { db in
+                guard let accountToken = try activeAccountToken(db),
+                      accountToken != peerAccountToken else {
+                    return nil
+                }
+
+                let pair = [accountToken, peerAccountToken].sorted()
+                let now = Date()
+                let existingToken = try String.fetchOne(
+                    db,
+                    sql: """
+                    SELECT dialog_token
+                    FROM rider_private_dialog
+                    WHERE first_account_token = ?
+                      AND second_account_token = ?
+                    LIMIT 1
+                    """,
+                    arguments: [pair[0], pair[1]]
+                )
+                let dialogToken = existingToken ?? UUID().uuidString
+                let preview = trimmedPreview.isEmpty ? "Started a conversation." : trimmedPreview
+
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_private_dialog (
+                        dialog_token,
+                        first_account_token,
+                        second_account_token,
+                        preview_text,
+                        unread_count,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, ?, 0, 'active', ?, ?)
+                    ON CONFLICT(first_account_token, second_account_token) DO UPDATE SET
+                        preview_text = excluded.preview_text,
+                        state = 'active',
+                        updated_at = excluded.updated_at
+                    """,
+                    arguments: [dialogToken, pair[0], pair[1], preview, now, now]
+                )
+
+                return try privateDialogThread(db, dialogToken: dialogToken, activeToken: accountToken)
+            }
+        } catch {
+            assertionFailure("Unable to register rider dialog: \(error)")
+            return nil
+        }
+    }
+
     func riderCreations(accountToken: String) -> [RiderCreationSnapshot] {
         (try? writer.read { db in
             try Row.fetchAll(
@@ -1434,6 +1650,97 @@ final class AppDatabase {
                 )
             }
         }) ?? []
+    }
+
+    func entryRemarks(entryToken: String) -> [RiderEntryRemarkSnapshot] {
+        let trimmedToken = entryToken.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedToken.isEmpty else { return [] }
+
+        return (try? writer.read { db in
+            try Row.fetchAll(
+                db,
+                sql: """
+                SELECT r.remark_token,
+                       r.entry_token,
+                       r.account_token,
+                       a.display_alias,
+                       a.avatar_asset,
+                       r.body_text,
+                       r.created_at
+                FROM rider_entry_remark r
+                JOIN rider_account a ON a.account_token = r.account_token
+                WHERE r.entry_token = ?
+                  AND r.state = 'active'
+                  AND a.status = 'active'
+                ORDER BY r.created_at DESC, r.id DESC
+                """,
+                arguments: [trimmedToken]
+            ).compactMap { row in
+                guard let createdAt: Date = row["created_at"] else { return nil }
+                return RiderEntryRemarkSnapshot(
+                    remarkToken: row["remark_token"],
+                    entryToken: row["entry_token"],
+                    accountToken: row["account_token"],
+                    displayAlias: row["display_alias"],
+                    avatarAsset: row["avatar_asset"],
+                    bodyText: row["body_text"],
+                    createdAt: createdAt
+                )
+            }
+        }) ?? []
+    }
+
+    @discardableResult
+    func addEntryRemark(entryToken: String, bodyText: String) -> Bool {
+        let trimmedToken = entryToken.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedText = bodyText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedToken.isEmpty, !trimmedText.isEmpty else { return false }
+
+        do {
+            return try writer.write { db in
+                guard let accountToken = try activeAccountToken(db) else { return false }
+                let exists = try Bool.fetchOne(
+                    db,
+                    sql: """
+                    SELECT EXISTS(
+                        SELECT 1
+                        FROM rider_entry
+                        WHERE entry_token = ?
+                          AND state = 'active'
+                    )
+                    """,
+                    arguments: [trimmedToken]
+                ) ?? false
+                guard exists else { return false }
+
+                let now = Date()
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_entry_remark (
+                        remark_token,
+                        entry_token,
+                        account_token,
+                        body_text,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, ?, 'active', ?, ?)
+                    """,
+                    arguments: [
+                        UUID().uuidString,
+                        trimmedToken,
+                        accountToken,
+                        trimmedText,
+                        now,
+                        now
+                    ]
+                )
+                return true
+            }
+        } catch {
+            assertionFailure("Unable to add entry remark: \(error)")
+            return false
+        }
     }
 
     func publicRiderRooms() -> [RiderRoomSnapshot] {
@@ -2081,6 +2388,45 @@ final class AppDatabase {
             sql: "SELECT account_token FROM rider_account WHERE lower(display_alias) = lower(?) AND status = 'active' ORDER BY id DESC LIMIT 1",
             arguments: [displayAlias]
         )
+    }
+
+    private func privateDialogThread(_ db: Database, dialogToken: String, activeToken: String) throws -> RiderDialogThreadSnapshot? {
+        try Row.fetchOne(
+            db,
+            sql: """
+            SELECT d.dialog_token,
+                   CASE
+                       WHEN d.first_account_token = ? THEN d.second_account_token
+                       ELSE d.first_account_token
+                   END AS peer_account_token,
+                   a.display_alias,
+                   a.avatar_asset,
+                   d.preview_text,
+                   d.unread_count,
+                   d.updated_at
+            FROM rider_private_dialog d
+            JOIN rider_account a ON a.account_token = CASE
+                WHEN d.first_account_token = ? THEN d.second_account_token
+                ELSE d.first_account_token
+            END
+            WHERE d.dialog_token = ?
+              AND d.state = 'active'
+              AND a.status = 'active'
+            LIMIT 1
+            """,
+            arguments: [activeToken, activeToken, dialogToken]
+        ).flatMap { row in
+            guard let updatedAt: Date = row["updated_at"] else { return nil }
+            return RiderDialogThreadSnapshot(
+                dialogToken: row["dialog_token"],
+                peerAccountToken: row["peer_account_token"],
+                displayAlias: row["display_alias"],
+                avatarAsset: row["avatar_asset"],
+                previewText: row["preview_text"],
+                unreadCount: row["unread_count"],
+                updatedAt: updatedAt
+            )
+        }
     }
 
     private func currentConnectionAliases(sql: String) -> [String] {

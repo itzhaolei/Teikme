@@ -285,7 +285,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
     }
 
     @objc private func openMore() {
-        let sheet = ReportBlockViewController()
+        let sheet = ReportBlockViewController(showsRestrictionAction: false)
         sheet.modalPresentationStyle = .overFullScreen
         sheet.modalTransitionStyle = .crossDissolve
         present(sheet, animated: true)

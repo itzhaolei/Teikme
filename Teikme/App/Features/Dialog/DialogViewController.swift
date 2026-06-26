@@ -1,6 +1,8 @@
 import UIKit
 
 final class DialogViewController: BaseViewController {
+    private let peerAccountToken: String?
+    private var peerDisplayAlias = "Pyrlen"
     private var sections = [
         DialogSection(
             title: "Today",
@@ -15,8 +17,22 @@ final class DialogViewController: BaseViewController {
     private let inputBar = DialogInputBar()
     private var inputBarBottomConstraint: NSLayoutConstraint?
 
+    init(peerAccountToken: String? = nil) {
+        self.peerAccountToken = peerAccountToken
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        self.peerAccountToken = nil
+        super.init(coder: coder)
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        if let peerAccountToken, let profile = AppState.shared.riderProfile(accountToken: peerAccountToken) {
+            peerDisplayAlias = profile.displayAlias
+            AppState.shared.registerPrivateDialog(peerAccountToken: peerAccountToken)
+        }
         let navigationBar = addTopNavigationBar(
             leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
             rightImage: UIImage(named: "voice_room_more_icon")?.withRenderingMode(.alwaysOriginal),
@@ -25,7 +41,7 @@ final class DialogViewController: BaseViewController {
         )
 
         let titleLabel = UILabel()
-        titleLabel.attributedText = Theme.attributedTitle("Pyrlen", size: 20)
+        titleLabel.attributedText = Theme.attributedTitle(peerDisplayAlias, size: 20)
         titleLabel.contentMode = .center
         titleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 
@@ -117,7 +133,11 @@ final class DialogViewController: BaseViewController {
     }
 
     private func dispatchLine(_ text: String) {
-        sections[sections.count - 1].lines.append(DialogLine(content: .text(text.isEmpty ? "Looks clean!" : text), isMine: true))
+        let copy = text.isEmpty ? "Looks clean!" : text
+        sections[sections.count - 1].lines.append(DialogLine(content: .text(copy), isMine: true))
+        if let peerAccountToken {
+            AppState.shared.registerPrivateDialog(peerAccountToken: peerAccountToken, previewText: copy)
+        }
         reload()
     }
 
@@ -126,7 +146,7 @@ final class DialogViewController: BaseViewController {
     }
 
     @objc private func openReport() {
-        let sheet = ReportBlockViewController(targetMember: "Pyrlen", targetContent: "Chat conversation")
+        let sheet = ReportBlockViewController(targetMember: peerDisplayAlias, targetContent: "Chat conversation")
         sheet.modalPresentationStyle = .overFullScreen
         sheet.modalTransitionStyle = .crossDissolve
         present(sheet, animated: true)
