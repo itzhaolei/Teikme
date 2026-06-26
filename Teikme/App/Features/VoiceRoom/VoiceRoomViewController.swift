@@ -158,7 +158,14 @@ final class VoiceRoomDetailViewController: BaseViewController {
             onRightTap: { [weak self] in self?.openMore() }
         )
 
-        let participants = VoiceRoomParticipantsView()
+        let room = contextToken.flatMap { token in
+            AppState.shared.riderRooms.first { $0.roomToken == token }
+        }
+        let roster = contextToken.map { AppState.shared.riderRoomRoster(roomToken: $0, limit: 3) } ?? []
+        let participants = VoiceRoomParticipantsView(
+            avatarReferences: roster.map(\.avatarAsset),
+            extraCount: max((room?.memberCount ?? roster.count) - roster.count, 0)
+        )
         lineScrollView.showsVerticalScrollIndicator = false
         lineScrollView.alwaysBounceVertical = true
 
@@ -350,49 +357,65 @@ private enum VoiceRoomLine {
 }
 
 private final class VoiceRoomParticipantsView: UIView {
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    init(avatarReferences: [String?], extraCount: Int) {
+        super.init(frame: .zero)
         backgroundColor = .black
         layer.cornerRadius = 4
 
-        let first = avatar("nolly_avatar")
-        let second = avatar("restricted_roster_avatar")
-        let third = avatar("room_riders_background")
+        let references = avatarReferences.isEmpty ? ["nolly_avatar"] : avatarReferences
+        let avatarViews = references.prefix(3).map { avatar($0) }
         let count = UILabel()
-        count.text = "+12"
+        count.text = "+\(extraCount)"
         count.textColor = .white
         count.font = Theme.bodyFont(13)
+        count.isHidden = extraCount <= 0
 
-        [first, second, third, count].forEach {
+        (avatarViews + [count]).forEach {
             addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
 
-        NSLayoutConstraint.activate([
-            first.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 13),
-            first.centerYAnchor.constraint(equalTo: centerYAnchor),
-            first.widthAnchor.constraint(equalToConstant: 24),
-            first.heightAnchor.constraint(equalToConstant: 24),
-            second.leadingAnchor.constraint(equalTo: first.trailingAnchor, constant: 8),
-            second.centerYAnchor.constraint(equalTo: centerYAnchor),
-            second.widthAnchor.constraint(equalToConstant: 24),
-            second.heightAnchor.constraint(equalToConstant: 24),
-            third.leadingAnchor.constraint(equalTo: second.trailingAnchor, constant: 8),
-            third.centerYAnchor.constraint(equalTo: centerYAnchor),
-            third.widthAnchor.constraint(equalToConstant: 24),
-            third.heightAnchor.constraint(equalToConstant: 24),
-            count.leadingAnchor.constraint(equalTo: third.trailingAnchor, constant: 11),
-            count.centerYAnchor.constraint(equalTo: centerYAnchor),
-            count.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -13)
-        ])
+        var constraints: [NSLayoutConstraint] = []
+        var previousView: UIView?
+        avatarViews.forEach { imageView in
+            constraints += [
+                imageView.centerYAnchor.constraint(equalTo: centerYAnchor),
+                imageView.widthAnchor.constraint(equalToConstant: 24),
+                imageView.heightAnchor.constraint(equalToConstant: 24)
+            ]
+
+            if let previousView {
+                constraints.append(imageView.leadingAnchor.constraint(equalTo: previousView.trailingAnchor, constant: 8))
+            } else {
+                constraints.append(imageView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 13))
+            }
+            previousView = imageView
+        }
+
+        if let previousView, extraCount > 0 {
+            constraints += [
+                count.leadingAnchor.constraint(equalTo: previousView.trailingAnchor, constant: 11),
+                count.centerYAnchor.constraint(equalTo: centerYAnchor),
+                count.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -13)
+            ]
+        } else if let previousView {
+            constraints.append(previousView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -13))
+        } else {
+            constraints += [
+                count.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 13),
+                count.centerYAnchor.constraint(equalTo: centerYAnchor),
+                count.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -13)
+            ]
+        }
+        NSLayoutConstraint.activate(constraints)
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
-    private func avatar(_ imageName: String) -> UIImageView {
-        let imageView = UIImageView(image: UIImage(named: imageName))
+    private func avatar(_ imageReference: String?) -> UIImageView {
+        let imageView = UIImageView(image: appVisualImage(reference: imageReference, fallback: "nolly_avatar"))
         imageView.contentMode = .scaleAspectFill
         imageView.layer.cornerRadius = 12
         imageView.clipsToBounds = true

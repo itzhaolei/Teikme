@@ -54,6 +54,12 @@ struct RiderRoomSnapshot {
     let createdAt: Date
 }
 
+struct RiderRoomRosterSnapshot {
+    let accountToken: String
+    let avatarAsset: String?
+    let joinedAt: Date
+}
+
 @MainActor
 final class AppDatabase {
     static let shared = AppDatabase()
@@ -1342,6 +1348,34 @@ final class AppDatabase {
                     displayAlias: row["display_alias"],
                     memberCount: row["member_count"],
                     createdAt: createdAt
+                )
+            }
+        }) ?? []
+    }
+
+    func riderRoomRoster(roomToken: String, limit: Int = 3) -> [RiderRoomRosterSnapshot] {
+        (try? writer.read { db in
+            try Row.fetchAll(
+                db,
+                sql: """
+                SELECT ro.account_token,
+                       a.avatar_asset,
+                       ro.created_at
+                FROM rider_room_roster ro
+                JOIN rider_account a ON a.account_token = ro.account_token
+                WHERE ro.room_token = ?
+                  AND ro.state = 'active'
+                  AND a.status = 'active'
+                ORDER BY ro.created_at DESC, ro.id DESC
+                LIMIT ?
+                """,
+                arguments: [roomToken, max(limit, 0)]
+            ).compactMap { row in
+                guard let joinedAt: Date = row["created_at"] else { return nil }
+                return RiderRoomRosterSnapshot(
+                    accountToken: row["account_token"],
+                    avatarAsset: row["avatar_asset"],
+                    joinedAt: joinedAt
                 )
             }
         }) ?? []

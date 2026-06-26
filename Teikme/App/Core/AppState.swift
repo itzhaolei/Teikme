@@ -90,6 +90,10 @@ final class AppState {
         AppDatabase.shared.publicRiderRooms()
     }
 
+    func riderRoomRoster(roomToken: String, limit: Int = 3) -> [RiderRoomRosterSnapshot] {
+        AppDatabase.shared.riderRoomRoster(roomToken: roomToken, limit: limit)
+    }
+
     func hasAcclaimedEntry(_ entryToken: String) -> Bool {
         AppDatabase.shared.currentHasAcclaimedEntry(entryToken)
     }
