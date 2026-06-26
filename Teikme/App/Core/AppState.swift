@@ -5,6 +5,7 @@ extension Notification.Name {
     static let riderEntriesDidChange = Notification.Name("teikme.riderEntriesDidChange")
     static let riderLinksDidChange = Notification.Name("teikme.riderLinksDidChange")
     static let riderRoomsDidChange = Notification.Name("teikme.riderRoomsDidChange")
+    static let riderRoomDialogsDidChange = Notification.Name("teikme.riderRoomDialogsDidChange")
     static let walletBalanceDidChange = Notification.Name("teikme.walletBalanceDidChange")
 }
 
@@ -92,6 +93,30 @@ final class AppState {
 
     func riderRoomRoster(roomToken: String, limit: Int = 3) -> [RiderRoomRosterSnapshot] {
         AppDatabase.shared.riderRoomRoster(roomToken: roomToken, limit: limit)
+    }
+
+    func riderRoomDialogs(roomToken: String) -> [RiderRoomDialogSnapshot] {
+        AppDatabase.shared.riderRoomDialogs(roomToken: roomToken)
+    }
+
+    @discardableResult
+    func addRiderRoomTextDialog(roomToken: String, bodyText: String) -> Bool {
+        let saved = AppDatabase.shared.addRiderRoomTextDialog(roomToken: roomToken, bodyText: bodyText)
+        if saved {
+            NotificationCenter.default.post(name: .riderRoomDialogsDidChange, object: roomToken)
+            NotificationCenter.default.post(name: .riderRoomsDidChange, object: nil)
+        }
+        return saved
+    }
+
+    @discardableResult
+    func addRiderRoomVoiceDialog(roomToken: String, durationText: String) -> Bool {
+        let saved = AppDatabase.shared.addRiderRoomVoiceDialog(roomToken: roomToken, durationText: durationText)
+        if saved {
+            NotificationCenter.default.post(name: .riderRoomDialogsDidChange, object: roomToken)
+            NotificationCenter.default.post(name: .riderRoomsDidChange, object: nil)
+        }
+        return saved
     }
 
     func hasAcclaimedEntry(_ entryToken: String) -> Bool {

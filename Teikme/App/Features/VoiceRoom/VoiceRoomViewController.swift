@@ -110,13 +110,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
     private let inputBar = VoiceRoomInputBar()
     private let recordingIndicator = VoiceRoomRecordingIndicatorView()
     private var inputBarBottomConstraint: NSLayoutConstraint?
-
-    private let lines: [VoiceRoomLine] = [
-        .voice(name: "Yokura", avatarName: "trends_cell_main_image", duration: "12'", width: 139),
-        .text(name: "Kolly", avatarName: "restricted_roster_avatar", text: "Thinking about swapping out my stock exhaust for something louder.", width: 336),
-        .voice(name: "Yokura", avatarName: "trends_cell_main_image", duration: "12'", width: 139),
-        .text(name: "Lucas", avatarName: "room_riders_background", text: "Definitely go for a titanium exhaust. Lightweight and sounds amazing!", width: 347)
-    ]
+    private var lines: [VoiceRoomLine] = []
 
     init(roomToken: String? = nil) {
         contextToken = roomToken
@@ -172,13 +166,16 @@ final class VoiceRoomDetailViewController: BaseViewController {
         lineStack.axis = .vertical
         lineStack.alignment = .leading
         lineStack.spacing = 12
-        lines.forEach { lineStack.addArrangedSubview(VoiceRoomLineBubbleView(line: $0)) }
 
-        inputBar.onSend = { [weak self] in
+        inputBar.onSend = { [weak self] text in
+            self?.addTextLine(text)
             self?.view.endEditing(true)
         }
         inputBar.onRecordingStateChange = { [weak self] isRecording in
             self?.recordingIndicator.setRecording(isRecording)
+        }
+        inputBar.onVoiceFinished = { [weak self] in
+            self?.addVoiceLine()
         }
 
         let dismissKeyboardTap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
@@ -245,6 +242,8 @@ final class VoiceRoomDetailViewController: BaseViewController {
         ])
 
         observeKeyboard()
+        observeDialogChanges()
+        reloadRoomLines()
     }
 
     override func viewDidLayoutSubviews() {
@@ -278,6 +277,58 @@ final class VoiceRoomDetailViewController: BaseViewController {
         lineScrollView.setContentOffset(CGPoint(x: 0, y: bottomOffset), animated: false)
     }
 
+    private func reloadRoomLines() {
+        guard let contextToken else {
+            lines = []
+            renderLines()
+            return
+        }
+
+        lines = AppState.shared.riderRoomDialogs(roomToken: contextToken).map { dialog in
+            if dialog.lineKind == "voice" {
+                return .voice(
+                    name: dialog.displayAlias,
+                    avatarName: dialog.avatarAsset,
+                    duration: dialog.durationText ?? "12'",
+                    width: 139
+                )
+            }
+
+            return .text(
+                name: dialog.displayAlias,
+                avatarName: dialog.avatarAsset,
+                text: dialog.bodyText,
+                width: 336
+            )
+        }
+        renderLines()
+    }
+
+    private func renderLines() {
+        lineStack.arrangedSubviews.forEach {
+            lineStack.removeArrangedSubview($0)
+            $0.removeFromSuperview()
+        }
+        lines.forEach { lineStack.addArrangedSubview(VoiceRoomLineBubbleView(line: $0)) }
+        view.setNeedsLayout()
+        view.layoutIfNeeded()
+        scrollLinesToBottom()
+    }
+
+    private func addTextLine(_ text: String) {
+        guard let contextToken else { return }
+        if AppState.shared.addRiderRoomTextDialog(roomToken: contextToken, bodyText: text) {
+            reloadRoomLines()
+        }
+    }
+
+    private func addVoiceLine() {
+        guard let contextToken else { return }
+        if AppState.shared.addRiderRoomVoiceDialog(roomToken: contextToken, durationText: "12'") {
+            reloadRoomLines()
+        }
+    }
+
     private func observeKeyboard() {
         NotificationCenter.default.addObserver(
             self,
@@ -291,6 +342,20 @@ final class VoiceRoomDetailViewController: BaseViewController {
             name: UIResponder.keyboardWillHideNotification,
             object: nil
         )
+    }
+
+    private func observeDialogChanges() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(roomDialogsDidChange(_:)),
+            name: .riderRoomDialogsDidChange,
+            object: nil
+        )
+    }
+
+    @objc private func roomDialogsDidChange(_ notification: Notification) {
+        guard let token = notification.object as? String, token == contextToken else { return }
+        reloadRoomLines()
     }
 
     @objc private func keyboardWillChangeFrame(_ notification: Notification) {
@@ -330,8 +395,8 @@ extension VoiceRoomDetailViewController: UIGestureRecognizerDelegate {
 }
 
 private enum VoiceRoomLine {
-    case voice(name: String, avatarName: String, duration: String, width: CGFloat)
-    case text(name: String, avatarName: String, text: String, width: CGFloat)
+    case voice(name: String, avatarName: String?, duration: String, width: CGFloat)
+    case text(name: String, avatarName: String?, text: String, width: CGFloat)
 
     var name: String {
         switch self {
@@ -340,7 +405,7 @@ private enum VoiceRoomLine {
         }
     }
 
-    var avatarName: String {
+    var avatarName: String? {
         switch self {
         case .voice(_, let avatarName, _, _), .text(_, let avatarName, _, _):
             return avatarName
@@ -431,7 +496,7 @@ private final class VoiceRoomLineBubbleView: UIView {
         backgroundColor = .black
         layer.cornerRadius = 4
 
-        let avatar = UIImageView(image: UIImage(named: line.avatarName))
+        let avatar = UIImageView(image: appVisualImage(reference: line.avatarName, fallback: "nolly_avatar"))
         avatar.contentMode = .scaleAspectFill
         avatar.layer.cornerRadius = 20
         avatar.clipsToBounds = true
@@ -558,8 +623,9 @@ private final class VoiceWaveBarsView: UIView {
 }
 
 private final class VoiceRoomInputBar: UIView {
-    var onSend: (() -> Void)?
+    var onSend: ((String) -> Void)?
     var onRecordingStateChange: ((Bool) -> Void)?
+    var onVoiceFinished: (() -> Void)?
 
     var recordingCenterXAnchor: NSLayoutXAxisAnchor { mic.centerXAnchor }
 
@@ -656,8 +722,14 @@ private final class VoiceRoomInputBar: UIView {
             setRecordingMode(false, animated: true)
             return
         }
+        let text = (textField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else {
+            textField.resignFirstResponder()
+            return
+        }
+        textField.text = nil
         textField.resignFirstResponder()
-        onSend?()
+        onSend?(text)
     }
 
     @objc private func micTapped() {
@@ -671,7 +743,10 @@ private final class VoiceRoomInputBar: UIView {
         switch recognizer.state {
         case .began:
             onRecordingStateChange?(true)
-        case .ended, .cancelled, .failed:
+        case .ended:
+            onRecordingStateChange?(false)
+            onVoiceFinished?()
+        case .cancelled, .failed:
             onRecordingStateChange?(false)
         default:
             break

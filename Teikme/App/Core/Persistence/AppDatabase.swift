@@ -60,6 +60,18 @@ struct RiderRoomRosterSnapshot {
     let joinedAt: Date
 }
 
+struct RiderRoomDialogSnapshot {
+    let dialogToken: String
+    let roomToken: String
+    let accountToken: String
+    let displayAlias: String
+    let avatarAsset: String?
+    let lineKind: String
+    let bodyText: String
+    let durationText: String?
+    let createdAt: Date
+}
+
 @MainActor
 final class AppDatabase {
     static let shared = AppDatabase()
@@ -679,6 +691,66 @@ final class AppDatabase {
 
             try db.create(index: "idx_rider_entry_acclaim_entry", on: "rider_entry_acclaim", columns: ["entry_token", "state"])
             try db.create(index: "idx_rider_entry_acclaim_account", on: "rider_entry_acclaim", columns: ["account_token", "state"])
+        }
+
+        migrator.registerMigration("create rider room dialog ledger") { db in
+            try db.create(table: "rider_room_dialog", ifNotExists: true) { table in
+                table.autoIncrementedPrimaryKey("id")
+                table.column("dialog_token", .text).notNull().unique()
+                table.column("room_token", .text).notNull()
+                    .references("rider_room", column: "room_token", onDelete: .cascade)
+                table.column("account_token", .text).notNull()
+                    .references("rider_account", column: "account_token", onDelete: .cascade)
+                table.column("line_kind", .text).notNull()
+                table.column("body_text", .text).notNull().defaults(to: "")
+                table.column("duration_text", .text)
+                table.column("state", .text).notNull().defaults(to: "active")
+                table.column("created_at", .datetime).notNull()
+                table.column("updated_at", .datetime).notNull()
+            }
+
+            try db.create(index: "idx_rider_room_dialog_room", on: "rider_room_dialog", columns: ["room_token", "state", "created_at"])
+
+            let now = Date()
+            let seededLines: [(String, String, String, String, String?, TimeInterval)] = [
+                ("seed-room-luxury-ride-modders", "seed-rider-006", "voice", "", "12'", -240),
+                ("seed-room-luxury-ride-modders", "seed-rider-007", "text", "Thinking about swapping out my stock exhaust for something louder.", nil, -180),
+                ("seed-room-luxury-ride-modders", "seed-rider-006", "voice", "", "12'", -120),
+                ("seed-room-luxury-ride-modders", "seed-rider-014", "text", "Definitely go for a titanium exhaust. Lightweight and sounds amazing!", nil, -60),
+                ("seed-room-luxury-riders", "seed-rider-014", "voice", "", "9'", -240),
+                ("seed-room-luxury-riders", "seed-rider-018", "text", "That new lighting kit would look wild on a night ride.", nil, -180),
+                ("seed-room-luxury-riders", "seed-rider-020", "voice", "", "15'", -120),
+                ("seed-room-luxury-riders", "seed-rider-001", "text", "Keep the cabin clean and let the exterior details do the talking.", nil, -60)
+            ]
+
+            for (index, line) in seededLines.enumerated() {
+                let createdAt = now.addingTimeInterval(line.5 + TimeInterval(index))
+                try db.execute(
+                    sql: """
+                    INSERT OR IGNORE INTO rider_room_dialog (
+                        dialog_token,
+                        room_token,
+                        account_token,
+                        line_kind,
+                        body_text,
+                        duration_text,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?)
+                    """,
+                    arguments: [
+                        "seed-room-dialog-\(index + 1)",
+                        line.0,
+                        line.1,
+                        line.2,
+                        line.3,
+                        line.4,
+                        createdAt,
+                        now
+                    ]
+                )
+            }
         }
 
         return migrator
@@ -1379,6 +1451,134 @@ final class AppDatabase {
                 )
             }
         }) ?? []
+    }
+
+    func riderRoomDialogs(roomToken: String) -> [RiderRoomDialogSnapshot] {
+        (try? writer.read { db in
+            try Row.fetchAll(
+                db,
+                sql: """
+                SELECT d.dialog_token,
+                       d.room_token,
+                       d.account_token,
+                       a.display_alias,
+                       a.avatar_asset,
+                       d.line_kind,
+                       d.body_text,
+                       d.duration_text,
+                       d.created_at
+                FROM rider_room_dialog d
+                JOIN rider_account a ON a.account_token = d.account_token
+                WHERE d.room_token = ?
+                  AND d.state = 'active'
+                  AND a.status = 'active'
+                ORDER BY d.created_at ASC, d.id ASC
+                """,
+                arguments: [roomToken]
+            ).compactMap { row in
+                guard let createdAt: Date = row["created_at"] else { return nil }
+                return RiderRoomDialogSnapshot(
+                    dialogToken: row["dialog_token"],
+                    roomToken: row["room_token"],
+                    accountToken: row["account_token"],
+                    displayAlias: row["display_alias"],
+                    avatarAsset: row["avatar_asset"],
+                    lineKind: row["line_kind"],
+                    bodyText: row["body_text"],
+                    durationText: row["duration_text"],
+                    createdAt: createdAt
+                )
+            }
+        }) ?? []
+    }
+
+    @discardableResult
+    func addRiderRoomTextDialog(roomToken: String, bodyText: String) -> Bool {
+        let trimmedText = bodyText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !roomToken.isEmpty, !trimmedText.isEmpty else { return false }
+        return addRiderRoomDialog(roomToken: roomToken, lineKind: "text", bodyText: trimmedText, durationText: nil)
+    }
+
+    @discardableResult
+    func addRiderRoomVoiceDialog(roomToken: String, durationText: String) -> Bool {
+        let trimmedDuration = durationText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !roomToken.isEmpty, !trimmedDuration.isEmpty else { return false }
+        return addRiderRoomDialog(roomToken: roomToken, lineKind: "voice", bodyText: "", durationText: trimmedDuration)
+    }
+
+    @discardableResult
+    private func addRiderRoomDialog(
+        roomToken: String,
+        lineKind: String,
+        bodyText: String,
+        durationText: String?
+    ) -> Bool {
+        do {
+            return try writer.write { db in
+                guard let accountToken = try activeAccountToken(db) else { return false }
+                let roomExists = try Bool.fetchOne(
+                    db,
+                    sql: """
+                    SELECT EXISTS(
+                        SELECT 1
+                        FROM rider_room
+                        WHERE room_token = ?
+                          AND state = 'active'
+                    )
+                    """,
+                    arguments: [roomToken]
+                ) ?? false
+                guard roomExists else { return false }
+
+                let now = Date()
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_room_roster (
+                        room_token,
+                        account_token,
+                        role_text,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, 'participant', 'active', ?, ?)
+                    ON CONFLICT(room_token, account_token) DO UPDATE SET
+                        state = 'active',
+                        updated_at = excluded.updated_at
+                    """,
+                    arguments: [roomToken, accountToken, now, now]
+                )
+
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_room_dialog (
+                        dialog_token,
+                        room_token,
+                        account_token,
+                        line_kind,
+                        body_text,
+                        duration_text,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?)
+                    """,
+                    arguments: [
+                        UUID().uuidString,
+                        roomToken,
+                        accountToken,
+                        lineKind,
+                        bodyText,
+                        durationText,
+                        now,
+                        now
+                    ]
+                )
+                return true
+            }
+        } catch {
+            assertionFailure("Unable to add rider room dialog: \(error)")
+            return false
+        }
     }
 
     func currentHasAcclaimedEntry(_ entryToken: String) -> Bool {
