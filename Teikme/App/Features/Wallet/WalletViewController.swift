@@ -140,9 +140,6 @@ final class WalletViewController: BaseViewController {
         ])
 
         button.addTarget(self, action: #selector(recharge(_:)), for: .touchUpInside)
-        Task { @MainActor in
-            priceLabel.text = await CreditStore.shared.localizedPrice(for: pack)
-        }
         return button
     }
 
