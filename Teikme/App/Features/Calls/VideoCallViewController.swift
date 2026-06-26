@@ -11,6 +11,9 @@ final class VideoCallViewController: BaseViewController {
     private var rearPreviewLayer: AVCaptureVideoPreviewLayer?
     private var frontPreviewLayer: AVCaptureVideoPreviewLayer?
     private var didConfigureCameras = false
+    private let durationLabel = UILabel()
+    private var callStartedAt: Date?
+    private var callTimer: Timer?
 
     init(dialogToken: String? = nil) {
         self.dialogToken = dialogToken
@@ -54,8 +57,7 @@ final class VideoCallViewController: BaseViewController {
         hangup.setImage(UIImage(systemName: "phone.down.fill"), for: .normal)
         hangup.layer.cornerRadius = 5
         hangup.addTarget(self, action: #selector(endCall), for: .touchUpInside)
-        let durationLabel = UILabel()
-        durationLabel.text = "04:32"
+        durationLabel.text = "00:00"
         durationLabel.textColor = .white
         durationLabel.font = Theme.adventorFont(12)
         durationLabel.textAlignment = .center
@@ -83,6 +85,11 @@ final class VideoCallViewController: BaseViewController {
         requestCameraAccess()
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        startCallTimer()
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         rearPreviewLayer?.frame = rearCameraView.bounds
@@ -92,6 +99,7 @@ final class VideoCallViewController: BaseViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         stopCameraCapture()
+        stopCallTimer()
     }
 
     @objc private func endCall() {
@@ -208,5 +216,28 @@ final class VideoCallViewController: BaseViewController {
                 frontSession.stopRunning()
             }
         }
+    }
+
+    private func startCallTimer() {
+        stopCallTimer()
+        callStartedAt = Date()
+        updateCallDuration()
+        let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.updateCallDuration()
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        callTimer = timer
+    }
+
+    private func stopCallTimer() {
+        callTimer?.invalidate()
+        callTimer = nil
+    }
+
+    private func updateCallDuration() {
+        let elapsed = max(0, Int(Date().timeIntervalSince(callStartedAt ?? Date())))
+        durationLabel.text = String(format: "%02d:%02d", elapsed / 60, elapsed % 60)
     }
 }
