@@ -198,13 +198,33 @@ final class AIFormViewController: BaseViewController {
     }
 
     @objc private func generate() {
-        let model = modelInput?.effectiveText(default: "custom performance coupe") ?? "custom performance coupe"
-        let style = styleInput?.effectiveText(default: "sport wheels, warm lighting and clean body kit") ?? "sport wheels, warm lighting and clean body kit"
-        let bodyKit = selectedChip?.text ?? "Sporty"
-        UIApplication.shared.topNavigationController?.pushViewController(
-            AIResultViewController(model: model, bodyKit: bodyKit, style: style),
-            animated: true
-        )
+        view.endEditing(true)
+
+        guard let model = trimmedText(from: modelInput), !model.isEmpty else {
+            presentInfo(title: "", copy: "Please enter your car model.")
+            return
+        }
+
+        guard let bodyKit = selectedChip?.text, !bodyKit.isEmpty else {
+            presentInfo(title: "", copy: "Please select a body kit.")
+            return
+        }
+
+        guard let style = trimmedText(from: styleInput), !style.isEmpty else {
+            presentInfo(title: "", copy: "Please enter your customization details.")
+            return
+        }
+
+        runAfterCenterLoading { [weak self] in
+            self?.navigationController?.pushViewController(
+                AIResultViewController(model: model, bodyKit: bodyKit, style: style),
+                animated: true
+            )
+        }
+    }
+
+    private func trimmedText(from input: UITextView?) -> String? {
+        input?.text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 
