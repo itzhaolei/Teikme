@@ -1087,7 +1087,7 @@ final class AppDatabase {
                 JOIN local_session s ON s.account_token = c.account_token
                 JOIN rider_account a ON a.account_token = c.account_token
                 WHERE s.is_active = 1 AND a.status = 'active'
-                ORDER BY c.created_at DESC
+                ORDER BY c.created_at DESC, c.id DESC
                 """
             ).map {
                 RiderCreationSnapshot(
@@ -1150,7 +1150,7 @@ final class AppDatabase {
                 JOIN rider_account a ON a.account_token = c.account_token
                 WHERE c.account_token = ?
                   AND a.status = 'active'
-                ORDER BY c.created_at DESC
+                ORDER BY c.created_at DESC, c.id DESC
                 """,
                 arguments: [accountToken]
             ).map {
