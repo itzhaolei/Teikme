@@ -26,6 +26,12 @@ final class CreditStore {
 
     private var productsByIdentifier: [String: Product] = [:]
     private var updatesTask: Task<Void, Never>?
+    private var creditedTransactionIdentifiers: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: Self.creditedTransactionStorageKey) ?? []) }
+        set { UserDefaults.standard.set(Array(newValue), forKey: Self.creditedTransactionStorageKey) }
+    }
+
+    private static let creditedTransactionStorageKey = "creditedStoreTransactionIdentifiers"
 
     private init() {
         updatesTask = observeTransactions()
@@ -64,7 +70,7 @@ final class CreditStore {
             switch result {
             case .success(let verification):
                 let transaction = try verified(verification)
-                AppState.shared.addWalletBalance(pack.amount)
+                applyCreditIfNeeded(pack: pack, transaction: transaction)
                 await transaction.finish()
                 return .success(pack.amount)
             case .userCancelled:
@@ -112,10 +118,17 @@ final class CreditStore {
             return
         }
 
-        await MainActor.run {
-            AppState.shared.addWalletBalance(pack.amount)
-        }
+        applyCreditIfNeeded(pack: pack, transaction: transaction)
         await transaction.finish()
+    }
+
+    private func applyCreditIfNeeded(pack: CreditPack, transaction: Transaction) {
+        let identifier = String(transaction.id)
+        var creditedIdentifiers = creditedTransactionIdentifiers
+        guard !creditedIdentifiers.contains(identifier) else { return }
+        creditedIdentifiers.insert(identifier)
+        creditedTransactionIdentifiers = creditedIdentifiers
+        AppState.shared.addWalletBalance(pack.amount)
     }
 
     private func verified<T>(_ result: VerificationResult<T>) throws -> T {
