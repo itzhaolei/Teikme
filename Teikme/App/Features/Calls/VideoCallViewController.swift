@@ -164,7 +164,6 @@ final class VideoCallViewController: BaseViewController {
     private func configureMultiCameraSession() -> (rear: Bool, front: Bool) {
         usesMultiCameraSession = true
         multiCameraSession.beginConfiguration()
-        multiCameraSession.sessionPreset = .high
         defer { multiCameraSession.commitConfiguration() }
 
         let rearConfigured = configureCameraInput(
