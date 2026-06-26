@@ -5,7 +5,7 @@ final class VoiceRoomViewController: BaseViewController {
 
     private var recording = false
     private let tableView = UITableView(frame: .zero, style: .plain)
-    private var roomItems: [(title: String, backgroundName: String)] = []
+    private var roomItems: [(title: String, backgroundName: String, token: String)] = []
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -71,7 +71,7 @@ final class VoiceRoomViewController: BaseViewController {
 
     private func reloadRooms() {
         let rooms = AppState.shared.riderRooms
-        roomItems = rooms.map { ($0.descriptionText, $0.coverResource) }
+        roomItems = rooms.map { ($0.descriptionText, $0.coverResource, $0.roomToken) }
         tableView.reloadData()
     }
 }
@@ -96,13 +96,14 @@ extension VoiceRoomViewController: UITableViewDataSource, UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        navigationController?.pushViewController(VoiceRoomDetailViewController(), animated: true)
+        navigationController?.pushViewController(VoiceRoomDetailViewController(roomToken: roomItems[indexPath.row].token), animated: true)
     }
 }
 
 final class VoiceRoomDetailViewController: BaseViewController {
     override var showsCustomBackButton: Bool { false }
 
+    private let contextToken: String?
     private let lineScrollView = UIScrollView()
     private let lineContentView = UIView()
     private let lineStack = UIStackView()
@@ -117,8 +118,19 @@ final class VoiceRoomDetailViewController: BaseViewController {
         .text(name: "Lucas", avatarName: "room_riders_background", text: "Definitely go for a titanium exhaust. Lightweight and sounds amazing!", width: 347)
     ]
 
+    init(roomToken: String? = nil) {
+        contextToken = roomToken
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        contextToken = nil
+        super.init(coder: coder)
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.accessibilityIdentifier = contextToken.map { "voice-room-detail-\($0)" }
         view.backgroundColor = UIColor(red: 31.0 / 255.0, green: 31.0 / 255.0, blue: 31.0 / 255.0, alpha: 1)
 
         let backgroundImageView = UIImageView(image: UIImage(named: "voice_room_background"))

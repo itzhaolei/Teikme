@@ -167,24 +167,26 @@ final class HomeViewController: BaseViewController {
 
         let rooms = AppState.shared.riderRooms
         rooms.forEach { room in
-            appendRoomCard(title: room.descriptionText, backgroundName: room.coverResource)
+            appendRoomCard(room)
         }
     }
 
-    private func appendRoomCard(title: String, backgroundName: String) {
+    private func appendRoomCard(_ room: RiderRoomSnapshot) {
         guard let roomsStack else { return }
-        let card = roomCard(title, backgroundName: backgroundName)
+        let card = roomCard(room.descriptionText, backgroundName: room.coverResource) { [weak self] in
+            self?.openRoomDetail(token: room.roomToken)
+        }
         roomsStack.addArrangedSubview(card)
         card.widthAnchor.constraint(equalToConstant: 222).isActive = true
         card.heightAnchor.constraint(equalToConstant: 132).isActive = true
     }
 
-    private func roomCard(_ title: String, backgroundName: String) -> UIView {
+    private func roomCard(_ title: String, backgroundName: String, onTap: @escaping () -> Void) -> UIView {
         let button = UIButton(type: .system)
         button.backgroundColor = .black
         button.layer.cornerRadius = 4
         button.clipsToBounds = true
-        button.addTarget(self, action: #selector(openVoiceRoom), for: .touchUpInside)
+        button.addAction(UIAction { _ in onTap() }, for: .touchUpInside)
 
         let image = UIImageView(image: appVisualImage(reference: backgroundName, fallback: "room_modders_background"))
         image.contentMode = .scaleAspectFill
@@ -312,6 +314,7 @@ final class HomeViewController: BaseViewController {
 
     @objc private func openAI() { UIApplication.shared.topNavigationController?.pushViewController(AIIntroViewController(), animated: true) }
     @objc private func openVoiceRoom() { UIApplication.shared.topNavigationController?.pushViewController(VoiceRoomViewController(), animated: true) }
+    private func openRoomDetail(token: String) { UIApplication.shared.topNavigationController?.pushViewController(VoiceRoomDetailViewController(roomToken: token), animated: true) }
     private func openInbox() { UIApplication.shared.topNavigationController?.pushViewController(InboxViewController(), animated: true) }
     private func openEntryDetail(_ entry: RiderEntrySnapshot) {
         UIApplication.shared.topNavigationController?.pushViewController(EntryDetailViewController(entry: entry), animated: true)
