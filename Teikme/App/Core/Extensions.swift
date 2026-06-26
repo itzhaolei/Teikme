@@ -1,13 +1,24 @@
 import UIKit
 
 extension UIViewController {
+    private var centerLoadingOverlayTag: Int { 9_002 }
+
     @MainActor
     func runAfterCenterLoading(duration: TimeInterval = 0.5, completion: @escaping () -> Void) {
-        let overlayTag = 9_002
-        view.viewWithTag(overlayTag)?.removeFromSuperview()
+        showCenterLoading()
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
+            self.hideCenterLoading()
+            completion()
+        }
+    }
+
+    @MainActor
+    func showCenterLoading() {
+        view.viewWithTag(centerLoadingOverlayTag)?.removeFromSuperview()
 
         let overlay = UIView()
-        overlay.tag = overlayTag
+        overlay.tag = centerLoadingOverlayTag
         overlay.backgroundColor = .clear
         overlay.isUserInteractionEnabled = true
 
@@ -31,12 +42,15 @@ extension UIViewController {
         ])
 
         indicator.startAnimating()
+    }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + duration) {
-            indicator.stopAnimating()
-            overlay.removeFromSuperview()
-            completion()
-        }
+    @MainActor
+    func hideCenterLoading() {
+        guard let overlay = view.viewWithTag(centerLoadingOverlayTag) else { return }
+        overlay.subviews
+            .compactMap { $0 as? CenterLoadingView }
+            .forEach { $0.stopAnimating() }
+        overlay.removeFromSuperview()
     }
 
     @MainActor

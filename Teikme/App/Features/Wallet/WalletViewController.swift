@@ -146,17 +146,17 @@ final class WalletViewController: BaseViewController {
     @objc private func recharge(_ sender: UIButton) {
         guard let pack = packByAmount[sender.tag] else { return }
         sender.isEnabled = false
-        runAfterCenterLoading(duration: 0.5) { [weak self, weak sender] in
-            Task { @MainActor in
-                let result = await CreditStore.shared.acquire(pack: pack)
-                sender?.isEnabled = true
-                switch result {
-                case .success:
-                    self?.amountLabel.attributedText = Theme.attributedTitle("\(AppState.shared.walletBalance)", size: 26)
-                    self?.presentInfo(title: "Credits Updated", copy: "Experience credits were added for local app features. No purchase was made.")
-                case .failure(let error):
-                    self?.presentInfo(title: "", copy: error.message)
-                }
+        showCenterLoading()
+        Task { @MainActor in
+            let result = await CreditStore.shared.acquire(pack: pack)
+            hideCenterLoading()
+            sender.isEnabled = true
+            switch result {
+            case .success:
+                amountLabel.attributedText = Theme.attributedTitle("\(AppState.shared.walletBalance)", size: 26)
+                presentInfo(title: "Credits Updated", copy: "Experience credits were added for local app features. No purchase was made.")
+            case .failure(let error):
+                presentInfo(title: "", copy: error.message)
             }
         }
     }
