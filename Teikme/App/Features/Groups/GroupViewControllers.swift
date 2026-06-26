@@ -10,8 +10,11 @@ final class GroupMoreViewController: BasicListViewController {
     }
 }
 
-final class CreateGroupDialogViewController: BaseViewController {
+final class CreateGroupDialogViewController: BaseViewController, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
     private var descriptionTextView: PlaceholderTextView?
+    private let uploadPreview = UIImageView()
+    private let uploadPlus = PlusMarkView()
+    private var selectedCoverImage: UIImage?
 
     init() {
         super.init(nibName: nil, bundle: nil)
@@ -38,6 +41,13 @@ final class CreateGroupDialogViewController: BaseViewController {
         upload.layer.borderWidth = 0
         upload.layer.cornerRadius = 6
         upload.clipsToBounds = false
+        upload.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(selectLocalImage)))
+        upload.isUserInteractionEnabled = true
+
+        uploadPreview.contentMode = .scaleAspectFill
+        uploadPreview.clipsToBounds = true
+        uploadPreview.layer.cornerRadius = 6
+        uploadPreview.isHidden = true
 
         let uploadStroke = UIView()
         uploadStroke.isUserInteractionEnabled = false
@@ -45,11 +55,11 @@ final class CreateGroupDialogViewController: BaseViewController {
         uploadStroke.layer.borderColor = UIColor.black.withAlphaComponent(0.6).cgColor
         uploadStroke.layer.cornerRadius = 3
 
-        let plus = PlusMarkView()
-        plus.backgroundColor = .clear
-        plus.lineWidth = 3
+        uploadPlus.backgroundColor = .clear
+        uploadPlus.lineWidth = 3
+        upload.addSubview(uploadPreview)
         upload.addSubview(uploadStroke)
-        upload.addSubview(plus)
+        upload.addSubview(uploadPlus)
 
         let descriptionTitle = bodyLabel("Add a description", size: 15, color: .white)
         descriptionTitle.font = Theme.titleFont(15)
@@ -80,7 +90,7 @@ final class CreateGroupDialogViewController: BaseViewController {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
-        [uploadStroke, plus, createInnerStroke].forEach {
+        [uploadPreview, uploadStroke, uploadPlus, createInnerStroke].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
 
@@ -94,14 +104,18 @@ final class CreateGroupDialogViewController: BaseViewController {
             upload.topAnchor.constraint(equalTo: view.topAnchor, constant: 123),
             upload.widthAnchor.constraint(equalToConstant: 136),
             upload.heightAnchor.constraint(equalToConstant: 136),
+            uploadPreview.leadingAnchor.constraint(equalTo: upload.leadingAnchor),
+            uploadPreview.trailingAnchor.constraint(equalTo: upload.trailingAnchor),
+            uploadPreview.topAnchor.constraint(equalTo: upload.topAnchor),
+            uploadPreview.bottomAnchor.constraint(equalTo: upload.bottomAnchor),
             uploadStroke.leadingAnchor.constraint(equalTo: upload.leadingAnchor, constant: 4),
             uploadStroke.trailingAnchor.constraint(equalTo: upload.trailingAnchor, constant: -4),
             uploadStroke.topAnchor.constraint(equalTo: upload.topAnchor, constant: 4),
             uploadStroke.bottomAnchor.constraint(equalTo: upload.bottomAnchor, constant: -4),
-            plus.centerXAnchor.constraint(equalTo: upload.centerXAnchor),
-            plus.centerYAnchor.constraint(equalTo: upload.centerYAnchor),
-            plus.widthAnchor.constraint(equalToConstant: 38),
-            plus.heightAnchor.constraint(equalToConstant: 38),
+            uploadPlus.centerXAnchor.constraint(equalTo: upload.centerXAnchor),
+            uploadPlus.centerYAnchor.constraint(equalTo: upload.centerYAnchor),
+            uploadPlus.widthAnchor.constraint(equalToConstant: 38),
+            uploadPlus.heightAnchor.constraint(equalToConstant: 38),
 
             descriptionTitle.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             descriptionTitle.topAnchor.constraint(equalTo: upload.bottomAnchor, constant: 25),
@@ -125,5 +139,48 @@ final class CreateGroupDialogViewController: BaseViewController {
 
     @objc private func createTapped() {
         navigationController?.popViewController(animated: true)
+    }
+
+    @objc private func selectLocalImage() {
+        view.endEditing(true)
+        let sheet = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+        sheet.addAction(UIAlertAction(title: "相册", style: .default) { [weak self] _ in
+            self?.presentPicker(sourceType: .photoLibrary)
+        })
+        sheet.addAction(UIAlertAction(title: "相机", style: .default) { [weak self] _ in
+            self?.presentPicker(sourceType: .camera)
+        })
+        sheet.addAction(UIAlertAction(title: "取消", style: .cancel))
+        present(sheet, animated: true)
+    }
+
+    private func presentPicker(sourceType: UIImagePickerController.SourceType) {
+        guard UIImagePickerController.isSourceTypeAvailable(sourceType) else {
+            presentInfo(title: "", copy: "Camera is not available.")
+            return
+        }
+        let picker = UIImagePickerController()
+        picker.sourceType = sourceType
+        picker.allowsEditing = true
+        picker.delegate = self
+        present(picker, animated: true)
+    }
+
+    func imagePickerController(
+        _ picker: UIImagePickerController,
+        didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
+    ) {
+        let image = (info[.editedImage] as? UIImage) ?? (info[.originalImage] as? UIImage)
+        picker.dismiss(animated: true) { [weak self] in
+            guard let self, let image else { return }
+            self.selectedCoverImage = image
+            self.uploadPreview.image = image
+            self.uploadPreview.isHidden = false
+            self.uploadPlus.isHidden = true
+        }
+    }
+
+    func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+        picker.dismiss(animated: true)
     }
 }
