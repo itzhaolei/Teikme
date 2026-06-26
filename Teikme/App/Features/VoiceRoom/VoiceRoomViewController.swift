@@ -164,7 +164,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
         lineScrollView.alwaysBounceVertical = true
 
         lineStack.axis = .vertical
-        lineStack.alignment = .leading
+        lineStack.alignment = .fill
         lineStack.spacing = 12
 
         inputBar.onSend = { [weak self] text in
@@ -284,13 +284,14 @@ final class VoiceRoomDetailViewController: BaseViewController {
             return
         }
 
+        let activeToken = AppState.shared.activeAccountToken
         lines = AppState.shared.riderRoomDialogs(roomToken: contextToken).map { dialog in
             if dialog.lineKind == "voice" {
                 return .voice(
                     name: dialog.displayAlias,
                     avatarName: dialog.avatarAsset,
                     duration: dialog.durationText ?? "12'",
-                    width: 139
+                    isMine: dialog.accountToken == activeToken
                 )
             }
 
@@ -298,7 +299,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
                 name: dialog.displayAlias,
                 avatarName: dialog.avatarAsset,
                 text: dialog.bodyText,
-                width: 336
+                isMine: dialog.accountToken == activeToken
             )
         }
         renderLines()
@@ -395,8 +396,8 @@ extension VoiceRoomDetailViewController: UIGestureRecognizerDelegate {
 }
 
 private enum VoiceRoomLine {
-    case voice(name: String, avatarName: String?, duration: String, width: CGFloat)
-    case text(name: String, avatarName: String?, text: String, width: CGFloat)
+    case voice(name: String, avatarName: String?, duration: String, isMine: Bool)
+    case text(name: String, avatarName: String?, text: String, isMine: Bool)
 
     var name: String {
         switch self {
@@ -412,10 +413,10 @@ private enum VoiceRoomLine {
         }
     }
 
-    var bubbleWidth: CGFloat {
+    var isMine: Bool {
         switch self {
-        case .voice(_, _, _, let width), .text(_, _, _, let width):
-            return width
+        case .voice(_, _, _, let isMine), .text(_, _, _, let isMine):
+            return isMine
         }
     }
 
@@ -493,8 +494,11 @@ private final class VoiceRoomParticipantsView: UIView {
 private final class VoiceRoomLineBubbleView: UIView {
     init(line: VoiceRoomLine) {
         super.init(frame: .zero)
-        backgroundColor = .black
-        layer.cornerRadius = 4
+        backgroundColor = .clear
+
+        let bubble = UIView()
+        bubble.backgroundColor = .black
+        bubble.layer.cornerRadius = 4
 
         let avatar = UIImageView(image: appVisualImage(reference: line.avatarName, fallback: "nolly_avatar"))
         avatar.contentMode = .scaleAspectFill
@@ -505,53 +509,87 @@ private final class VoiceRoomLineBubbleView: UIView {
         nameLabel.text = line.name
         nameLabel.textColor = .white
         nameLabel.font = Theme.bodyFont(17)
-        let nameWidth = ceil((line.name as NSString).size(withAttributes: [.font: nameLabel.font as Any]).width)
-        let fittedBubbleWidth = min(max(line.bubbleWidth, 12 + 40 + 8 + nameWidth + 16), 336)
+        nameLabel.numberOfLines = 1
 
-        addSubview(avatar)
-        addSubview(nameLabel)
+        addSubview(bubble)
+        bubble.addSubview(avatar)
+        bubble.addSubview(nameLabel)
+        bubble.translatesAutoresizingMaskIntoConstraints = false
         avatar.translatesAutoresizingMaskIntoConstraints = false
         nameLabel.translatesAutoresizingMaskIntoConstraints = false
 
         var constraints: [NSLayoutConstraint] = [
-            avatar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
-            avatar.topAnchor.constraint(equalTo: topAnchor, constant: 14),
+            bubble.topAnchor.constraint(equalTo: topAnchor),
+            bubble.bottomAnchor.constraint(equalTo: bottomAnchor),
+            avatar.topAnchor.constraint(equalTo: bubble.topAnchor, constant: 14),
             avatar.widthAnchor.constraint(equalToConstant: 40),
             avatar.heightAnchor.constraint(equalToConstant: 40),
-            nameLabel.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 8),
-            nameLabel.topAnchor.constraint(equalTo: topAnchor, constant: 18),
-            nameLabel.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -16)
+            nameLabel.topAnchor.constraint(equalTo: bubble.topAnchor, constant: 18)
         ]
 
         switch line {
         case .voice(_, _, let duration, _):
             let voice = VoiceRoomAudioPill(duration: duration)
-            addSubview(voice)
+            bubble.addSubview(voice)
             voice.translatesAutoresizingMaskIntoConstraints = false
             constraints += [
-                widthAnchor.constraint(equalToConstant: fittedBubbleWidth),
                 voice.leadingAnchor.constraint(equalTo: nameLabel.leadingAnchor),
                 voice.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 6),
                 voice.widthAnchor.constraint(equalToConstant: 66),
                 voice.heightAnchor.constraint(equalToConstant: 24),
-                voice.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -14),
+                voice.bottomAnchor.constraint(equalTo: bubble.bottomAnchor, constant: -14),
                 heightAnchor.constraint(greaterThanOrEqualToConstant: 80)
             ]
+            if line.isMine {
+                constraints.append(voice.trailingAnchor.constraint(lessThanOrEqualTo: avatar.leadingAnchor, constant: -8))
+            } else {
+                constraints.append(voice.trailingAnchor.constraint(lessThanOrEqualTo: bubble.trailingAnchor, constant: -16))
+            }
         case .text(_, _, let text, _):
             let textLabel = UILabel()
             textLabel.text = text
             textLabel.textColor = .white
             textLabel.font = Theme.bodyFont(13)
             textLabel.numberOfLines = 0
-            addSubview(textLabel)
+            bubble.addSubview(textLabel)
             textLabel.translatesAutoresizingMaskIntoConstraints = false
+            let textWidth = ceil((text as NSString).boundingRect(
+                with: CGSize(width: 260, height: CGFloat.greatestFiniteMagnitude),
+                options: [.usesLineFragmentOrigin, .usesFontLeading],
+                attributes: [.font: textLabel.font as Any],
+                context: nil
+            ).width)
+            let contentWidth = min(max(textWidth, 66), 260)
             constraints += [
-                widthAnchor.constraint(equalToConstant: fittedBubbleWidth),
                 textLabel.leadingAnchor.constraint(equalTo: nameLabel.leadingAnchor),
-                textLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
                 textLabel.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 6),
-                textLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -15),
+                textLabel.widthAnchor.constraint(equalToConstant: contentWidth),
+                textLabel.bottomAnchor.constraint(equalTo: bubble.bottomAnchor, constant: -15),
                 heightAnchor.constraint(greaterThanOrEqualToConstant: 80)
+            ]
+            if line.isMine {
+                constraints.append(textLabel.trailingAnchor.constraint(lessThanOrEqualTo: avatar.leadingAnchor, constant: -8))
+            } else {
+                constraints.append(textLabel.trailingAnchor.constraint(equalTo: bubble.trailingAnchor, constant: -16))
+            }
+        }
+
+        if line.isMine {
+            constraints += [
+                bubble.trailingAnchor.constraint(equalTo: trailingAnchor),
+                bubble.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor),
+                avatar.trailingAnchor.constraint(equalTo: bubble.trailingAnchor, constant: -12),
+                avatar.leadingAnchor.constraint(equalTo: nameLabel.trailingAnchor, constant: 8),
+                nameLabel.leadingAnchor.constraint(equalTo: bubble.leadingAnchor, constant: 16),
+                nameLabel.trailingAnchor.constraint(lessThanOrEqualTo: avatar.leadingAnchor, constant: -8)
+            ]
+        } else {
+            constraints += [
+                bubble.leadingAnchor.constraint(equalTo: leadingAnchor),
+                bubble.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor),
+                avatar.leadingAnchor.constraint(equalTo: bubble.leadingAnchor, constant: 12),
+                nameLabel.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 8),
+                nameLabel.trailingAnchor.constraint(lessThanOrEqualTo: bubble.trailingAnchor, constant: -16)
             ]
         }
 
