@@ -1,3 +1,4 @@
+import AVFoundation
 import UIKit
 
 private let defaultRiderBio = "Dedicated to turning stock rides into\nhigh-performance, custom creations."
@@ -245,7 +246,7 @@ final class ProfileViewController: BaseViewController {
         let descriptionLabel = UILabel()
         descriptionLabel.text = "Wallet"
         descriptionLabel.textColor = .white
-        descriptionLabel.font = Theme.bodyFont(16, weight: .bold)
+        descriptionLabel.font = Theme.titleFont(16)
 
         walletAmountLabel.textColor = .white
         walletAmountLabel.font = Theme.titleFont(26)
@@ -498,10 +499,36 @@ final class EditProfileViewController: BaseViewController, UIImagePickerControll
             self?.presentPicker(sourceType: .photoLibrary)
         })
         sheet.addAction(UIAlertAction(title: "相机", style: .default) { [weak self] _ in
-            self?.presentPicker(sourceType: .camera)
+            self?.presentCameraPicker()
         })
         sheet.addAction(UIAlertAction(title: "取消", style: .cancel))
         present(sheet, animated: true)
+    }
+
+    private func presentCameraPicker() {
+        guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
+            presentInfo(title: "", copy: "Camera is not available.")
+            return
+        }
+
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            presentPicker(sourceType: .camera)
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
+                DispatchQueue.main.async {
+                    if granted {
+                        self?.presentPicker(sourceType: .camera)
+                    } else {
+                        self?.presentInfo(title: "", copy: "Camera access is required.")
+                    }
+                }
+            }
+        case .denied, .restricted:
+            presentInfo(title: "", copy: "Camera access is required.")
+        @unknown default:
+            presentInfo(title: "", copy: "Camera access is required.")
+        }
     }
 
     private func presentPicker(sourceType: UIImagePickerController.SourceType) {
@@ -511,8 +538,14 @@ final class EditProfileViewController: BaseViewController, UIImagePickerControll
         }
         let picker = UIImagePickerController()
         picker.sourceType = sourceType
+        picker.mediaTypes = ["public.image"]
         picker.allowsEditing = true
         picker.delegate = self
+        if sourceType == .camera {
+            picker.cameraCaptureMode = .photo
+            picker.cameraDevice = .rear
+            picker.modalPresentationStyle = .fullScreen
+        }
         present(picker, animated: true)
     }
 
