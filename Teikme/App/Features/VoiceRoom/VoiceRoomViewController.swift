@@ -226,7 +226,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
             lineContentView.heightAnchor.constraint(greaterThanOrEqualTo: lineScrollView.frameLayoutGuide.heightAnchor),
 
             lineStack.leadingAnchor.constraint(equalTo: lineContentView.leadingAnchor, constant: 20),
-            lineStack.trailingAnchor.constraint(lessThanOrEqualTo: lineContentView.trailingAnchor, constant: -20),
+            lineStack.trailingAnchor.constraint(equalTo: lineContentView.trailingAnchor, constant: -20),
             lineStack.topAnchor.constraint(greaterThanOrEqualTo: lineContentView.topAnchor),
             lineStack.bottomAnchor.constraint(equalTo: lineContentView.bottomAnchor),
 
@@ -577,7 +577,7 @@ private final class VoiceRoomLineBubbleView: UIView {
         if line.isMine {
             constraints += [
                 bubble.trailingAnchor.constraint(equalTo: trailingAnchor),
-                bubble.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor),
+                bubble.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 70),
                 avatar.trailingAnchor.constraint(equalTo: bubble.trailingAnchor, constant: -12),
                 avatar.leadingAnchor.constraint(equalTo: nameLabel.trailingAnchor, constant: 8),
                 nameLabel.leadingAnchor.constraint(equalTo: bubble.leadingAnchor, constant: 16),
@@ -586,7 +586,7 @@ private final class VoiceRoomLineBubbleView: UIView {
         } else {
             constraints += [
                 bubble.leadingAnchor.constraint(equalTo: leadingAnchor),
-                bubble.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor),
+                bubble.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -70),
                 avatar.leadingAnchor.constraint(equalTo: bubble.leadingAnchor, constant: 12),
                 nameLabel.leadingAnchor.constraint(equalTo: avatar.trailingAnchor, constant: 8),
                 nameLabel.trailingAnchor.constraint(lessThanOrEqualTo: bubble.trailingAnchor, constant: -16)
