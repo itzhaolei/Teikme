@@ -1,8 +1,24 @@
 import UIKit
 
 final class VideoCallViewController: BaseViewController {
+    private let dialogToken: String?
+    private var dialogThread: RiderDialogThreadSnapshot?
+
+    init(dialogToken: String? = nil) {
+        self.dialogToken = dialogToken
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        self.dialogToken = nil
+        super.init(coder: coder)
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        if let dialogToken {
+            dialogThread = AppState.shared.privateDialogThread(dialogToken: dialogToken)
+        }
         view.backgroundColor = .black
         view.subviews
             .compactMap { $0 as? GradientBackgroundView }
@@ -55,7 +71,11 @@ final class VideoCallViewController: BaseViewController {
     }
 
     @objc private func openMore() {
-        let sheet = ReportBlockViewController(targetMember: "Pyrlen", targetContent: "Video call")
+        let sheet = ReportBlockViewController(
+            targetMember: dialogThread?.displayAlias ?? "Pyrlen",
+            targetAccountToken: dialogThread?.peerAccountToken,
+            targetContent: "Video call"
+        )
         sheet.modalPresentationStyle = .overFullScreen
         sheet.modalTransitionStyle = .crossDissolve
         present(sheet, animated: true)

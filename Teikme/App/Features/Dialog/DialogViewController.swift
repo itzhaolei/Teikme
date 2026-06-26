@@ -144,11 +144,15 @@ final class DialogViewController: BaseViewController {
     }
 
     @objc private func openVideo() {
-        UIApplication.shared.topNavigationController?.pushViewController(VideoCallViewController(), animated: true)
+        UIApplication.shared.topNavigationController?.pushViewController(VideoCallViewController(dialogToken: dialogToken), animated: true)
     }
 
     @objc private func openReport() {
-        let sheet = ReportBlockViewController(targetMember: peerDisplayAlias, targetContent: "Chat conversation")
+        let sheet = ReportBlockViewController(
+            targetMember: peerDisplayAlias,
+            targetAccountToken: dialogThread?.peerAccountToken,
+            targetContent: "Chat conversation"
+        )
         sheet.modalPresentationStyle = .overFullScreen
         sheet.modalTransitionStyle = .crossDissolve
         present(sheet, animated: true)

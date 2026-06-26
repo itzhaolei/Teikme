@@ -149,6 +149,7 @@ final class EntryDetailViewController: BaseViewController {
     @objc private func reportTapped() {
         let sheet = ReportBlockViewController(
             targetMember: presentation?.displayAlias ?? "Nolly",
+            targetAccountToken: presentation?.accountToken,
             targetContent: presentation?.copyText
         )
         sheet.modalPresentationStyle = .overFullScreen

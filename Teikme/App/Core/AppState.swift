@@ -201,6 +201,11 @@ final class AppState {
         AppDatabase.shared.currentHasRestrictedAlias(member)
     }
 
+    func isRestricted(accountToken: String?) -> Bool {
+        guard let accountToken else { return false }
+        return AppDatabase.shared.currentHasRestrictedAccount(accountToken: accountToken)
+    }
+
     func visibleMembers(_ members: [String]) -> [String] {
         members.filter { !isRestricted($0) }
     }
@@ -209,8 +214,24 @@ final class AppState {
         AppDatabase.shared.restrictAlias(member)
     }
 
+    func restrict(accountToken: String?, alias: String) {
+        guard let accountToken else {
+            AppDatabase.shared.restrictAlias(alias)
+            return
+        }
+        AppDatabase.shared.restrictAccount(accountToken: accountToken, alias: alias)
+    }
+
     func releaseRestriction(member: String) {
         AppDatabase.shared.releaseRestrictedAlias(member)
+    }
+
+    func releaseRestriction(accountToken: String?, alias: String) {
+        guard let accountToken else {
+            AppDatabase.shared.releaseRestrictedAlias(alias)
+            return
+        }
+        AppDatabase.shared.releaseRestrictedAccount(accountToken: accountToken)
     }
 
     func isRestrictedBy(member: String) -> Bool {

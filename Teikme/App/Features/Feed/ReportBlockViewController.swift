@@ -3,14 +3,21 @@ import UIKit
 final class ReportBlockViewController: UIViewController {
     private let stack = UIStackView()
     private let targetMember: String
+    private let targetAccountToken: String?
     private let targetContent: String?
     private let showsRestrictionAction: Bool
     private var restrictionButton: UIButton?
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
-    init(targetMember: String = "Nolly", targetContent: String? = nil, showsRestrictionAction: Bool = true) {
+    init(
+        targetMember: String = "Nolly",
+        targetAccountToken: String? = nil,
+        targetContent: String? = nil,
+        showsRestrictionAction: Bool = true
+    ) {
         self.targetMember = targetMember
+        self.targetAccountToken = targetAccountToken
         self.targetContent = targetContent
         self.showsRestrictionAction = showsRestrictionAction
         super.init(nibName: nil, bundle: nil)
@@ -96,7 +103,7 @@ final class ReportBlockViewController: UIViewController {
     private func showPrimaryActions() {
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         
-        let blockButton = actionButton(AppState.shared.isRestricted(targetMember) ? "Revocate" : "Block", filled: true)
+        let blockButton = actionButton(isTargetRestricted ? "Revocate" : "Block", filled: true)
         let reportButton = actionButton("Report", filled: true)
         let cancelButton = actionButton("Cancel", filled: false)
         restrictionButton = blockButton
@@ -112,17 +119,24 @@ final class ReportBlockViewController: UIViewController {
     }
 
     @objc private func toggleRestriction() {
-        let shouldRelease = AppState.shared.isRestricted(targetMember)
+        let shouldRelease = isTargetRestricted
         runAfterCenterLoading { [weak self] in
             guard let self else { return }
             if shouldRelease {
-                AppState.shared.releaseRestriction(member: self.targetMember)
+                AppState.shared.releaseRestriction(accountToken: self.targetAccountToken, alias: self.targetMember)
             } else {
-                AppState.shared.restrict(member: self.targetMember)
+                AppState.shared.restrict(accountToken: self.targetAccountToken, alias: self.targetMember)
             }
-            let updatedTitle = AppState.shared.isRestricted(self.targetMember) ? "Revocate" : "Block"
+            let updatedTitle = self.isTargetRestricted ? "Revocate" : "Block"
             self.restrictionButton?.setTitle(updatedTitle, for: .normal)
         }
+    }
+
+    private var isTargetRestricted: Bool {
+        if let targetAccountToken {
+            return AppState.shared.isRestricted(accountToken: targetAccountToken)
+        }
+        return AppState.shared.isRestricted(targetMember)
     }
 
     @objc private func report() {

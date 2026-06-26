@@ -1354,6 +1354,59 @@ final class AppDatabase {
         }
     }
 
+    func restrictAccount(accountToken targetToken: String, alias: String) {
+        let trimmedAlias = alias.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !targetToken.isEmpty, !trimmedAlias.isEmpty else { return }
+
+        do {
+            try writer.write { db in
+                guard let sourceToken = try activeAccountToken(db), sourceToken != targetToken else { return }
+                let now = Date()
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_restriction (
+                        source_account_token,
+                        target_account_token,
+                        target_alias,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, 'active', ?, ?)
+                    ON CONFLICT(source_account_token, target_alias) DO UPDATE SET
+                        target_account_token = excluded.target_account_token,
+                        state = 'active',
+                        updated_at = excluded.updated_at
+                    """,
+                    arguments: [sourceToken, targetToken, trimmedAlias, now, now]
+                )
+            }
+        } catch {
+            assertionFailure("Unable to add rider restriction: \(error)")
+        }
+    }
+
+    func releaseRestrictedAccount(accountToken targetToken: String) {
+        guard !targetToken.isEmpty else { return }
+
+        do {
+            try writer.write { db in
+                guard let sourceToken = try activeAccountToken(db) else { return }
+                try db.execute(
+                    sql: """
+                    UPDATE rider_restriction
+                    SET state = 'revoked',
+                        updated_at = ?
+                    WHERE source_account_token = ?
+                      AND target_account_token = ?
+                    """,
+                    arguments: [Date(), sourceToken, targetToken]
+                )
+            }
+        } catch {
+            assertionFailure("Unable to release rider restriction: \(error)")
+        }
+    }
+
     func currentHasRestrictedAlias(_ alias: String) -> Bool {
         let trimmedAlias = alias.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedAlias.isEmpty else { return false }
@@ -1372,6 +1425,27 @@ final class AppDatabase {
                 )
                 """,
                 arguments: [sourceToken, trimmedAlias]
+            ) ?? false
+        }) ?? false
+    }
+
+    func currentHasRestrictedAccount(accountToken targetToken: String) -> Bool {
+        guard !targetToken.isEmpty else { return false }
+
+        return (try? writer.read { db in
+            guard let sourceToken = try activeAccountToken(db) else { return false }
+            return try Bool.fetchOne(
+                db,
+                sql: """
+                SELECT EXISTS(
+                    SELECT 1
+                    FROM rider_restriction
+                    WHERE source_account_token = ?
+                      AND target_account_token = ?
+                      AND state = 'active'
+                )
+                """,
+                arguments: [sourceToken, targetToken]
             ) ?? false
         }) ?? false
     }
