@@ -173,6 +173,29 @@ final class AppState {
     }
 
     @discardableResult
+    func createAICarFitWork(
+        imageResource: String,
+        modelText: String,
+        bodyKit: String,
+        styleText: String,
+        copyText: String,
+        spendingAmount: Int
+    ) -> RiderCreationSnapshot? {
+        let creation = AppDatabase.shared.addCurrentRiderCreation(
+            imageResource: imageResource,
+            modelText: modelText,
+            bodyKit: bodyKit,
+            styleText: styleText,
+            copyText: copyText,
+            spendingAmount: spendingAmount
+        )
+        if creation != nil {
+            NotificationCenter.default.post(name: .riderCreationsDidChange, object: nil)
+        }
+        return creation
+    }
+
+    @discardableResult
     func addPublicEntry(
         imageResource: String,
         typeKey: String,

@@ -117,6 +117,7 @@ final class AIIntroViewController: BaseViewController {
 
 final class AIFormViewController: BaseViewController {
     override var showsCustomBackButton: Bool { false }
+    private let requiredAmount = 300
     private var modelInput: PlaceholderTextView?
     private var styleInput: PlaceholderTextView?
     private var selectedChip: PaddingLabel?
@@ -256,13 +257,18 @@ final class AIFormViewController: BaseViewController {
 
         runAfterCenterLoading { [weak self] in
             guard let self else { return }
+            guard AppState.shared.hasEnoughWalletBalance(self.requiredAmount) else {
+                self.showInsufficientBalancePrompt(requiredAmount: self.requiredAmount)
+                return
+            }
             let coverResource = aiCarFitCoverResource()
-            guard let creation = AppState.shared.addRiderCreation(
+            guard let creation = AppState.shared.createAICarFitWork(
                 imageResource: coverResource,
                 modelText: model,
                 bodyKit: bodyKit,
                 styleText: style,
-                copyText: aiCarFitPreviewCopy(model: model, bodyKit: bodyKit, style: style)
+                copyText: aiCarFitPreviewCopy(model: model, bodyKit: bodyKit, style: style),
+                spendingAmount: self.requiredAmount
             ) else {
                 self.presentInfo(title: "", copy: "Save failed. Please try again.")
                 return

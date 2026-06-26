@@ -702,6 +702,80 @@ final class AppDatabase {
         currentWalletBalance() >= amount
     }
 
+    @discardableResult
+    func addCurrentRiderCreation(
+        imageResource: String,
+        modelText: String,
+        bodyKit: String,
+        styleText: String,
+        copyText: String,
+        spendingAmount: Int
+    ) -> RiderCreationSnapshot? {
+        do {
+            return try writer.write { db in
+                guard let accountToken = try activeAccountToken(db) else { return nil }
+                let balance = try Int.fetchOne(
+                    db,
+                    sql: "SELECT wallet_balance FROM rider_account WHERE account_token = ? AND status = 'active' LIMIT 1",
+                    arguments: [accountToken]
+                ) ?? 0
+                guard balance >= spendingAmount else { return nil }
+
+                let now = Date()
+                let creationToken = UUID().uuidString
+                try db.execute(
+                    sql: """
+                    UPDATE rider_account
+                    SET wallet_balance = wallet_balance - ?,
+                        updated_at = ?
+                    WHERE account_token = ?
+                    """,
+                    arguments: [spendingAmount, now, accountToken]
+                )
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_creation (
+                        creation_token,
+                        account_token,
+                        image_resource,
+                        model_text,
+                        body_kit,
+                        style_text,
+                        copy_text,
+                        acclaim_count,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+                    """,
+                    arguments: [
+                        creationToken,
+                        accountToken,
+                        imageResource,
+                        modelText,
+                        bodyKit,
+                        styleText,
+                        copyText,
+                        now,
+                        now
+                    ]
+                )
+                try db.execute(
+                    sql: """
+                    UPDATE rider_account_stats
+                    SET entry_count = entry_count + 1,
+                        updated_at = ?
+                    WHERE account_token = ?
+                    """,
+                    arguments: [now, accountToken]
+                )
+                return try riderCreation(db, creationToken: creationToken)
+            }
+        } catch {
+            assertionFailure("Unable to add rider creation with spending: \(error)")
+            return nil
+        }
+    }
+
     func currentRiderStats() -> RiderStatsSnapshot {
         (try? writer.read { db in
             try Row.fetchOne(
@@ -1316,35 +1390,39 @@ final class AppDatabase {
                     """,
                     arguments: [now, accountToken]
                 )
-                return try Row.fetchOne(
-                    db,
-                    sql: """
-                    SELECT c.account_token,
-                           c.image_resource,
-                           a.display_alias,
-                           a.avatar_asset,
-                           c.copy_text,
-                           c.acclaim_count
-                    FROM rider_creation c
-                    JOIN rider_account a ON a.account_token = c.account_token
-                    WHERE c.creation_token = ?
-                    LIMIT 1
-                    """,
-                    arguments: [creationToken]
-                ).map {
-                    RiderCreationSnapshot(
-                        accountToken: $0["account_token"],
-                        imageResource: $0["image_resource"],
-                        displayAlias: $0["display_alias"],
-                        avatarAsset: $0["avatar_asset"],
-                        copyText: $0["copy_text"],
-                        acclaimCount: $0["acclaim_count"]
-                    )
-                }
+                return try riderCreation(db, creationToken: creationToken)
             }
         } catch {
             assertionFailure("Unable to add rider creation: \(error)")
             return nil
+        }
+    }
+
+    private func riderCreation(_ db: Database, creationToken: String) throws -> RiderCreationSnapshot? {
+        try Row.fetchOne(
+            db,
+            sql: """
+            SELECT c.account_token,
+                   c.image_resource,
+                   a.display_alias,
+                   a.avatar_asset,
+                   c.copy_text,
+                   c.acclaim_count
+            FROM rider_creation c
+            JOIN rider_account a ON a.account_token = c.account_token
+            WHERE c.creation_token = ?
+            LIMIT 1
+            """,
+            arguments: [creationToken]
+        ).map {
+            RiderCreationSnapshot(
+                accountToken: $0["account_token"],
+                imageResource: $0["image_resource"],
+                displayAlias: $0["display_alias"],
+                avatarAsset: $0["avatar_asset"],
+                copyText: $0["copy_text"],
+                acclaimCount: $0["acclaim_count"]
+            )
         }
     }
 
