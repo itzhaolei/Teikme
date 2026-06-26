@@ -160,13 +160,17 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
         }
         enterMainFlow {
             AppState.shared.activateVisitorSession()
+            return true
         }
     }
 
-    private func enterMainFlow(activation: @escaping () -> Void) {
+    private func enterMainFlow(activation: @escaping () -> Bool) {
         view.endEditing(true)
         runAfterCenterLoading { [weak self] in
-            activation()
+            guard activation() else {
+                self?.presentInfo(title: "", copy: "Invalid email or password.")
+                return
+            }
             self?.resetRoot(to: UINavigationController(rootViewController: MainTabBarController()))
         }
     }

@@ -929,6 +929,78 @@ final class AppDatabase {
             try db.create(index: "idx_rider_private_dialog_line_account", on: "rider_private_dialog_line", columns: ["account_token", "state"])
         }
 
+        migrator.registerMigration("seed fixed email rider credential") { db in
+            let now = Date()
+            let fixedToken = "fixed-email-rider-tekme"
+            let fixedAddress = "tekme@gmail.com"
+            let fixedAddressDigest = "9c7cda7ea4d5e6f350e4debcc5eccc1b38b3d1f49605697d61dc65824a1c24ca"
+            let fixedSecretDigest = "e316e06760ae82b27cc7a017da9517c4ccfdf60f2b3fab9da921933c8a3c4c57"
+
+            let existingToken = try String.fetchOne(
+                db,
+                sql: """
+                SELECT account_token
+                FROM rider_account
+                WHERE account_token = ? OR email_hash = ?
+                ORDER BY CASE WHEN account_token = ? THEN 0 ELSE 1 END
+                LIMIT 1
+                """,
+                arguments: [fixedToken, fixedAddressDigest, fixedToken]
+            )
+            let targetToken = existingToken ?? fixedToken
+
+            if existingToken == nil {
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_account (
+                        account_token,
+                        login_kind,
+                        email_address,
+                        email_hash,
+                        password_hash,
+                        display_alias,
+                        avatar_asset,
+                        bio_text,
+                        background_asset,
+                        wallet_balance,
+                        status,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, 'email', ?, ?, ?, 'Tekme Rider', 'nolly_avatar', ?, 'profile_header_background', 0, 'active', ?, ?)
+                    """,
+                    arguments: [
+                        targetToken,
+                        fixedAddress,
+                        fixedAddressDigest,
+                        fixedSecretDigest,
+                        "Dedicated to turning stock rides into\nhigh-performance, custom creations.",
+                        now,
+                        now
+                    ]
+                )
+            } else {
+                try db.execute(
+                    sql: """
+                    UPDATE rider_account
+                    SET login_kind = 'email',
+                        email_address = ?,
+                        email_hash = ?,
+                        password_hash = ?,
+                        status = 'active',
+                        deleted_at = NULL,
+                        updated_at = ?
+                    WHERE account_token = ?
+                    """,
+                    arguments: [fixedAddress, fixedAddressDigest, fixedSecretDigest, now, targetToken]
+                )
+            }
+
+            try db.execute(
+                sql: "INSERT OR IGNORE INTO rider_account_stats (account_token, updated_at) VALUES (?, ?)",
+                arguments: [targetToken, now]
+            )
+        }
+
         return migrator
     }
 
@@ -2422,7 +2494,8 @@ final class AppDatabase {
         }
     }
 
-    func activateEmailSession(address: String, secret: String) {
+    @discardableResult
+    func activateEmailSession(address: String, secret: String) -> Bool {
         let normalizedAddress = address.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let emailDigest = digest(normalizedAddress)
         let secretDigest = digest(secret)
@@ -2431,10 +2504,21 @@ final class AppDatabase {
         let now = Date()
 
         do {
-            try writer.write { db in
-                let accountToken = try findAccountToken(db, deviceToken: deviceToken)
-                    ?? findAccountToken(db, emailDigest: emailDigest)
-                    ?? createAccount(
+            return try writer.write { db in
+                let matchedEmailToken = try findAccountToken(db, emailDigest: emailDigest)
+                if let matchedEmailToken,
+                   let storedSecretDigest = try storedSecretDigest(db, accountToken: matchedEmailToken),
+                   storedSecretDigest != secretDigest {
+                    return false
+                }
+
+                let accountToken: String
+                if let matchedEmailToken {
+                    accountToken = matchedEmailToken
+                } else if let locatedToken = try findAccountToken(db, deviceToken: deviceToken) {
+                    accountToken = locatedToken
+                } else {
+                    accountToken = try createAccount(
                         db,
                         accountToken: UUID().uuidString,
                         loginKind: "email",
@@ -2445,6 +2529,7 @@ final class AppDatabase {
                         visitorToken: visitorToken,
                         now: now
                     )
+                }
 
                 try db.execute(
                     sql: """
@@ -2463,9 +2548,11 @@ final class AppDatabase {
                 )
 
                 try activate(db, accountToken: accountToken, now: now)
+                return true
             }
         } catch {
             assertionFailure("Unable to activate email session: \(error)")
+            return false
         }
     }
 
@@ -2787,6 +2874,14 @@ final class AppDatabase {
             db,
             sql: "SELECT account_token FROM rider_account WHERE email_hash = ? AND status = 'active' ORDER BY id DESC LIMIT 1",
             arguments: [emailDigest]
+        )
+    }
+
+    private func storedSecretDigest(_ db: Database, accountToken: String) throws -> String? {
+        try String.fetchOne(
+            db,
+            sql: "SELECT password_hash FROM rider_account WHERE account_token = ? AND status = 'active' LIMIT 1",
+            arguments: [accountToken]
         )
     }
 

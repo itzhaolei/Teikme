@@ -373,7 +373,8 @@ final class AppState {
         )
     }
 
-    func activateEmailSession(address: String, secret: String) {
+    @discardableResult
+    func activateEmailSession(address: String, secret: String) -> Bool {
         AppDatabase.shared.activateEmailSession(address: address, secret: secret)
     }
 
