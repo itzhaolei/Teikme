@@ -31,7 +31,7 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
         view.addSubview(form)
         form.translatesAutoresizingMaskIntoConstraints = false
 
-        visitorButton.setTitle("游客模式", for: .normal)
+        visitorButton.setTitle("Guest Mode", for: .normal)
         visitorButton.setTitleColor(.white, for: .normal)
         visitorButton.titleLabel?.font = Theme.titleFont(13)
         visitorButton.contentHorizontalAlignment = .right
@@ -89,6 +89,11 @@ final class LoginViewController: BaseViewController, UIGestureRecognizerDelegate
     private func inputField(_ placeholder: String) -> UITextField {
         let field = UITextField()
         field.borderStyle = .none
+        field.autocorrectionType = .no
+        field.spellCheckingType = .no
+        field.smartQuotesType = .no
+        field.smartDashesType = .no
+        field.smartInsertDeleteType = .no
         field.textColor = .white
         field.font = Theme.bodyFont(13)
         field.backgroundColor = UIColor.white.withAlphaComponent(0.22)
