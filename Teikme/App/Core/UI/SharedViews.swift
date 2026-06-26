@@ -40,6 +40,9 @@ func appVisualImage(reference: String?, fallback: String) -> UIImage? {
        let image = UIImage(contentsOfFile: resourceURL.path) {
         return image
     }
+    if let image = UIImage(named: resourceName) {
+        return image
+    }
     if !resourceExtension.isEmpty,
        let resourceURL = Bundle.main.url(forResource: resourceName, withExtension: resourceExtension),
        let image = UIImage(contentsOfFile: resourceURL.path) {
