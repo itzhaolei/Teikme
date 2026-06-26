@@ -163,12 +163,12 @@ final class VideoCallViewController: BaseViewController {
 
     private func configureCameraSession() -> Bool {
         cameraSession.beginConfiguration()
-        cameraSession.sessionPreset = .high
+        if cameraSession.canSetSessionPreset(.high) {
+            cameraSession.sessionPreset = .high
+        }
         defer { cameraSession.commitConfiguration() }
 
-        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
-              let input = try? AVCaptureDeviceInput(device: device),
-              cameraSession.canAddInput(input) else {
+        guard let input = rearCameraInput() else {
             return false
         }
         cameraSession.addInput(input)
@@ -179,6 +179,35 @@ final class VideoCallViewController: BaseViewController {
         rearCameraView.layer.insertSublayer(previewLayer, at: 0)
         rearPreviewLayer = previewLayer
         return true
+    }
+
+    private func rearCameraInput() -> AVCaptureDeviceInput? {
+        let deviceTypes: [AVCaptureDevice.DeviceType] = [
+            .builtInWideAngleCamera,
+            .builtInUltraWideCamera,
+            .builtInTelephotoCamera,
+            .builtInDualWideCamera,
+            .builtInDualCamera,
+            .builtInTripleCamera
+        ]
+        let devices = AVCaptureDevice.DiscoverySession(
+            deviceTypes: deviceTypes,
+            mediaType: .video,
+            position: .back
+        ).devices
+
+        for device in devices {
+            do {
+                let input = try AVCaptureDeviceInput(device: device)
+                if cameraSession.canAddInput(input) {
+                    return input
+                }
+            } catch {
+                print("VideoCall rear camera input failed:", device.localizedName, error.localizedDescription)
+            }
+        }
+        print("VideoCall rear camera unavailable. Back devices:", devices.map(\.localizedName))
+        return nil
     }
 
     private func startCameraCapture() {
