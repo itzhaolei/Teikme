@@ -28,6 +28,16 @@
 	<string>Teikme may save generated car preview images to your photo library when you choose to download them.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Teikme uses your photo library so you can choose a profile photo or background image for your rider profile.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Inter-Wght.ttf</string>
+		<string>SourceHanSansCN-Normal.otf</string>
+		<string>pangMenZhengDaoBiaoTiTi.ttf</string>
+		<string>texgyreadventor-regular.otf</string>
+		<string>texgyreadventor-bold.otf</string>
+		<string>texgyreadventor-italic.otf</string>
+		<string>texgyreadventor-bolditalic.otf</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -45,16 +55,6 @@
 			</array>
 		</dict>
 	</dict>
-	<key>UIAppFonts</key>
-	<array>
-		<string>Inter-Wght.ttf</string>
-		<string>SourceHanSansCN-Normal.otf</string>
-		<string>pangMenZhengDaoBiaoTiTi.ttf</string>
-		<string>texgyreadventor-regular.otf</string>
-		<string>texgyreadventor-bold.otf</string>
-		<string>texgyreadventor-italic.otf</string>
-		<string>texgyreadventor-bolditalic.otf</string>
-	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UISupportedInterfaceOrientations</key>
