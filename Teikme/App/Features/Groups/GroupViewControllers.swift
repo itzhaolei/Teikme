@@ -11,6 +11,7 @@ final class GroupMoreViewController: BasicListViewController {
 }
 
 final class CreateGroupDialogViewController: BaseViewController, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+    private let requiredAmount = 100
     private var descriptionTextView: PlaceholderTextView?
     private let uploadPreview = UIImageView()
     private let uploadPlus = PlusMarkView()
@@ -138,7 +139,47 @@ final class CreateGroupDialogViewController: BaseViewController, UIImagePickerCo
     }
 
     @objc private func createTapped() {
-        navigationController?.popViewController(animated: true)
+        view.endEditing(true)
+
+        guard let selectedCoverImage else {
+            presentInfo(title: "", copy: "Please select a cover image.")
+            return
+        }
+
+        let description = descriptionTextView?.text.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !description.isEmpty else {
+            presentInfo(title: "", copy: "Please enter a room description.")
+            return
+        }
+
+        guard AppState.shared.hasEnoughWalletBalance(requiredAmount) else {
+            showInsufficientBalancePrompt(requiredAmount: requiredAmount)
+            return
+        }
+
+        runAfterCenterLoading { [weak self] in
+            guard let self else { return }
+            let coverResource = storeAppVisual(selectedCoverImage, prefix: "room_cover") ?? ""
+            guard !coverResource.isEmpty else {
+                self.presentInfo(title: "", copy: "Save failed. Please try again.")
+                return
+            }
+
+            let saved = AppState.shared.createRiderRoom(
+                coverResource: coverResource,
+                descriptionText: description,
+                spendingAmount: self.requiredAmount
+            )
+            guard saved else {
+                if AppState.shared.hasEnoughWalletBalance(self.requiredAmount) {
+                    self.presentInfo(title: "", copy: "Save failed. Please try again.")
+                } else {
+                    self.showInsufficientBalancePrompt(requiredAmount: self.requiredAmount)
+                }
+                return
+            }
+            self.navigationController?.popViewController(animated: true)
+        }
     }
 
     @objc private func selectLocalImage() {

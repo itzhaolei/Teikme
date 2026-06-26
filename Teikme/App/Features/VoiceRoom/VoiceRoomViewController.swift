@@ -5,10 +5,7 @@ final class VoiceRoomViewController: BaseViewController {
 
     private var recording = false
     private let tableView = UITableView(frame: .zero, style: .plain)
-    private let rooms: [(title: String, backgroundName: String)] = [
-        ("Luxury Ride Modders", "room_modders_background"),
-        ("Luxury Riders", "room_riders_background")
-    ]
+    private var roomItems: [(title: String, backgroundName: String)] = []
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -47,6 +44,22 @@ final class VoiceRoomViewController: BaseViewController {
             tableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 76),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(riderRoomsDidChange),
+            name: .riderRoomsDidChange,
+            object: nil
+        )
+        reloadRooms()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        reloadRooms()
     }
 
     @objc private func toggle() {
@@ -60,18 +73,35 @@ final class VoiceRoomViewController: BaseViewController {
         sheet.modalTransitionStyle = .crossDissolve
         self.present(sheet, animated: true)
     }
+
+    @objc private func riderRoomsDidChange() {
+        reloadRooms()
+    }
+
+    private func reloadRooms() {
+        let rooms = AppState.shared.riderRooms
+        if rooms.isEmpty {
+            roomItems = [
+                ("Luxury Ride Modders", "room_modders_background"),
+                ("Luxury Riders", "room_riders_background")
+            ]
+        } else {
+            roomItems = rooms.map { ($0.descriptionText, $0.coverResource) }
+        }
+        tableView.reloadData()
+    }
 }
 
 extension VoiceRoomViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        rooms.count
+        roomItems.count
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard let cell = tableView.dequeueReusableCell(withIdentifier: VoiceRoomRoomCell.reuseIdentifier, for: indexPath) as? VoiceRoomRoomCell else {
             return UITableViewCell()
         }
-        let room = rooms[indexPath.row]
+        let room = roomItems[indexPath.row]
         cell.configure(title: room.title, backgroundName: room.backgroundName)
         return cell
     }
@@ -791,7 +821,7 @@ private final class VoiceRoomRoomCell: UITableViewCell {
 
     func configure(title: String, backgroundName: String) {
         titleLabel.text = title
-        backgroundImageView.image = UIImage(named: backgroundName)
+        backgroundImageView.image = appVisualImage(reference: backgroundName, fallback: "room_modders_background")
     }
 
     private func setup() {
@@ -806,6 +836,7 @@ private final class VoiceRoomRoomCell: UITableViewCell {
         titleLabel.textColor = .white
         titleLabel.font = Theme.bodyFont(16)
         titleLabel.textAlignment = .center
+        titleLabel.numberOfLines = 2
         joinButton.isUserInteractionEnabled = false
 
         contentView.addSubview(card)

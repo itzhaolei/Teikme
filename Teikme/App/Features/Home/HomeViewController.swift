@@ -5,6 +5,7 @@ final class HomeViewController: BaseViewController {
     private let content = UIView()
     private let categoryContent = UIView()
     private var categoryCard: UIView?
+    private weak var roomsStack: UIStackView?
     private var selectedCategoryIndex = 0
 
     override func viewDidLoad() {
@@ -88,6 +89,13 @@ final class HomeViewController: BaseViewController {
             name: .riderEntriesDidChange,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(riderRoomsDidChange),
+            name: .riderRoomsDidChange,
+            object: nil
+        )
+        reloadRooms()
         refreshCategoryContent(for: 0)
     }
 
@@ -139,13 +147,8 @@ final class HomeViewController: BaseViewController {
         stack.axis = .horizontal
         stack.spacing = 12
         scrollView.addSubview(stack)
+        roomsStack = stack
         stack.translatesAutoresizingMaskIntoConstraints = false
-        [("Luxury Ride Modders", "room_modders_background"), ("Luxury Riders", "room_riders_background")].forEach { title, backgroundName in
-            let card = roomCard(title, backgroundName: backgroundName)
-            stack.addArrangedSubview(card)
-            card.widthAnchor.constraint(equalToConstant: 222).isActive = true
-            card.heightAnchor.constraint(equalToConstant: 132).isActive = true
-        }
         NSLayoutConstraint.activate([
             stack.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor, constant: -20),
@@ -155,6 +158,33 @@ final class HomeViewController: BaseViewController {
         return scrollView
     }
 
+    private func reloadRooms() {
+        guard let roomsStack else { return }
+        roomsStack.arrangedSubviews.forEach {
+            roomsStack.removeArrangedSubview($0)
+            $0.removeFromSuperview()
+        }
+
+        let rooms = AppState.shared.riderRooms
+        if rooms.isEmpty {
+            [("Luxury Ride Modders", "room_modders_background"), ("Luxury Riders", "room_riders_background")].forEach { title, backgroundName in
+                appendRoomCard(title: title, backgroundName: backgroundName)
+            }
+        } else {
+            rooms.forEach { room in
+                appendRoomCard(title: room.descriptionText, backgroundName: room.coverResource)
+            }
+        }
+    }
+
+    private func appendRoomCard(title: String, backgroundName: String) {
+        guard let roomsStack else { return }
+        let card = roomCard(title, backgroundName: backgroundName)
+        roomsStack.addArrangedSubview(card)
+        card.widthAnchor.constraint(equalToConstant: 222).isActive = true
+        card.heightAnchor.constraint(equalToConstant: 132).isActive = true
+    }
+
     private func roomCard(_ title: String, backgroundName: String) -> UIView {
         let button = UIButton(type: .system)
         button.backgroundColor = .black
@@ -162,9 +192,11 @@ final class HomeViewController: BaseViewController {
         button.clipsToBounds = true
         button.addTarget(self, action: #selector(openVoiceRoom), for: .touchUpInside)
 
-        let image = UIImageView(image: UIImage(named: backgroundName))
+        let image = UIImageView(image: appVisualImage(reference: backgroundName, fallback: "room_modders_background"))
         image.contentMode = .scaleAspectFill
         let titleLabel = bodyLabel(title, size: 16, color: .white)
+        titleLabel.textAlignment = .center
+        titleLabel.numberOfLines = 2
         let join = SlantButton(title: "Join")
         join.isUserInteractionEnabled = false
 
@@ -278,6 +310,10 @@ final class HomeViewController: BaseViewController {
 
     @objc private func riderEntriesDidChange() {
         refreshCategoryContent(for: selectedCategoryIndex)
+    }
+
+    @objc private func riderRoomsDidChange() {
+        reloadRooms()
     }
 
     @objc private func openAI() { UIApplication.shared.topNavigationController?.pushViewController(AIIntroViewController(), animated: true) }

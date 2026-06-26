@@ -4,6 +4,7 @@ extension Notification.Name {
     static let riderCreationsDidChange = Notification.Name("teikme.riderCreationsDidChange")
     static let riderEntriesDidChange = Notification.Name("teikme.riderEntriesDidChange")
     static let riderLinksDidChange = Notification.Name("teikme.riderLinksDidChange")
+    static let riderRoomsDidChange = Notification.Name("teikme.riderRoomsDidChange")
 }
 
 @MainActor
@@ -82,6 +83,10 @@ final class AppState {
 
     func publicEntries(typeKey: String) -> [RiderEntrySnapshot] {
         AppDatabase.shared.publicRiderEntries(typeKey: typeKey)
+    }
+
+    var riderRooms: [RiderRoomSnapshot] {
+        AppDatabase.shared.publicRiderRooms()
     }
 
     func hasAcclaimedEntry(_ entryToken: String) -> Bool {
@@ -208,6 +213,23 @@ final class AppState {
         )
         if saved {
             NotificationCenter.default.post(name: .riderEntriesDidChange, object: nil)
+        }
+        return saved
+    }
+
+    @discardableResult
+    func createRiderRoom(
+        coverResource: String,
+        descriptionText: String,
+        spendingAmount: Int
+    ) -> Bool {
+        let saved = AppDatabase.shared.addRiderRoom(
+            coverResource: coverResource,
+            descriptionText: descriptionText,
+            spendingAmount: spendingAmount
+        )
+        if saved {
+            NotificationCenter.default.post(name: .riderRoomsDidChange, object: nil)
         }
         return saved
     }

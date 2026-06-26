@@ -44,6 +44,15 @@ struct RiderEntrySnapshot {
     let acclaimCount: Int
 }
 
+struct RiderRoomSnapshot {
+    let roomToken: String
+    let accountToken: String
+    let coverResource: String
+    let descriptionText: String
+    let displayAlias: String
+    let createdAt: Date
+}
+
 @MainActor
 final class AppDatabase {
     static let shared = AppDatabase()
@@ -443,6 +452,22 @@ final class AppDatabase {
                     arguments: [count, now, accountToken]
                 )
             }
+        }
+
+        migrator.registerMigration("create rider room catalog") { db in
+            try db.create(table: "rider_room", ifNotExists: true) { table in
+                table.autoIncrementedPrimaryKey("id")
+                table.column("room_token", .text).notNull().unique()
+                table.column("account_token", .text).notNull()
+                    .references("rider_account", column: "account_token", onDelete: .cascade)
+                table.column("cover_resource", .text).notNull()
+                table.column("description_text", .text).notNull()
+                table.column("state", .text).notNull().defaults(to: "active")
+                table.column("created_at", .datetime).notNull()
+                table.column("updated_at", .datetime).notNull()
+            }
+
+            try db.create(index: "idx_rider_room_state_created", on: "rider_room", columns: ["state", "created_at"])
         }
 
         migrator.registerMigration("create rider restriction ledger") { db in
@@ -1202,6 +1227,37 @@ final class AppDatabase {
         }) ?? []
     }
 
+    func publicRiderRooms() -> [RiderRoomSnapshot] {
+        (try? writer.read { db in
+            try Row.fetchAll(
+                db,
+                sql: """
+                SELECT r.room_token,
+                       r.account_token,
+                       r.cover_resource,
+                       r.description_text,
+                       a.display_alias,
+                       r.created_at
+                FROM rider_room r
+                JOIN rider_account a ON a.account_token = r.account_token
+                WHERE r.state = 'active'
+                  AND a.status = 'active'
+                ORDER BY r.created_at DESC, r.id DESC
+                """
+            ).compactMap { row in
+                guard let createdAt: Date = row["created_at"] else { return nil }
+                return RiderRoomSnapshot(
+                    roomToken: row["room_token"],
+                    accountToken: row["account_token"],
+                    coverResource: row["cover_resource"],
+                    descriptionText: row["description_text"],
+                    displayAlias: row["display_alias"],
+                    createdAt: createdAt
+                )
+            }
+        }) ?? []
+    }
+
     func currentHasAcclaimedEntry(_ entryToken: String) -> Bool {
         (try? writer.read { db in
             guard let accountToken = try activeAccountToken(db) else { return false }
@@ -1337,6 +1393,64 @@ final class AppDatabase {
             return true
         } catch {
             assertionFailure("Unable to add rider entry: \(error)")
+            return false
+        }
+    }
+
+    @discardableResult
+    func addRiderRoom(
+        coverResource: String,
+        descriptionText: String,
+        spendingAmount: Int
+    ) -> Bool {
+        let trimmedText = descriptionText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !coverResource.isEmpty, !trimmedText.isEmpty else { return false }
+
+        do {
+            return try writer.write { db in
+                guard let accountToken = try activeAccountToken(db) else { return false }
+                let balance = try Int.fetchOne(
+                    db,
+                    sql: "SELECT wallet_balance FROM rider_account WHERE account_token = ? AND status = 'active' LIMIT 1",
+                    arguments: [accountToken]
+                ) ?? 0
+                guard balance >= spendingAmount else { return false }
+
+                let now = Date()
+                try db.execute(
+                    sql: """
+                    UPDATE rider_account
+                    SET wallet_balance = wallet_balance - ?,
+                        updated_at = ?
+                    WHERE account_token = ?
+                    """,
+                    arguments: [spendingAmount, now, accountToken]
+                )
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_room (
+                        room_token,
+                        account_token,
+                        cover_resource,
+                        description_text,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, ?, 'active', ?, ?)
+                    """,
+                    arguments: [
+                        UUID().uuidString,
+                        accountToken,
+                        coverResource,
+                        trimmedText,
+                        now,
+                        now
+                    ]
+                )
+                return true
+            }
+        } catch {
+            assertionFailure("Unable to add rider room: \(error)")
             return false
         }
     }
