@@ -465,31 +465,25 @@ final class AIResultViewController: BaseViewController {
     }
 
     private func saveImageToPhotoLibrary(_ image: UIImage) {
-        guard let imageData = image.jpegData(compressionQuality: 0.96) else {
-            presentInfo(title: "", copy: "Save failed. Please try again.")
-            return
+        DispatchQueue.main.async {
+            UIImageWriteToSavedPhotosAlbum(
+                image,
+                self,
+                #selector(self.image(_:didFinishSavingWithError:contextInfo:)),
+                nil
+            )
         }
+    }
 
-        let fileURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("teikme_ai_result_\(UUID().uuidString).jpg")
-        do {
-            try imageData.write(to: fileURL, options: .atomic)
-        } catch {
-            presentInfo(title: "", copy: "Save failed. Please try again.")
-            return
-        }
-
-        PHPhotoLibrary.shared().performChanges {
-            PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: fileURL)
-        } completionHandler: { [weak self] success, _ in
-            DispatchQueue.main.async {
-                try? FileManager.default.removeItem(at: fileURL)
-                self?.presentInfo(
-                    title: "",
-                    copy: success ? "Saved to photo library." : "Save failed. Please try again."
-                )
-            }
-        }
+    @objc private func image(
+        _ image: UIImage,
+        didFinishSavingWithError error: Error?,
+        contextInfo: UnsafeRawPointer
+    ) {
+        presentInfo(
+            title: "",
+            copy: error == nil ? "Saved to photo library." : "Save failed. Please try again."
+        )
     }
 
     private func presentActionSheet() {
