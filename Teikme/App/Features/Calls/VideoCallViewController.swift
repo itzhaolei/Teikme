@@ -7,8 +7,11 @@ final class VideoCallViewController: BaseViewController {
     private let rearCameraView = UIView()
     private let frontCameraView = UIView()
     private let rearSession = AVCaptureSession()
+    private let frontSession = AVCaptureSession()
     private var rearPreviewLayer: AVCaptureVideoPreviewLayer?
+    private var frontPreviewLayer: AVCaptureVideoPreviewLayer?
     private var didConfigureCameras = false
+    private var didRequestCameraAccess = false
     private let durationLabel = UILabel()
     private var callStartedAt: Date?
     private var callTimer: Timer?
@@ -80,17 +83,18 @@ final class VideoCallViewController: BaseViewController {
             durationLabel.centerXAnchor.constraint(equalTo: hangup.centerXAnchor),
             durationLabel.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -40)
         ])
-        requestCameraAccess()
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         startCallTimer()
+        requestCameraAccessIfNeeded()
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         rearPreviewLayer?.frame = rearCameraView.bounds
+        frontPreviewLayer?.frame = frontCameraView.bounds
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -112,6 +116,16 @@ final class VideoCallViewController: BaseViewController {
         sheet.modalPresentationStyle = .overFullScreen
         sheet.modalTransitionStyle = .crossDissolve
         present(sheet, animated: true)
+    }
+
+    private func requestCameraAccessIfNeeded() {
+        guard !didRequestCameraAccess else {
+            startCameraCapture()
+            return
+        }
+        didRequestCameraAccess = true
+        view.layoutIfNeeded()
+        requestCameraAccess()
     }
 
     private func requestCameraAccess() {
@@ -142,8 +156,9 @@ final class VideoCallViewController: BaseViewController {
         }
         didConfigureCameras = true
         let rearConfigured = configureRearCameraSession()
+        let frontConfigured = configureFrontCameraSession()
 
-        if !rearConfigured {
+        if !rearConfigured, !frontConfigured {
             presentInfo(title: "", copy: "No camera input is available.")
             return
         }
@@ -170,20 +185,50 @@ final class VideoCallViewController: BaseViewController {
         return true
     }
 
+    private func configureFrontCameraSession() -> Bool {
+        frontSession.beginConfiguration()
+        frontSession.sessionPreset = .medium
+        defer { frontSession.commitConfiguration() }
+
+        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front),
+              let input = try? AVCaptureDeviceInput(device: device),
+              frontSession.canAddInput(input) else {
+            return false
+        }
+        frontSession.addInput(input)
+
+        let previewLayer = AVCaptureVideoPreviewLayer(session: frontSession)
+        previewLayer.videoGravity = .resizeAspectFill
+        previewLayer.frame = frontCameraView.bounds
+        frontCameraView.layer.insertSublayer(previewLayer, at: 0)
+        frontPreviewLayer = previewLayer
+        return true
+    }
+
     private func startCameraCapture() {
-        let session = rearSession
+        let rearSession = rearSession
+        let frontSession = frontSession
         DispatchQueue.global(qos: .userInitiated).async {
-            if !session.isRunning {
-                session.startRunning()
+            if !rearSession.isRunning {
+                rearSession.startRunning()
+            }
+            DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 0.4) {
+                if !frontSession.isRunning {
+                    frontSession.startRunning()
+                }
             }
         }
     }
 
     private func stopCameraCapture() {
-        let session = rearSession
+        let rearSession = rearSession
+        let frontSession = frontSession
         DispatchQueue.global(qos: .userInitiated).async {
-            if session.isRunning {
-                session.stopRunning()
+            if rearSession.isRunning {
+                rearSession.stopRunning()
+            }
+            if frontSession.isRunning {
+                frontSession.stopRunning()
             }
         }
     }
