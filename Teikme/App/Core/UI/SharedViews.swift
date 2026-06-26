@@ -26,9 +26,20 @@ func appVisualImage(reference: String?, fallback: String) -> UIImage? {
         return image
     }
 
-    let url = URL(fileURLWithPath: reference)
-    let resourceName = url.deletingPathExtension().lastPathComponent
-    let resourceExtension = url.pathExtension
+    let referencePath = reference as NSString
+    let resourceName = (referencePath.deletingPathExtension as NSString).lastPathComponent
+    let resourceExtension = referencePath.pathExtension
+    let resourceDirectory = referencePath.deletingLastPathComponent
+    if !resourceDirectory.isEmpty,
+       !resourceExtension.isEmpty,
+       let resourceURL = Bundle.main.url(
+        forResource: resourceName,
+        withExtension: resourceExtension,
+        subdirectory: resourceDirectory
+       ),
+       let image = UIImage(contentsOfFile: resourceURL.path) {
+        return image
+    }
     if !resourceExtension.isEmpty,
        let resourceURL = Bundle.main.url(forResource: resourceName, withExtension: resourceExtension),
        let image = UIImage(contentsOfFile: resourceURL.path) {

@@ -4,6 +4,40 @@ private func aiCarFitPreviewCopy(model: String, bodyKit: String, style: String) 
     "AI CarFit preview for \(model) with \(bodyKit.lowercased()) body kit – \(style)"
 }
 
+private let aiCarFitCoverResources = [
+    "Cars/bimota_silver_gold.jpg",
+    "Cars/bmw_s1000rr_red_sunset.jpg",
+    "Cars/cruiser_city_sunset.jpg",
+    "Cars/cruiser_classic_cloudy.jpg",
+    "Cars/cruiser_dark_rain.jpg",
+    "Cars/cruiser_desert_red.jpg",
+    "Cars/ducati_streetfighter_dark.jpg",
+    "Cars/ducati_v4_italian.jpg",
+    "Cars/cfmoto_sr_purple_bamboo.jpg",
+    "Cars/benelli_752s_dark_studio.webp",
+    "Cars/streetfighter_night_city.jpg",
+    "Cars/yamaha_cruiser_teal.jpg",
+    "Cars/yamaha_cruiser_white.jpg",
+    "Cars/yamaha_naked_night.jpg",
+    "Cars/yamaha_r1_blue.jpg",
+    "Cars/yamaha_r1_garage.jpg",
+    "Cars/yamaha_r1_purple_neon.jpg",
+    "Cars/yamaha_r1_rain_red.jpg",
+    "Cars/yamaha_r1_silver.jpg",
+    "Cars/yamaha_r1_white_waterfront.jpg"
+]
+
+@MainActor
+private var recentAICarFitCoverResource: String?
+
+@MainActor
+private func aiCarFitCoverResource() -> String {
+    let candidates = aiCarFitCoverResources.filter { $0 != recentAICarFitCoverResource }
+    let resource = candidates.randomElement() ?? aiCarFitCoverResources[0]
+    recentAICarFitCoverResource = resource
+    return resource
+}
+
 final class AIIntroViewController: BaseViewController {
     override var showsCustomBackButton: Bool { false }
     private let requiredAmount = 300
@@ -221,8 +255,9 @@ final class AIFormViewController: BaseViewController {
 
         runAfterCenterLoading { [weak self] in
             guard let self else { return }
+            let coverResource = aiCarFitCoverResource()
             guard let creation = AppState.shared.addRiderCreation(
-                imageResource: "ai_result_finished_image",
+                imageResource: coverResource,
                 modelText: model,
                 bodyKit: bodyKit,
                 styleText: style,
@@ -405,8 +440,9 @@ final class AIResultViewController: BaseViewController {
 
     @objc private func doneTapped() {
         if creation == nil {
+            let coverResource = aiCarFitCoverResource()
             creation = AppState.shared.addRiderCreation(
-                imageResource: "ai_result_finished_image",
+                imageResource: coverResource,
                 modelText: model,
                 bodyKit: bodyKit,
                 styleText: style,
