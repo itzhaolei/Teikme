@@ -150,6 +150,11 @@ final class DialogViewController: BaseViewController {
 
     private func reload() {
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        guard !lines.isEmpty else {
+            view.setNeedsLayout()
+            view.layoutIfNeeded()
+            return
+        }
         let day = bodyLabel("Today", size: 9, color: UIColor.white.withAlphaComponent(0.45))
         day.textAlignment = .center
         stack.addArrangedSubview(day)
