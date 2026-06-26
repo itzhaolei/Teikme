@@ -117,6 +117,9 @@ final class VoiceRoomDetailViewController: BaseViewController {
     private var audioPlayer: AVAudioPlayer?
     private var playingDialogToken: String?
     private var wantsVoiceCapture = false
+    private var voiceCaptureStartedAt: Date?
+    private var voiceCaptureTimer: Timer?
+    private let maximumVoiceCaptureDuration: TimeInterval = 60
 
     init(roomToken: String? = nil) {
         contextToken = roomToken
@@ -181,7 +184,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
             if isRecording {
                 self?.beginVoiceCapture()
             } else if self?.audioRecorder == nil {
-                self?.recordingIndicator.setRecording(false)
+                self?.recordingIndicator.setRecording(false, elapsed: 0)
             }
         }
         inputBar.onVoiceFinished = { [weak self] in
@@ -360,7 +363,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
         case .granted:
             startVoiceCapture()
         case .denied:
-            recordingIndicator.setRecording(false)
+            recordingIndicator.setRecording(false, elapsed: 0)
             presentInfo(title: "", copy: "Microphone access is required to record audio.")
         case .undetermined:
             session.requestRecordPermission { [weak self] allowed in
@@ -368,7 +371,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
                     if allowed, self?.wantsVoiceCapture == true {
                         self?.startVoiceCapture()
                     } else {
-                        self?.recordingIndicator.setRecording(false)
+                        self?.recordingIndicator.setRecording(false, elapsed: 0)
                         if !allowed {
                             self?.presentInfo(title: "", copy: "Microphone access is required to record audio.")
                         }
@@ -376,7 +379,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
                 }
             }
         @unknown default:
-            recordingIndicator.setRecording(false)
+            recordingIndicator.setRecording(false, elapsed: 0)
         }
     }
 
@@ -401,11 +404,15 @@ final class VoiceRoomDetailViewController: BaseViewController {
             recorder.record()
             audioRecorder = recorder
             audioRecorderURL = url
-            recordingIndicator.setRecording(true)
+            voiceCaptureStartedAt = Date()
+            recordingIndicator.setRecording(true, elapsed: 0)
+            startVoiceCaptureTimer()
         } catch {
             audioRecorder = nil
             audioRecorderURL = nil
-            recordingIndicator.setRecording(false)
+            voiceCaptureStartedAt = nil
+            stopVoiceCaptureTimer()
+            recordingIndicator.setRecording(false, elapsed: 0)
             presentInfo(title: "", copy: "Unable to start recording.")
         }
     }
@@ -413,15 +420,19 @@ final class VoiceRoomDetailViewController: BaseViewController {
     private func finishVoiceCapture() {
         wantsVoiceCapture = false
         guard let recorder = audioRecorder, let url = audioRecorderURL else {
-            recordingIndicator.setRecording(false)
+            stopVoiceCaptureTimer()
+            voiceCaptureStartedAt = nil
+            recordingIndicator.setRecording(false, elapsed: 0)
             return
         }
 
-        let duration = max(1, Int(ceil(recorder.currentTime)))
+        let duration = currentVoiceCaptureDuration()
         recorder.stop()
         audioRecorder = nil
         audioRecorderURL = nil
-        recordingIndicator.setRecording(false)
+        voiceCaptureStartedAt = nil
+        stopVoiceCaptureTimer()
+        recordingIndicator.setRecording(false, elapsed: 0)
 
         guard FileManager.default.fileExists(atPath: url.path),
               let resource = VoiceRoomAudioStore.reference(for: url)
@@ -437,11 +448,40 @@ final class VoiceRoomDetailViewController: BaseViewController {
         wantsVoiceCapture = false
         audioRecorder?.stop()
         audioRecorder = nil
-        recordingIndicator.setRecording(false)
+        voiceCaptureStartedAt = nil
+        stopVoiceCaptureTimer()
+        recordingIndicator.setRecording(false, elapsed: 0)
         if let audioRecorderURL {
             try? FileManager.default.removeItem(at: audioRecorderURL)
         }
         audioRecorderURL = nil
+    }
+
+    private func startVoiceCaptureTimer() {
+        stopVoiceCaptureTimer()
+        voiceCaptureTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.voiceCaptureTimerTick()
+            }
+        }
+    }
+
+    private func stopVoiceCaptureTimer() {
+        voiceCaptureTimer?.invalidate()
+        voiceCaptureTimer = nil
+    }
+
+    private func voiceCaptureTimerTick() {
+        let duration = currentVoiceCaptureDuration()
+        recordingIndicator.setRecording(true, elapsed: duration)
+        if TimeInterval(duration) >= maximumVoiceCaptureDuration {
+            finishVoiceCapture()
+        }
+    }
+
+    private func currentVoiceCaptureDuration() -> Int {
+        guard let voiceCaptureStartedAt else { return 1 }
+        return min(max(1, Int(ceil(Date().timeIntervalSince(voiceCaptureStartedAt)))), Int(maximumVoiceCaptureDuration))
     }
 
     private func playVoiceLine(_ line: VoiceRoomLine) {
@@ -547,7 +587,9 @@ extension VoiceRoomDetailViewController: @preconcurrency AVAudioRecorderDelegate
     func audioRecorderEncodeErrorDidOccur(_ recorder: AVAudioRecorder, error: Error?) {
         audioRecorder = nil
         audioRecorderURL = nil
-        recordingIndicator.setRecording(false)
+        voiceCaptureStartedAt = nil
+        stopVoiceCaptureTimer()
+        recordingIndicator.setRecording(false, elapsed: 0)
         presentInfo(title: "", copy: "Unable to save recording.")
     }
 
@@ -1140,6 +1182,7 @@ private final class ExpandedTouchButton: UIButton {
 
 private final class VoiceRoomRecordingIndicatorView: UIView {
     private let waveformBars: [UIView]
+    private let durationLabel = UILabel()
 
     override init(frame: CGRect) {
         let background = UIImageView(image: UIImage(named: "voice_room_recording_bubble"))
@@ -1167,7 +1210,12 @@ private final class VoiceRoomRecordingIndicatorView: UIView {
         waveform.alignment = .center
         waveform.spacing = 3
 
-        [background, waveform].forEach {
+        durationLabel.text = "00:00"
+        durationLabel.textColor = UIColor.black.withAlphaComponent(0.55)
+        durationLabel.font = Theme.adventorFont(11)
+        durationLabel.textAlignment = .center
+
+        [background, waveform, durationLabel].forEach {
             addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -1177,12 +1225,15 @@ private final class VoiceRoomRecordingIndicatorView: UIView {
             background.topAnchor.constraint(equalTo: topAnchor),
             background.bottomAnchor.constraint(equalTo: bottomAnchor),
             waveform.centerXAnchor.constraint(equalTo: centerXAnchor),
-            waveform.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -9)
+            waveform.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -12),
+            durationLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
+            durationLabel.topAnchor.constraint(equalTo: waveform.bottomAnchor, constant: 7)
         ])
     }
 
-    func setRecording(_ recording: Bool) {
+    func setRecording(_ recording: Bool, elapsed: Int) {
         isHidden = !recording
+        durationLabel.text = Self.formatDuration(elapsed)
         waveformBars.forEach { bar in
             bar.layer.removeAnimation(forKey: "voiceWave")
         }
@@ -1198,6 +1249,11 @@ private final class VoiceRoomRecordingIndicatorView: UIView {
             animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             bar.layer.add(animation, forKey: "voiceWave")
         }
+    }
+
+    private static func formatDuration(_ elapsed: Int) -> String {
+        let value = max(elapsed, 0)
+        return String(format: "%02d:%02d", value / 60, value % 60)
     }
 
     required init?(coder: NSCoder) {
