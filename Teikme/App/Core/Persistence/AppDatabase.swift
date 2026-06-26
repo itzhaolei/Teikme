@@ -1027,6 +1027,22 @@ final class AppDatabase {
         }
     }
 
+    func activeSessionKind() -> String? {
+        try? writer.read { db in
+            try String.fetchOne(
+                db,
+                sql: """
+                SELECT a.login_kind
+                FROM rider_account a
+                JOIN local_session s ON s.account_token = a.account_token
+                WHERE s.is_active = 1 AND a.status = 'active'
+                ORDER BY s.id DESC
+                LIMIT 1
+                """
+            )
+        }
+    }
+
     func currentDisplayAlias() -> String {
         currentRiderIdentity().displayAlias
     }

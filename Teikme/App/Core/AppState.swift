@@ -42,6 +42,10 @@ final class AppState {
         AppDatabase.shared.activeSessionAccountToken()
     }
 
+    var isVisitorSession: Bool {
+        AppDatabase.shared.activeSessionKind() == "visitor"
+    }
+
     var riderIdentity: RiderIdentitySnapshot {
         AppDatabase.shared.currentRiderIdentity()
     }

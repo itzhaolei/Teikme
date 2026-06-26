@@ -145,6 +145,10 @@ final class WalletViewController: BaseViewController {
 
     @objc private func recharge(_ sender: UIButton) {
         guard let pack = packByAmount[sender.tag] else { return }
+        guard !AppState.shared.isVisitorSession else {
+            presentInfo(title: "", copy: "Please log in with an account to make purchases.")
+            return
+        }
         sender.isEnabled = false
         showCenterLoading()
         Task { @MainActor in
