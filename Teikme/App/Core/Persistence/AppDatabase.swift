@@ -1274,11 +1274,12 @@ final class AppDatabase {
         bodyKit: String,
         styleText: String,
         copyText: String
-    ) -> Bool {
+    ) -> RiderCreationSnapshot? {
         do {
-            try writer.write { db in
-                guard let accountToken = try activeAccountToken(db) else { return }
+            return try writer.write { db in
+                guard let accountToken = try activeAccountToken(db) else { return nil }
                 let now = Date()
+                let creationToken = UUID().uuidString
                 try db.execute(
                     sql: """
                     INSERT INTO rider_creation (
@@ -1295,7 +1296,7 @@ final class AppDatabase {
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
                     """,
                     arguments: [
-                        UUID().uuidString,
+                        creationToken,
                         accountToken,
                         imageResource,
                         modelText,
@@ -1315,11 +1316,35 @@ final class AppDatabase {
                     """,
                     arguments: [now, accountToken]
                 )
+                return try Row.fetchOne(
+                    db,
+                    sql: """
+                    SELECT c.account_token,
+                           c.image_resource,
+                           a.display_alias,
+                           a.avatar_asset,
+                           c.copy_text,
+                           c.acclaim_count
+                    FROM rider_creation c
+                    JOIN rider_account a ON a.account_token = c.account_token
+                    WHERE c.creation_token = ?
+                    LIMIT 1
+                    """,
+                    arguments: [creationToken]
+                ).map {
+                    RiderCreationSnapshot(
+                        accountToken: $0["account_token"],
+                        imageResource: $0["image_resource"],
+                        displayAlias: $0["display_alias"],
+                        avatarAsset: $0["avatar_asset"],
+                        copyText: $0["copy_text"],
+                        acclaimCount: $0["acclaim_count"]
+                    )
+                }
             }
-            return true
         } catch {
             assertionFailure("Unable to add rider creation: \(error)")
-            return false
+            return nil
         }
     }
 

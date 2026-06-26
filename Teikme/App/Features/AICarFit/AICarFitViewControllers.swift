@@ -1,5 +1,9 @@
 import UIKit
 
+private func aiCarFitPreviewCopy(model: String, bodyKit: String, style: String) -> String {
+    "AI CarFit preview for \(model) with \(bodyKit.lowercased()) body kit – \(style)"
+}
+
 final class AIIntroViewController: BaseViewController {
     override var showsCustomBackButton: Bool { false }
     private let requiredAmount = 300
@@ -216,8 +220,19 @@ final class AIFormViewController: BaseViewController {
         }
 
         runAfterCenterLoading { [weak self] in
-            self?.navigationController?.pushViewController(
-                AIResultViewController(model: model, bodyKit: bodyKit, style: style),
+            guard let self else { return }
+            guard let creation = AppState.shared.addRiderCreation(
+                imageResource: "ai_result_finished_image",
+                modelText: model,
+                bodyKit: bodyKit,
+                styleText: style,
+                copyText: aiCarFitPreviewCopy(model: model, bodyKit: bodyKit, style: style)
+            ) else {
+                self.presentInfo(title: "", copy: "Save failed. Please try again.")
+                return
+            }
+            self.navigationController?.pushViewController(
+                AIResultViewController(model: model, bodyKit: bodyKit, style: style, creation: creation),
                 animated: true
             )
         }
@@ -306,11 +321,18 @@ final class AIResultViewController: BaseViewController {
     private let model: String
     private let bodyKit: String
     private let style: String
+    private var creation: RiderCreationSnapshot?
 
-    init(model: String = "custom performance coupe", bodyKit: String = "Sporty", style: String = "sport wheels, warm lighting and clean body kit") {
+    init(
+        model: String = "custom performance coupe",
+        bodyKit: String = "Sporty",
+        style: String = "sport wheels, warm lighting and clean body kit",
+        creation: RiderCreationSnapshot? = nil
+    ) {
         self.model = model
         self.bodyKit = bodyKit
         self.style = style
+        self.creation = creation
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -333,7 +355,7 @@ final class AIResultViewController: BaseViewController {
         background.isUserInteractionEnabled = false
         let text = bodyLabel("Here is the generated preview of your luxury car modification", size: 17, color: .white, lines: 3)
         text.textAlignment = .center
-        let image = UIImageView(image: UIImage(named: "ai_result_finished_image"))
+        let image = UIImageView(image: appVisualImage(reference: creation?.imageResource, fallback: "ai_result_finished_image"))
         image.contentMode = .scaleAspectFit
         image.clipsToBounds = false
         let download = UIButton(type: .custom)
@@ -382,14 +404,15 @@ final class AIResultViewController: BaseViewController {
     }
 
     @objc private func doneTapped() {
-        let copyText = "AI CarFit preview for \(model) with \(bodyKit.lowercased()) body kit – \(style)"
-        _ = AppState.shared.addRiderCreation(
-            imageResource: "ai_result_finished_image",
-            modelText: model,
-            bodyKit: bodyKit,
-            styleText: style,
-            copyText: copyText
-        )
+        if creation == nil {
+            creation = AppState.shared.addRiderCreation(
+                imageResource: "ai_result_finished_image",
+                modelText: model,
+                bodyKit: bodyKit,
+                styleText: style,
+                copyText: aiCarFitPreviewCopy(model: model, bodyKit: bodyKit, style: style)
+            )
+        }
         navigationController?.popToRootViewController(animated: true)
     }
 }

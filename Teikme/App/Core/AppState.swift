@@ -158,18 +158,18 @@ final class AppState {
         bodyKit: String,
         styleText: String,
         copyText: String
-    ) -> Bool {
-        let saved = AppDatabase.shared.addCurrentRiderCreation(
+    ) -> RiderCreationSnapshot? {
+        let creation = AppDatabase.shared.addCurrentRiderCreation(
             imageResource: imageResource,
             modelText: modelText,
             bodyKit: bodyKit,
             styleText: styleText,
             copyText: copyText
         )
-        if saved {
+        if creation != nil {
             NotificationCenter.default.post(name: .riderCreationsDidChange, object: nil)
         }
-        return saved
+        return creation
     }
 
     @discardableResult
