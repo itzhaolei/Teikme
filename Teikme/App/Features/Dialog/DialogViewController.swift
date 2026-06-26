@@ -848,7 +848,7 @@ private final class DialogInputBar: UIView {
     private let textField = UITextField()
     private let input = UIView()
     private let send = DialogExpandedTouchButton(type: .custom)
-    private let mic = UIButton(type: .custom)
+    private let mic = DialogRecordingTouchButton(type: .custom)
     private var inputTrailingConstraint: NSLayoutConstraint!
     private var inputCompactWidthConstraint: NSLayoutConstraint!
     private var micLeadingConstraint: NSLayoutConstraint!
@@ -891,7 +891,8 @@ private final class DialogInputBar: UIView {
         mic.setTitleColor(.black, for: .normal)
         mic.addTarget(self, action: #selector(micTapped), for: .touchUpInside)
         let recordingPress = UILongPressGestureRecognizer(target: self, action: #selector(recordingPressChanged(_:)))
-        recordingPress.minimumPressDuration = 0.2
+        recordingPress.minimumPressDuration = 0.12
+        recordingPress.cancelsTouchesInView = true
         mic.addGestureRecognizer(recordingPress)
 
         addSubview(input)
@@ -950,12 +951,17 @@ private final class DialogInputBar: UIView {
 
     @objc private func recordingPressChanged(_ recognizer: UILongPressGestureRecognizer) {
         guard isRecordingMode else { return }
+        let isInsideOrangeArea = mic.bounds.insetBy(dx: -16, dy: -16).contains(recognizer.location(in: mic))
         switch recognizer.state {
         case .began:
             onRecordingStateChange?(true)
         case .ended:
             onRecordingStateChange?(false)
-            onVoiceFinished?()
+            if isInsideOrangeArea {
+                onVoiceFinished?()
+            } else {
+                onVoiceCancelled?()
+            }
         case .cancelled, .failed:
             onRecordingStateChange?(false)
             onVoiceCancelled?()
@@ -1031,6 +1037,12 @@ private final class DialogInputBar: UIView {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+}
+
+private final class DialogRecordingTouchButton: UIButton {
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        bounds.insetBy(dx: -16, dy: -16).contains(point)
     }
 }
 

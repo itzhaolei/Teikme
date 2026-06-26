@@ -1103,7 +1103,7 @@ private final class VoiceRoomInputBar: UIView {
     private let textField = UITextField()
     private let input = UIView()
     private let send = ExpandedTouchButton(type: .custom)
-    private let mic = UIButton(type: .custom)
+    private let mic = VoiceRoomRecordingTouchButton(type: .custom)
     private var inputTrailingConstraint: NSLayoutConstraint!
     private var inputCompactWidthConstraint: NSLayoutConstraint!
     private var micTrailingConstraint: NSLayoutConstraint!
@@ -1147,7 +1147,8 @@ private final class VoiceRoomInputBar: UIView {
         mic.setTitleColor(.black, for: .normal)
         mic.addTarget(self, action: #selector(micTapped), for: .touchUpInside)
         let recordingPress = UILongPressGestureRecognizer(target: self, action: #selector(recordingPressChanged(_:)))
-        recordingPress.minimumPressDuration = 0.2
+        recordingPress.minimumPressDuration = 0.12
+        recordingPress.cancelsTouchesInView = true
         mic.addGestureRecognizer(recordingPress)
 
         addSubview(input)
@@ -1211,12 +1212,17 @@ private final class VoiceRoomInputBar: UIView {
 
     @objc private func recordingPressChanged(_ recognizer: UILongPressGestureRecognizer) {
         guard isRecordingMode else { return }
+        let isInsideOrangeArea = mic.bounds.insetBy(dx: -16, dy: -16).contains(recognizer.location(in: mic))
         switch recognizer.state {
         case .began:
             onRecordingStateChange?(true)
         case .ended:
             onRecordingStateChange?(false)
-            onVoiceFinished?()
+            if isInsideOrangeArea {
+                onVoiceFinished?()
+            } else {
+                onVoiceCancelled?()
+            }
         case .cancelled, .failed:
             onRecordingStateChange?(false)
             onVoiceCancelled?()
@@ -1311,6 +1317,12 @@ private final class VoiceRoomInputBar: UIView {
 private final class ExpandedTouchButton: UIButton {
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         bounds.insetBy(dx: -10, dy: -10).contains(point)
+    }
+}
+
+private final class VoiceRoomRecordingTouchButton: UIButton {
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        bounds.insetBy(dx: -16, dy: -16).contains(point)
     }
 }
 
