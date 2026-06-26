@@ -6,9 +6,8 @@ final class VideoCallViewController: BaseViewController {
     private var dialogThread: RiderDialogThreadSnapshot?
     private let rearCameraView = UIView()
     private let frontCameraView = UIView()
-    private let cameraSession = AVCaptureMultiCamSession()
+    private let cameraSession = AVCaptureSession()
     private var rearPreviewLayer: AVCaptureVideoPreviewLayer?
-    private var frontPreviewLayer: AVCaptureVideoPreviewLayer?
     private var didConfigureCameras = false
     private var didRequestCameraAccess = false
     private let durationLabel = UILabel()
@@ -93,7 +92,6 @@ final class VideoCallViewController: BaseViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         rearPreviewLayer?.frame = rearCameraView.bounds
-        frontPreviewLayer?.frame = frontCameraView.bounds
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -154,74 +152,33 @@ final class VideoCallViewController: BaseViewController {
             return
         }
         didConfigureCameras = true
-        guard AVCaptureMultiCamSession.isMultiCamSupported else {
-            presentInfo(title: "", copy: "Video call camera is unavailable on this device.")
-            return
-        }
+        let rearConfigured = configureCameraSession()
 
-        let configured = configureCameraSession()
-
-        if !configured.rear, !configured.front {
+        if !rearConfigured {
             presentInfo(title: "", copy: "No camera input is available.")
             return
         }
         startCameraCapture()
     }
 
-    private func configureCameraSession() -> (rear: Bool, front: Bool) {
+    private func configureCameraSession() -> Bool {
         cameraSession.beginConfiguration()
+        cameraSession.sessionPreset = .high
         defer { cameraSession.commitConfiguration() }
 
-        let rearConfigured = configureCameraPreview(position: .back, targetView: rearCameraView) { [weak self] in
-            self?.rearPreviewLayer = $0
-        }
-        let frontConfigured = configureCameraPreview(position: .front, targetView: frontCameraView) { [weak self] in
-            self?.frontPreviewLayer = $0
-        }
-        return (rearConfigured, frontConfigured)
-    }
-
-    private func configureCameraPreview(
-        position: AVCaptureDevice.Position,
-        targetView: UIView,
-        previewLayerStore: (AVCaptureVideoPreviewLayer) -> Void
-    ) -> Bool {
-        guard let device = cameraDevice(position: position),
+        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
               let input = try? AVCaptureDeviceInput(device: device),
               cameraSession.canAddInput(input) else {
             return false
         }
-        cameraSession.addInputWithNoConnections(input)
+        cameraSession.addInput(input)
 
-        let previewLayer = AVCaptureVideoPreviewLayer(sessionWithNoConnection: cameraSession)
+        let previewLayer = AVCaptureVideoPreviewLayer(session: cameraSession)
         previewLayer.videoGravity = .resizeAspectFill
-        previewLayer.frame = targetView.bounds
-
-        guard let port = input.ports(
-            for: .video,
-            sourceDeviceType: device.deviceType,
-            sourceDevicePosition: position
-        ).first else {
-            return false
-        }
-
-        let connection = AVCaptureConnection(inputPort: port, videoPreviewLayer: previewLayer)
-        guard cameraSession.canAddConnection(connection) else {
-            return false
-        }
-
-        cameraSession.addConnection(connection)
-        targetView.layer.insertSublayer(previewLayer, at: 0)
-        previewLayerStore(previewLayer)
+        previewLayer.frame = rearCameraView.bounds
+        rearCameraView.layer.insertSublayer(previewLayer, at: 0)
+        rearPreviewLayer = previewLayer
         return true
-    }
-
-    private func cameraDevice(position: AVCaptureDevice.Position) -> AVCaptureDevice? {
-        AVCaptureDevice.DiscoverySession(
-            deviceTypes: [.builtInWideAngleCamera, .builtInDualWideCamera, .builtInDualCamera, .builtInTripleCamera],
-            mediaType: .video,
-            position: position
-        ).devices.first
     }
 
     private func startCameraCapture() {
