@@ -712,19 +712,13 @@ final class AppDatabase {
             try db.create(index: "idx_rider_room_dialog_room", on: "rider_room_dialog", columns: ["room_token", "state", "created_at"])
 
             let now = Date()
-            let seededLines: [(String, String, String, String, String?, TimeInterval)] = [
-                ("seed-room-luxury-ride-modders", "seed-rider-006", "voice", "", "12'", -240),
-                ("seed-room-luxury-ride-modders", "seed-rider-007", "text", "Thinking about swapping out my stock exhaust for something louder.", nil, -180),
-                ("seed-room-luxury-ride-modders", "seed-rider-006", "voice", "", "12'", -120),
-                ("seed-room-luxury-ride-modders", "seed-rider-014", "text", "Definitely go for a titanium exhaust. Lightweight and sounds amazing!", nil, -60),
-                ("seed-room-luxury-riders", "seed-rider-014", "voice", "", "9'", -240),
-                ("seed-room-luxury-riders", "seed-rider-018", "text", "That new lighting kit would look wild on a night ride.", nil, -180),
-                ("seed-room-luxury-riders", "seed-rider-020", "voice", "", "15'", -120),
-                ("seed-room-luxury-riders", "seed-rider-001", "text", "Keep the cabin clean and let the exterior details do the talking.", nil, -60)
+            let seededLines: [(String, String, String, TimeInterval)] = [
+                ("seed-room-luxury-ride-modders", "seed-rider-007", "Thinking about swapping out my stock exhaust for something louder.", -180),
+                ("seed-room-luxury-ride-modders", "seed-rider-014", "Definitely go for a titanium exhaust. Lightweight and sounds amazing!", -60)
             ]
 
             for (index, line) in seededLines.enumerated() {
-                let createdAt = now.addingTimeInterval(line.5 + TimeInterval(index))
+                let createdAt = now.addingTimeInterval(line.3 + TimeInterval(index))
                 try db.execute(
                     sql: """
                     INSERT OR IGNORE INTO rider_room_dialog (
@@ -743,9 +737,51 @@ final class AppDatabase {
                         "seed-room-dialog-\(index + 1)",
                         line.0,
                         line.1,
+                        "text",
                         line.2,
-                        line.3,
-                        line.4,
+                        nil,
+                        createdAt,
+                        now
+                    ]
+                )
+            }
+        }
+
+        migrator.registerMigration("normalize rider room default dialogs") { db in
+            let now = Date()
+            try db.execute(
+                sql: """
+                DELETE FROM rider_room_dialog
+                WHERE dialog_token LIKE 'seed-room-dialog-%'
+                """
+            )
+
+            let seededLines: [(String, String, String, TimeInterval)] = [
+                ("seed-room-luxury-ride-modders", "seed-rider-007", "Thinking about swapping out my stock exhaust for something louder.", -180),
+                ("seed-room-luxury-ride-modders", "seed-rider-014", "Definitely go for a titanium exhaust. Lightweight and sounds amazing!", -60)
+            ]
+
+            for (index, line) in seededLines.enumerated() {
+                let createdAt = now.addingTimeInterval(line.3 + TimeInterval(index))
+                try db.execute(
+                    sql: """
+                    INSERT OR IGNORE INTO rider_room_dialog (
+                        dialog_token,
+                        room_token,
+                        account_token,
+                        line_kind,
+                        body_text,
+                        duration_text,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, 'text', ?, NULL, 'active', ?, ?)
+                    """,
+                    arguments: [
+                        "seed-room-dialog-\(index + 1)",
+                        line.0,
+                        line.1,
+                        line.2,
                         createdAt,
                         now
                     ]
