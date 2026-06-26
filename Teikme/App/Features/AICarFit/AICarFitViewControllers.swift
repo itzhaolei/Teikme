@@ -465,23 +465,21 @@ final class AIResultViewController: BaseViewController {
     }
 
     private func saveImageToPhotoLibrary(_ image: UIImage) {
-        UIImageWriteToSavedPhotosAlbum(
-            image,
-            self,
-            #selector(image(_:didFinishSavingWithError:contextInfo:)),
-            nil
-        )
-    }
-
-    @objc private func image(
-        _ image: UIImage,
-        didFinishSavingWithError error: Error?,
-        contextInfo: UnsafeRawPointer
-    ) {
-        if error == nil {
-            presentInfo(title: "", copy: "Saved to photo library.")
-        } else {
+        guard let imageData = image.jpegData(compressionQuality: 0.96) else {
             presentInfo(title: "", copy: "Save failed. Please try again.")
+            return
+        }
+
+        PHPhotoLibrary.shared().performChanges {
+            let creationRequest = PHAssetCreationRequest.forAsset()
+            creationRequest.addResource(with: .photo, data: imageData, options: nil)
+        } completionHandler: { [weak self] success, _ in
+            DispatchQueue.main.async {
+                self?.presentInfo(
+                    title: "",
+                    copy: success ? "Saved to photo library." : "Save failed. Please try again."
+                )
+            }
         }
     }
 
