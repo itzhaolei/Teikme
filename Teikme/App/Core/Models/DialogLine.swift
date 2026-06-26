@@ -7,6 +7,7 @@ struct DialogLine {
     let content: DialogLineContent
     let isMine: Bool
     let isPlaying: Bool
+    let createdAt: Date
 
     init(
         lineToken: String = UUID().uuidString,
@@ -14,7 +15,8 @@ struct DialogLine {
         avatarName: String? = nil,
         content: DialogLineContent,
         isMine: Bool,
-        isPlaying: Bool = false
+        isPlaying: Bool = false,
+        createdAt: Date = Date()
     ) {
         self.lineToken = lineToken
         self.name = name
@@ -22,6 +24,7 @@ struct DialogLine {
         self.content = content
         self.isMine = isMine
         self.isPlaying = isPlaying
+        self.createdAt = createdAt
     }
 }
 

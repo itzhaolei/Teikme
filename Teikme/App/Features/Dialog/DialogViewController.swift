@@ -2,6 +2,20 @@
 import UIKit
 
 final class DialogViewController: BaseViewController {
+    private static let timeOnlyFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "HH:mm"
+        return formatter
+    }()
+
+    private static let dateOnlyFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "MMM d, yyyy"
+        return formatter
+    }()
+
     private let dialogToken: String?
     private var dialogThread: RiderDialogThreadSnapshot?
     private var peerDisplayAlias = "Pyrlen"
@@ -18,6 +32,7 @@ final class DialogViewController: BaseViewController {
     private var wantsVoiceCapture = false
     private var voiceCaptureStartedAt: Date?
     private var voiceCaptureTimer: Timer?
+    private var timeRefreshTimer: Timer?
     private var isSimulatedVoiceCaptureActive = false
     private var simulatedVoicePlaybackWorkItem: DispatchWorkItem?
     private let maximumVoiceCaptureDuration: TimeInterval = 60
@@ -131,6 +146,18 @@ final class DialogViewController: BaseViewController {
         reloadDialogLines()
         observeKeyboard()
         observeDialogLines()
+        startTimeRefreshTimer()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        reloadDialogLines()
+        startTimeRefreshTimer()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        stopTimeRefreshTimer()
     }
 
     override func viewSafeAreaInsetsDidChange() {
@@ -155,10 +182,15 @@ final class DialogViewController: BaseViewController {
             view.layoutIfNeeded()
             return
         }
-        let day = bodyLabel("Today", size: 9, color: UIColor.white.withAlphaComponent(0.45))
-        day.textAlignment = .center
-        stack.addArrangedSubview(day)
+        var previousTimeTitle: String?
         lines.forEach { item in
+            let timeTitle = dialogTimeTitle(for: item.createdAt)
+            if timeTitle != previousTimeTitle {
+                let day = bodyLabel(timeTitle, size: 9, color: UIColor.white.withAlphaComponent(0.45))
+                day.textAlignment = .center
+                stack.addArrangedSubview(day)
+                previousTimeTitle = timeTitle
+            }
             stack.addArrangedSubview(DialogBubbleRowView(line: item) { [weak self] tappedLine in
                 self?.playVoiceLine(tappedLine)
             })
@@ -184,7 +216,8 @@ final class DialogViewController: BaseViewController {
                     avatarName: item.avatarAsset,
                     content: .voice(duration: item.durationText ?? "1'", audioResource: item.audioResource),
                     isMine: item.accountToken == activeToken,
-                    isPlaying: item.lineToken == playingLineToken
+                    isPlaying: item.lineToken == playingLineToken,
+                    createdAt: item.createdAt
                 )
             }
 
@@ -193,10 +226,42 @@ final class DialogViewController: BaseViewController {
                 name: item.displayAlias,
                 avatarName: item.avatarAsset,
                 content: .text(item.bodyText),
-                isMine: item.accountToken == activeToken
+                isMine: item.accountToken == activeToken,
+                createdAt: item.createdAt
             )
         }
         reload()
+    }
+
+    private func dialogTimeTitle(for date: Date) -> String {
+        let now = Date()
+        let calendar = Calendar.current
+        let interval = max(0, now.timeIntervalSince(date))
+        let minute = 60.0
+        let hour = 60.0 * minute
+
+        if interval < minute {
+            return "Just now"
+        }
+        if interval < 10 * minute {
+            return "\(max(1, Int(interval / minute))) minutes ago"
+        }
+        if interval < 30 * minute {
+            return "\(max(10, Int(interval / minute))) minutes ago"
+        }
+        if interval < hour {
+            return "Half an hour ago"
+        }
+        if interval < 2 * hour {
+            return "1 hour ago"
+        }
+        if calendar.isDateInToday(date) {
+            return Self.timeOnlyFormatter.string(from: date)
+        }
+        if calendar.isDateInYesterday(date) {
+            return "Yesterday"
+        }
+        return Self.dateOnlyFormatter.string(from: date)
     }
 
     private func dispatchLine(_ text: String) {
@@ -480,6 +545,21 @@ final class DialogViewController: BaseViewController {
             scrollView.contentSize.height - scrollView.bounds.height + scrollView.adjustedContentInset.bottom
         )
         scrollView.setContentOffset(CGPoint(x: 0, y: bottomOffset), animated: false)
+    }
+
+    private func startTimeRefreshTimer() {
+        stopTimeRefreshTimer()
+        guard !lines.isEmpty else { return }
+        timeRefreshTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.reload()
+            }
+        }
+    }
+
+    private func stopTimeRefreshTimer() {
+        timeRefreshTimer?.invalidate()
+        timeRefreshTimer = nil
     }
 
     private func deactivateAudioSession() {
