@@ -1056,14 +1056,28 @@ private final class VoiceRoomInputBar: UIView {
             onRecordingStateChange?(false)
         }
 
-        inputTrailingConstraint.isActive = !enabled
-        inputCompactWidthConstraint.isActive = enabled
-        micLeadingConstraint.isActive = enabled
-        micWidthConstraint.isActive = !enabled
-        sendTrailingConstraint.isActive = !enabled
-        sendCenterConstraint.isActive = enabled
-        textFieldLeadingConstraint.isActive = !enabled
-        textFieldTrailingConstraint.isActive = !enabled
+        NSLayoutConstraint.deactivate([
+            inputTrailingConstraint,
+            inputCompactWidthConstraint,
+            micLeadingConstraint,
+            micWidthConstraint,
+            sendTrailingConstraint,
+            sendCenterConstraint,
+            textFieldLeadingConstraint,
+            textFieldTrailingConstraint
+        ])
+
+        NSLayoutConstraint.activate(enabled ? [
+            inputCompactWidthConstraint,
+            micLeadingConstraint,
+            sendCenterConstraint
+        ] : [
+            inputTrailingConstraint,
+            micWidthConstraint,
+            sendTrailingConstraint,
+            textFieldLeadingConstraint,
+            textFieldTrailingConstraint
+        ])
 
         send.setImage(
             UIImage(named: enabled ? "voice_room_keyboard_icon" : "voice_room_send_icon")?.withRenderingMode(.alwaysOriginal),
