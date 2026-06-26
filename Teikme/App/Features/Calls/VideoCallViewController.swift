@@ -1,8 +1,16 @@
+@preconcurrency import AVFoundation
 import UIKit
 
 final class VideoCallViewController: BaseViewController {
     private let dialogToken: String?
     private var dialogThread: RiderDialogThreadSnapshot?
+    private let rearCameraView = UIView()
+    private let frontCameraView = UIView()
+    private let rearSession = AVCaptureSession()
+    private let frontSession = AVCaptureSession()
+    private var rearPreviewLayer: AVCaptureVideoPreviewLayer?
+    private var frontPreviewLayer: AVCaptureVideoPreviewLayer?
+    private var didConfigureCameras = false
 
     init(dialogToken: String? = nil) {
         self.dialogToken = dialogToken
@@ -30,11 +38,15 @@ final class VideoCallViewController: BaseViewController {
             onRightTap: { [weak self] in self?.openMore() }
         )
 
-        let preview = UIImageView(image: UIImage(named: "video_call_avatar"))
-        preview.contentMode = .scaleAspectFill
-        preview.clipsToBounds = true
-        view.addSubview(preview)
-        preview.translatesAutoresizingMaskIntoConstraints = false
+        rearCameraView.backgroundColor = .black
+        rearCameraView.clipsToBounds = true
+        view.insertSubview(rearCameraView, belowSubview: navigationBar)
+        rearCameraView.translatesAutoresizingMaskIntoConstraints = false
+
+        frontCameraView.backgroundColor = .white
+        frontCameraView.clipsToBounds = true
+        view.addSubview(frontCameraView)
+        frontCameraView.translatesAutoresizingMaskIntoConstraints = false
 
         let hangup = UIButton(type: .system)
         hangup.backgroundColor = Theme.orange
@@ -53,10 +65,14 @@ final class VideoCallViewController: BaseViewController {
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         NSLayoutConstraint.activate([
-            preview.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            preview.topAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: 23),
-            preview.widthAnchor.constraint(equalToConstant: 137),
-            preview.heightAnchor.constraint(equalToConstant: 163),
+            rearCameraView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            rearCameraView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            rearCameraView.topAnchor.constraint(equalTo: view.topAnchor),
+            rearCameraView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            frontCameraView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            frontCameraView.topAnchor.constraint(equalTo: navigationBar.bottomAnchor, constant: 23),
+            frontCameraView.widthAnchor.constraint(equalToConstant: 137),
+            frontCameraView.heightAnchor.constraint(equalToConstant: 163),
             hangup.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             hangup.bottomAnchor.constraint(equalTo: durationLabel.topAnchor, constant: -16),
             hangup.widthAnchor.constraint(equalToConstant: 68),
@@ -64,6 +80,18 @@ final class VideoCallViewController: BaseViewController {
             durationLabel.centerXAnchor.constraint(equalTo: hangup.centerXAnchor),
             durationLabel.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -40)
         ])
+        requestCameraAccess()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        rearPreviewLayer?.frame = rearCameraView.bounds
+        frontPreviewLayer?.frame = frontCameraView.bounds
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        stopCameraCapture()
     }
 
     @objc private func endCall() {
@@ -79,5 +107,106 @@ final class VideoCallViewController: BaseViewController {
         sheet.modalPresentationStyle = .overFullScreen
         sheet.modalTransitionStyle = .crossDissolve
         present(sheet, animated: true)
+    }
+
+    private func requestCameraAccess() {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            configureAndStartCameraCapture()
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
+                DispatchQueue.main.async {
+                    if granted {
+                        self?.configureAndStartCameraCapture()
+                    } else {
+                        self?.presentInfo(title: "", copy: "Camera access is required for video calls.")
+                    }
+                }
+            }
+        case .denied, .restricted:
+            presentInfo(title: "", copy: "Camera access is required for video calls.")
+        @unknown default:
+            presentInfo(title: "", copy: "Camera access is required for video calls.")
+        }
+    }
+
+    private func configureAndStartCameraCapture() {
+        guard !didConfigureCameras else {
+            startCameraCapture()
+            return
+        }
+        didConfigureCameras = true
+        let rearConfigured = configureCameraSession(
+            rearSession,
+            position: .back,
+            targetView: rearCameraView,
+            previewLayerStore: { [weak self] in self?.rearPreviewLayer = $0 }
+        )
+        let frontConfigured = configureCameraSession(
+            frontSession,
+            position: .front,
+            targetView: frontCameraView,
+            previewLayerStore: { [weak self] in self?.frontPreviewLayer = $0 }
+        )
+
+        if !rearConfigured, !frontConfigured {
+            presentInfo(title: "", copy: "No camera input is available.")
+            return
+        }
+        if !rearConfigured {
+            presentInfo(title: "", copy: "Rear camera is unavailable.")
+        } else if !frontConfigured {
+            presentInfo(title: "", copy: "Front camera is unavailable.")
+        }
+        startCameraCapture()
+    }
+
+    private func configureCameraSession(
+        _ session: AVCaptureSession,
+        position: AVCaptureDevice.Position,
+        targetView: UIView,
+        previewLayerStore: (AVCaptureVideoPreviewLayer) -> Void
+    ) -> Bool {
+        session.beginConfiguration()
+        session.sessionPreset = .high
+        defer { session.commitConfiguration() }
+
+        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position),
+              let input = try? AVCaptureDeviceInput(device: device),
+              session.canAddInput(input) else {
+            return false
+        }
+        session.addInput(input)
+
+        let previewLayer = AVCaptureVideoPreviewLayer(session: session)
+        previewLayer.videoGravity = .resizeAspectFill
+        previewLayer.frame = targetView.bounds
+        targetView.layer.insertSublayer(previewLayer, at: 0)
+        previewLayerStore(previewLayer)
+        return true
+    }
+
+    private func startCameraCapture() {
+        DispatchQueue.global(qos: .userInitiated).async { [rearSession, frontSession] in
+            if !rearSession.isRunning {
+                rearSession.startRunning()
+            }
+            if !frontSession.isRunning {
+                frontSession.startRunning()
+            }
+        }
+    }
+
+    private func stopCameraCapture() {
+        let rearSession = rearSession
+        let frontSession = frontSession
+        DispatchQueue.global(qos: .userInitiated).async {
+            if rearSession.isRunning {
+                rearSession.stopRunning()
+            }
+            if frontSession.isRunning {
+                frontSession.stopRunning()
+            }
+        }
     }
 }
