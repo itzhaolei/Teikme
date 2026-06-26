@@ -277,6 +277,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
     deinit {
         audioRecorder?.stop()
         audioPlayer?.stop()
+        Self.deactivateSharedAudioSession()
         NotificationCenter.default.removeObserver(self)
     }
 
@@ -364,6 +365,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
             startVoiceCapture()
         case .denied:
             recordingIndicator.setRecording(false, elapsed: 0)
+            deactivateAudioSession()
             presentInfo(title: "", copy: "Microphone access is required to record audio.")
         case .undetermined:
             session.requestRecordPermission { [weak self] allowed in
@@ -372,6 +374,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
                         self?.startVoiceCapture()
                     } else {
                         self?.recordingIndicator.setRecording(false, elapsed: 0)
+                        self?.deactivateAudioSession()
                         if !allowed {
                             self?.presentInfo(title: "", copy: "Microphone access is required to record audio.")
                         }
@@ -380,6 +383,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
             }
         @unknown default:
             recordingIndicator.setRecording(false, elapsed: 0)
+            deactivateAudioSession()
         }
     }
 
@@ -387,6 +391,9 @@ final class VoiceRoomDetailViewController: BaseViewController {
         guard wantsVoiceCapture, audioRecorder == nil else { return }
 
         do {
+            audioPlayer?.stop()
+            audioPlayer = nil
+            playingDialogToken = nil
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
             try session.setActive(true)
@@ -413,6 +420,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
             voiceCaptureStartedAt = nil
             stopVoiceCaptureTimer()
             recordingIndicator.setRecording(false, elapsed: 0)
+            deactivateAudioSession()
             presentInfo(title: "", copy: "Unable to start recording.")
         }
     }
@@ -433,6 +441,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
         voiceCaptureStartedAt = nil
         stopVoiceCaptureTimer()
         recordingIndicator.setRecording(false, elapsed: 0)
+        deactivateAudioSession()
 
         guard FileManager.default.fileExists(atPath: url.path),
               let resource = VoiceRoomAudioStore.reference(for: url)
@@ -451,6 +460,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
         voiceCaptureStartedAt = nil
         stopVoiceCaptureTimer()
         recordingIndicator.setRecording(false, elapsed: 0)
+        deactivateAudioSession()
         if let audioRecorderURL {
             try? FileManager.default.removeItem(at: audioRecorderURL)
         }
@@ -494,6 +504,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
             audioPlayer?.stop()
             audioPlayer = nil
             playingDialogToken = nil
+            deactivateAudioSession()
             reloadRoomLines()
             return
         }
@@ -513,9 +524,18 @@ final class VoiceRoomDetailViewController: BaseViewController {
         } catch {
             playingDialogToken = nil
             audioPlayer = nil
+            deactivateAudioSession()
             reloadRoomLines()
             presentInfo(title: "", copy: "Unable to play recording.")
         }
+    }
+
+    private func deactivateAudioSession() {
+        Self.deactivateSharedAudioSession()
+    }
+
+    nonisolated private static func deactivateSharedAudioSession() {
+        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
     }
 
     private func observeKeyboard() {
@@ -590,18 +610,21 @@ extension VoiceRoomDetailViewController: @preconcurrency AVAudioRecorderDelegate
         voiceCaptureStartedAt = nil
         stopVoiceCaptureTimer()
         recordingIndicator.setRecording(false, elapsed: 0)
+        deactivateAudioSession()
         presentInfo(title: "", copy: "Unable to save recording.")
     }
 
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         playingDialogToken = nil
         audioPlayer = nil
+        deactivateAudioSession()
         reloadRoomLines()
     }
 
     func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
         playingDialogToken = nil
         audioPlayer = nil
+        deactivateAudioSession()
         reloadRoomLines()
     }
 }
