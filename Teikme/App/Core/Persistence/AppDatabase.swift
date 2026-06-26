@@ -2524,7 +2524,6 @@ final class AppDatabase {
         let emailDigest = digest(normalizedAddress)
         let secretDigest = digest(secret)
         let deviceToken = ensureStoredToken(key: "localDeviceToken")
-        let visitorToken = ensureStoredToken(key: "localVisitorToken")
         let now = Date()
 
         do {
@@ -2539,8 +2538,6 @@ final class AppDatabase {
                 let accountToken: String
                 if let matchedEmailToken {
                     accountToken = matchedEmailToken
-                } else if let locatedToken = try findAccountToken(db, deviceToken: deviceToken) {
-                    accountToken = locatedToken
                 } else {
                     accountToken = try createAccount(
                         db,
@@ -2550,7 +2547,7 @@ final class AppDatabase {
                         emailDigest: emailDigest,
                         secretDigest: secretDigest,
                         deviceToken: deviceToken,
-                        visitorToken: visitorToken,
+                        visitorToken: nil,
                         now: now
                     )
                 }
@@ -2563,12 +2560,12 @@ final class AppDatabase {
                         email_hash = ?,
                         password_hash = ?,
                         device_token = ?,
-                        visitor_token = COALESCE(visitor_token, ?),
+                        visitor_token = NULL,
                         bind_email_at = COALESCE(bind_email_at, ?),
                         updated_at = ?
                     WHERE account_token = ?
                     """,
-                    arguments: ["email", normalizedAddress, emailDigest, secretDigest, deviceToken, visitorToken, now, now, accountToken]
+                    arguments: ["email", normalizedAddress, emailDigest, secretDigest, deviceToken, now, now, accountToken]
                 )
 
                 try activate(db, accountToken: accountToken, now: now)
@@ -2959,7 +2956,7 @@ final class AppDatabase {
         emailDigest: String?,
         secretDigest: String?,
         deviceToken: String,
-        visitorToken: String,
+        visitorToken: String?,
         now: Date
     ) throws -> String {
         let alias = makeAlias(from: accountToken)
