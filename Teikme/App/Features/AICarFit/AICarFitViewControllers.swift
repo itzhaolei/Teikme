@@ -324,7 +324,8 @@ final class AIResultViewController: BaseViewController {
             title: "Result",
             leftImage: UIImage(named: "goback")?.withRenderingMode(.alwaysOriginal),
             rightImage: UIImage(named: "voice_room_more_icon")?.withRenderingMode(.alwaysOriginal),
-            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) }
+            onLeftTap: { [weak self] in self?.navigationController?.popViewController(animated: true) },
+            onRightTap: { [weak self] in self?.presentActionSheet() }
         )
         let background = UIImageView(image: UIImage(named: "ai_result_center_background"))
         background.contentMode = .scaleAspectFit
@@ -372,6 +373,13 @@ final class AIResultViewController: BaseViewController {
     }
 
     @objc private func downloadTapped() {}
+
+    private func presentActionSheet() {
+        let sheet = ReportBlockViewController(targetMember: "Nolly", targetContent: "AI CarFit result")
+        sheet.modalPresentationStyle = .overFullScreen
+        sheet.modalTransitionStyle = .crossDissolve
+        present(sheet, animated: true)
+    }
 
     @objc private func doneTapped() {
         let copyText = "AI CarFit preview for \(model) with \(bodyKit.lowercased()) body kit – \(style)"
