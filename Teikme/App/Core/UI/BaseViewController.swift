@@ -5,6 +5,13 @@ class BaseViewController: UIViewController {
     private var customBackButton: UIButton?
     private weak var topNavigationBar: TopNavigationBar?
     private let legacyCustomBackButtonIdentifier = "legacyCustomBackButton"
+    private let keyboardDismissDelegate = KeyboardDismissGestureDelegate()
+    private lazy var keyboardDismissTapGesture: UITapGestureRecognizer = {
+        let recognizer = UITapGestureRecognizer(target: self, action: #selector(dismissActiveKeyboard))
+        recognizer.cancelsTouchesInView = false
+        recognizer.delegate = keyboardDismissDelegate
+        return recognizer
+    }()
     var customBackButtonTopOffset: CGFloat { 10 }
     var customBackButtonLeadingOffset: CGFloat { 18 }
     var showsCustomBackButton: Bool { false }
@@ -27,6 +34,7 @@ class BaseViewController: UIViewController {
             backgroundView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
         configureNavigationBar()
+        view.addGestureRecognizer(keyboardDismissTapGesture)
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -107,6 +115,10 @@ class BaseViewController: UIViewController {
         }
     }
 
+    @objc private func dismissActiveKeyboard() {
+        view.endEditing(true)
+    }
+
     @discardableResult
     func addLogo(atTop top: CGFloat = 58) -> LogoFlagView {
         let logo = LogoFlagView()
@@ -172,5 +184,25 @@ class BaseViewController: UIViewController {
         UIView.transition(with: window, duration: 0.28, options: .transitionCrossDissolve) {
             window.rootViewController = controller
         }
+    }
+}
+
+private final class KeyboardDismissGestureDelegate: NSObject, UIGestureRecognizerDelegate {
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        var touchedView: UIView? = touch.view
+        while let currentView = touchedView {
+            if currentView is UIControl || currentView is UITextField || currentView is UITextView {
+                return false
+            }
+            touchedView = currentView.superview
+        }
+        return true
+    }
+
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+    ) -> Bool {
+        true
     }
 }
