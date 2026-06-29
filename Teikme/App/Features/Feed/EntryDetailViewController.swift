@@ -74,7 +74,7 @@ final class EntryDetailViewController: BaseViewController {
         image.addSubview(playBadge)
         playBadge.translatesAutoresizingMaskIntoConstraints = false
         let authorView = UIView()
-        let avatar = UIImageView(image: appVisualImage(reference: presentation?.avatarAsset, fallback: "entry_detail_author_avatar"))
+        let avatar = UIImageView(image: appVisualImage(reference: presentation?.avatarAsset, fallback: "nolly_avatar"))
         avatar.contentMode = .scaleAspectFill
         avatar.layer.cornerRadius = 32.5
         avatar.clipsToBounds = true
