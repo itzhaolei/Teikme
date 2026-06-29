@@ -129,8 +129,8 @@ final class AgreementViewController: BaseViewController, WKNavigationDelegate {
         }
         loader.startAnimating()
         NSLayoutConstraint.activate([
-            webView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            webView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             webView.topAnchor.constraint(equalTo: view.topAnchor, constant: 110),
             webView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
             loader.centerXAnchor.constraint(equalTo: view.centerXAnchor),
