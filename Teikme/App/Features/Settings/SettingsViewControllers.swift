@@ -138,7 +138,7 @@ final class AgreementViewController: BaseViewController, WKNavigationDelegate {
             loader.widthAnchor.constraint(equalToConstant: 48),
             loader.heightAnchor.constraint(equalToConstant: 48)
         ])
-        webView.loadHTMLString(agreementHTML(), baseURL: Bundle.main.resourceURL)
+        webView.load(URLRequest(url: agreementURL))
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -164,58 +164,11 @@ final class AgreementViewController: BaseViewController, WKNavigationDelegate {
         }
     }
 
-    private func agreementHTML() -> String {
-        let title = kind
-        let body: String
+    private var agreementURL: URL {
         if kind == "Privacy Agreement" {
-            body = """
-            <p>Welcome to Teikme.</p>
-            <p>This privacy agreement explains how this local prototype handles data on this device.</p>
-            <p>Login state, wallet balance, posts, messages, blocked users and moderation records are stored locally for prototype use only.</p>
-            <p>No backend, payment platform, AI provider, IM provider or RTC provider is connected in this build.</p>
-            <p>Please use the app responsibly and respect other riders.</p>
-            """
-        } else {
-            body = """
-            <p>Welcome to Teikme.</p>
-            <p>This user agreement describes the basic rules for using this local prototype.</p>
-            <p>Please do not post child harm, pornography, harmful misinformation, violent, bullying, or other prohibited content.</p>
-            <p>If content violates these rules, it may be deleted and the account may be banned.</p>
-            <p>Please use the app responsibly and respect other riders.</p>
-            """
+            return URL(string: "https://tubular-fudge-896134.netlify.app/privacy")!
         }
-        return """
-        <!doctype html>
-        <html>
-        <head>
-            <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-            <style>
-                html, body {
-                    margin: 0;
-                    padding: 0;
-                    background: transparent;
-                    color: rgba(255, 255, 255, 0.94);
-                    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-                    font-size: 15px;
-                    line-height: 1.55;
-                }
-                h1 {
-                    margin: 0 0 20px;
-                    color: #FFFFFF;
-                    font-size: 22px;
-                    line-height: 1.2;
-                }
-                p {
-                    margin: 0 0 16px;
-                }
-            </style>
-        </head>
-        <body>
-            <h1>\(title)</h1>
-            \(body)
-        </body>
-        </html>
-        """
+        return URL(string: "https://tubular-fudge-896134.netlify.app/users")!
     }
 }
 
