@@ -330,11 +330,15 @@ final class AppState {
     @discardableResult
     func addPublicEntry(
         imageResource: String,
+        movieResource: String? = nil,
+        mediaKind: String = "image",
         typeKey: String,
         copyText: String
     ) -> Bool {
         let saved = AppDatabase.shared.addPublicRiderEntry(
             imageResource: imageResource,
+            movieResource: movieResource,
+            mediaKind: mediaKind,
             typeKey: typeKey,
             copyText: copyText
         )

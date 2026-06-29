@@ -1,3 +1,4 @@
+import AVFoundation
 import UIKit
 
 private let riderMediaFolderName = "rider_media"
@@ -89,6 +90,61 @@ func storeAppVisual(_ image: UIImage, prefix: String) -> String? {
     } catch {
         return nil
     }
+}
+
+func appMediaFileURL(reference: String?) -> URL? {
+    guard let reference, reference.hasPrefix("\(riderMediaFolderName)/"),
+          let supportURL = try? FileManager.default.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+          ) else {
+        return nil
+    }
+    return supportURL
+        .appendingPathComponent("Teikme", isDirectory: true)
+        .appendingPathComponent(reference)
+}
+
+func storeAppMovie(from sourceURL: URL, prefix: String) -> String? {
+    guard let supportURL = try? FileManager.default.url(
+        for: .applicationSupportDirectory,
+        in: .userDomainMask,
+        appropriateFor: nil,
+        create: true
+    ) else {
+        return nil
+    }
+
+    do {
+        let folderURL = supportURL
+            .appendingPathComponent("Teikme", isDirectory: true)
+            .appendingPathComponent(riderMediaFolderName, isDirectory: true)
+        try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)
+        let fileName = "\(prefix)_\(UUID().uuidString).mov"
+        let destinationURL = folderURL.appendingPathComponent(fileName)
+        if FileManager.default.fileExists(atPath: destinationURL.path) {
+            try FileManager.default.removeItem(at: destinationURL)
+        }
+        try FileManager.default.copyItem(at: sourceURL, to: destinationURL)
+        return "\(riderMediaFolderName)/\(fileName)"
+    } catch {
+        return nil
+    }
+}
+
+func appMovieThumbnail(reference: String?, fallback: String) -> UIImage? {
+    guard let url = appMediaFileURL(reference: reference) else {
+        return UIImage(named: fallback)
+    }
+    let asset = AVAsset(url: url)
+    let generator = AVAssetImageGenerator(asset: asset)
+    generator.appliesPreferredTrackTransform = true
+    if let cgImage = try? generator.copyCGImage(at: CMTime(seconds: 0.2, preferredTimescale: 600), actualTime: nil) {
+        return UIImage(cgImage: cgImage)
+    }
+    return UIImage(named: fallback)
 }
 
 final class GradientBackgroundView: UIView {
@@ -205,6 +261,7 @@ final class TopNavigationBar: UIView {
 
 final class FeedEntryCardView: UIControl {
     private let imageView = UIImageView()
+    private let videoBadge = UIImageView(image: UIImage(systemName: "play.circle.fill"))
     private let captionLabel = UILabel()
     private let avatarView = UIImageView()
     private let authorLabel = UILabel()
@@ -218,6 +275,7 @@ final class FeedEntryCardView: UIControl {
         caption: String,
         acclaimCount: Int,
         avatarImageName: String? = nil,
+        isVideo: Bool = false,
         onTap: (() -> Void)? = nil
     ) {
         self.onTap = onTap
@@ -229,6 +287,10 @@ final class FeedEntryCardView: UIControl {
         imageView.image = appVisualImage(reference: imageName, fallback: "trends_cell_main_image")
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
+
+        videoBadge.tintColor = .white
+        videoBadge.contentMode = .scaleAspectFit
+        videoBadge.isHidden = !isVideo
 
         captionLabel.text = caption
         captionLabel.textColor = .white
@@ -252,7 +314,7 @@ final class FeedEntryCardView: UIControl {
         acclaimCountLabel.font = Theme.bodyFont(15)
         acclaimCountLabel.textAlignment = .right
 
-        [imageView, captionLabel, avatarView, authorLabel, acclaimIcon, acclaimCountLabel].forEach {
+        [imageView, videoBadge, captionLabel, avatarView, authorLabel, acclaimIcon, acclaimCountLabel].forEach {
             addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -262,6 +324,10 @@ final class FeedEntryCardView: UIControl {
             imageView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
             imageView.topAnchor.constraint(equalTo: topAnchor, constant: 16),
             imageView.heightAnchor.constraint(equalToConstant: 205),
+            videoBadge.trailingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: -12),
+            videoBadge.bottomAnchor.constraint(equalTo: imageView.bottomAnchor, constant: -12),
+            videoBadge.widthAnchor.constraint(equalToConstant: 34),
+            videoBadge.heightAnchor.constraint(equalToConstant: 34),
 
             captionLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
             captionLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),

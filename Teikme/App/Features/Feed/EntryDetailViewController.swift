@@ -1,9 +1,12 @@
+import AVKit
 import UIKit
 
 private struct EntryDetailPresentation {
     let entryToken: String?
     let accountToken: String?
     let imageResource: String?
+    let movieResource: String?
+    let mediaKind: String
     let displayAlias: String
     let avatarAsset: String?
     let copyText: String
@@ -20,6 +23,8 @@ final class EntryDetailViewController: BaseViewController {
                 entryToken: $0.entryToken,
                 accountToken: $0.accountToken,
                 imageResource: $0.imageResource,
+                movieResource: $0.movieResource,
+                mediaKind: $0.mediaKind,
                 displayAlias: $0.displayAlias,
                 avatarAsset: $0.avatarAsset,
                 copyText: $0.copyText
@@ -33,6 +38,8 @@ final class EntryDetailViewController: BaseViewController {
             entryToken: nil,
             accountToken: creation.accountToken,
             imageResource: creation.imageResource,
+            movieResource: nil,
+            mediaKind: "image",
             displayAlias: creation.displayAlias,
             avatarAsset: creation.avatarAsset,
             copyText: creation.copyText
@@ -56,9 +63,16 @@ final class EntryDetailViewController: BaseViewController {
         image.contentMode = .scaleAspectFill
         image.clipsToBounds = true
         image.isUserInteractionEnabled = true
+        image.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openMoviePreview)))
         let imageMask = VerticalEdgeFadeView()
         image.addSubview(imageMask)
         imageMask.translatesAutoresizingMaskIntoConstraints = false
+        let playBadge = UIImageView(image: UIImage(systemName: "play.circle.fill"))
+        playBadge.tintColor = .white
+        playBadge.contentMode = .scaleAspectFit
+        playBadge.isHidden = presentation?.mediaKind != "video"
+        image.addSubview(playBadge)
+        playBadge.translatesAutoresizingMaskIntoConstraints = false
         let authorView = UIView()
         let avatar = UIImageView(image: appVisualImage(reference: presentation?.avatarAsset, fallback: "entry_detail_author_avatar"))
         avatar.contentMode = .scaleAspectFill
@@ -111,6 +125,10 @@ final class EntryDetailViewController: BaseViewController {
             imageMask.trailingAnchor.constraint(equalTo: image.trailingAnchor),
             imageMask.topAnchor.constraint(equalTo: image.topAnchor),
             imageMask.bottomAnchor.constraint(equalTo: image.bottomAnchor),
+            playBadge.trailingAnchor.constraint(equalTo: image.trailingAnchor, constant: -20),
+            playBadge.bottomAnchor.constraint(equalTo: authorView.topAnchor, constant: -20),
+            playBadge.widthAnchor.constraint(equalToConstant: 48),
+            playBadge.heightAnchor.constraint(equalToConstant: 48),
             authorView.leadingAnchor.constraint(equalTo: image.leadingAnchor, constant: 20),
             authorView.trailingAnchor.constraint(equalTo: image.trailingAnchor, constant: -20),
             authorView.bottomAnchor.constraint(equalTo: image.bottomAnchor, constant: -10),
@@ -183,6 +201,71 @@ final class EntryDetailViewController: BaseViewController {
 
     @objc private func openOtherProfile() {
         UIApplication.shared.openRiderProfile(accountToken: presentation?.accountToken)
+    }
+
+    @objc private func openMoviePreview() {
+        guard presentation?.mediaKind == "video",
+              let url = appMediaFileURL(reference: presentation?.movieResource) else {
+            return
+        }
+        let preview = EntryMoviePreviewViewController(url: url)
+        preview.modalPresentationStyle = .fullScreen
+        present(preview, animated: true)
+    }
+}
+
+private final class EntryMoviePreviewViewController: UIViewController {
+    private let playerViewController = AVPlayerViewController()
+    private let url: URL
+
+    init(url: URL) {
+        self.url = url
+        super.init(nibName: nil, bundle: nil)
+        modalPresentationStyle = .fullScreen
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var prefersStatusBarHidden: Bool { true }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .black
+
+        addChild(playerViewController)
+        view.addSubview(playerViewController.view)
+        playerViewController.view.translatesAutoresizingMaskIntoConstraints = false
+        playerViewController.didMove(toParent: self)
+        playerViewController.player = AVPlayer(url: url)
+
+        let close = UIButton(type: .system)
+        close.setImage(UIImage(systemName: "xmark"), for: .normal)
+        close.tintColor = .white
+        close.backgroundColor = UIColor.black.withAlphaComponent(0.55)
+        close.layer.cornerRadius = 18
+        close.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
+        view.addSubview(close)
+        close.translatesAutoresizingMaskIntoConstraints = false
+
+        NSLayoutConstraint.activate([
+            playerViewController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            playerViewController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            playerViewController.view.topAnchor.constraint(equalTo: view.topAnchor),
+            playerViewController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            close.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -18),
+            close.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
+            close.widthAnchor.constraint(equalToConstant: 36),
+            close.heightAnchor.constraint(equalToConstant: 36)
+        ])
+        view.bringSubviewToFront(close)
+        playerViewController.player?.play()
+    }
+
+    @objc private func closeTapped() {
+        playerViewController.player?.pause()
+        dismiss(animated: true)
     }
 }
 

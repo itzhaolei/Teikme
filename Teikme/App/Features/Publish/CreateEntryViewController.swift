@@ -1,3 +1,5 @@
+import AVFoundation
+import UniformTypeIdentifiers
 import UIKit
 
 final class CreateEntryViewController: BaseViewController, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
@@ -9,6 +11,8 @@ final class CreateEntryViewController: BaseViewController, UIImagePickerControll
     private var entryCopyInput: PlaceholderTextView?
     private var selectedCoverImage: UIImage?
     private var selectedCoverReference: String?
+    private var selectedMovieURL: URL?
+    private var selectedMediaKind = "image"
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -143,6 +147,11 @@ final class CreateEntryViewController: BaseViewController, UIImagePickerControll
         sheet.addAction(UIAlertAction(title: "相机", style: .default) { [weak self] _ in
             self?.presentPicker(sourceType: .camera)
         })
+        if UIImagePickerController.isSourceTypeAvailable(.camera) {
+            sheet.addAction(UIAlertAction(title: "拍摄视频", style: .default) { [weak self] _ in
+                self?.presentMovieRecorder()
+            })
+        }
         sheet.addAction(UIAlertAction(title: "取消", style: .cancel))
         present(sheet, animated: true)
     }
@@ -157,7 +166,7 @@ final class CreateEntryViewController: BaseViewController, UIImagePickerControll
     }
 
     @objc private func done() {
-        guard selectedCoverImage != nil || selectedCoverReference != nil else {
+        guard selectedCoverImage != nil || selectedCoverReference != nil || selectedMovieURL != nil else {
             presentInfo(title: "", copy: "Please select a cover image.")
             return
         }
@@ -176,14 +185,26 @@ final class CreateEntryViewController: BaseViewController, UIImagePickerControll
 
         runAfterCenterLoading { [weak self] in
             guard let self else { return }
-            let imageResource: String
-            if let selectedCoverImage = self.selectedCoverImage {
-                imageResource = storeAppVisual(selectedCoverImage, prefix: "entry_cover") ?? "trends_cell_main_image"
+            let mediaKind = self.selectedMediaKind
+            let movieResource: String?
+            if mediaKind == "video" {
+                guard let selectedMovieURL = self.selectedMovieURL,
+                      let storedMovie = storeAppMovie(from: selectedMovieURL, prefix: "entry_movie") else {
+                    self.presentInfo(title: "", copy: "Save failed. Please try again.")
+                    return
+                }
+                movieResource = storedMovie
             } else {
-                imageResource = self.selectedCoverReference ?? "trends_cell_main_image"
+                movieResource = nil
             }
+            let coverImage = self.selectedCoverImage ?? self.selectedMovieURL.flatMap { self.thumbnail(from: $0) }
+            let imageResource = coverImage.flatMap { storeAppVisual($0, prefix: "entry_cover") }
+                ?? self.selectedCoverReference
+                ?? "trends_cell_main_image"
             let saved = AppState.shared.addPublicEntry(
                 imageResource: imageResource,
+                movieResource: movieResource,
+                mediaKind: mediaKind,
                 typeKey: category,
                 copyText: caption
             )
@@ -202,8 +223,33 @@ final class CreateEntryViewController: BaseViewController, UIImagePickerControll
         }
         let picker = UIImagePickerController()
         picker.sourceType = sourceType
-        picker.allowsEditing = true
+        picker.mediaTypes = sourceType == .photoLibrary
+            ? [UTType.image.identifier, UTType.movie.identifier]
+            : [UTType.image.identifier]
+        picker.allowsEditing = sourceType != .camera
+        if sourceType == .camera {
+            picker.cameraCaptureMode = .photo
+            picker.cameraDevice = .rear
+            picker.modalPresentationStyle = .fullScreen
+        }
         picker.delegate = self
+        present(picker, animated: true)
+    }
+
+    private func presentMovieRecorder() {
+        guard UIImagePickerController.isSourceTypeAvailable(.camera),
+              UIImagePickerController.availableMediaTypes(for: .camera)?.contains(UTType.movie.identifier) == true else {
+            presentInfo(title: "", copy: "Camera is not available.")
+            return
+        }
+        let picker = UIImagePickerController()
+        picker.sourceType = .camera
+        picker.mediaTypes = [UTType.movie.identifier]
+        picker.cameraCaptureMode = .video
+        picker.cameraDevice = .rear
+        picker.videoQuality = .typeHigh
+        picker.delegate = self
+        picker.modalPresentationStyle = .fullScreen
         present(picker, animated: true)
     }
 
@@ -211,12 +257,27 @@ final class CreateEntryViewController: BaseViewController, UIImagePickerControll
         _ picker: UIImagePickerController,
         didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
     ) {
+        let mediaType = info[.mediaType] as? String
+        let movieURL = info[.mediaURL] as? URL
         let image = (info[.editedImage] as? UIImage) ?? (info[.originalImage] as? UIImage)
         picker.dismiss(animated: true) { [weak self] in
-            guard let self, let image else { return }
-            self.selectedCoverImage = image
-            self.selectedCoverReference = nil
-            self.uploadPreview.image = image
+            guard let self else { return }
+            if mediaType == UTType.movie.identifier, let movieURL {
+                let thumbnail = self.thumbnail(from: movieURL)
+                self.selectedMediaKind = "video"
+                self.selectedMovieURL = movieURL
+                self.selectedCoverImage = thumbnail
+                self.selectedCoverReference = nil
+                self.uploadPreview.image = thumbnail
+            } else if let image {
+                self.selectedMediaKind = "image"
+                self.selectedMovieURL = nil
+                self.selectedCoverImage = image
+                self.selectedCoverReference = nil
+                self.uploadPreview.image = image
+            } else {
+                return
+            }
             self.uploadPreview.isHidden = false
             self.uploadPlus.isHidden = true
         }
@@ -224,6 +285,16 @@ final class CreateEntryViewController: BaseViewController, UIImagePickerControll
 
     func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
         picker.dismiss(animated: true)
+    }
+
+    private func thumbnail(from url: URL) -> UIImage? {
+        let asset = AVAsset(url: url)
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        guard let cgImage = try? generator.copyCGImage(at: CMTime(seconds: 0.2, preferredTimescale: 600), actualTime: nil) else {
+            return nil
+        }
+        return UIImage(cgImage: cgImage)
     }
 }
 

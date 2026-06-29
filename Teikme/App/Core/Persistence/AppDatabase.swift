@@ -44,6 +44,8 @@ struct RiderEntrySnapshot {
     let entryToken: String
     let accountToken: String
     let imageResource: String
+    let movieResource: String?
+    let mediaKind: String
     let displayAlias: String
     let avatarAsset: String?
     let copyText: String
@@ -786,6 +788,25 @@ final class AppDatabase {
                     """,
                     arguments: [item.0, entryToken, item.1, item.2, createdAt, now]
                 )
+            }
+        }
+
+        migrator.registerMigration("add public rider entry media kind") { db in
+            let columns = Set(try String.fetchAll(db, sql: "SELECT name FROM pragma_table_info('rider_entry')"))
+            if !columns.contains("media_kind") {
+                try db.alter(table: "rider_entry") { table in
+                    table.add(column: "media_kind", .text).notNull().defaults(to: "image")
+                }
+            }
+            try db.execute(sql: "UPDATE rider_entry SET media_kind = 'image' WHERE media_kind IS NULL OR media_kind = ''")
+        }
+
+        migrator.registerMigration("add public rider entry movie resource") { db in
+            let columns = Set(try String.fetchAll(db, sql: "SELECT name FROM pragma_table_info('rider_entry')"))
+            if !columns.contains("movie_resource") {
+                try db.alter(table: "rider_entry") { table in
+                    table.add(column: "movie_resource", .text)
+                }
             }
         }
 
@@ -1902,6 +1923,8 @@ final class AppDatabase {
                 SELECT e.entry_token,
                        e.account_token,
                        e.image_resource,
+                       e.movie_resource,
+                       COALESCE(e.media_kind, 'image') AS media_kind,
                        a.display_alias,
                        a.avatar_asset,
                        e.copy_text,
@@ -1920,6 +1943,8 @@ final class AppDatabase {
                     entryToken: $0["entry_token"],
                     accountToken: $0["account_token"],
                     imageResource: $0["image_resource"],
+                    movieResource: $0["movie_resource"],
+                    mediaKind: $0["media_kind"],
                     displayAlias: $0["display_alias"],
                     avatarAsset: $0["avatar_asset"],
                     copyText: $0["copy_text"],
@@ -2315,6 +2340,8 @@ final class AppDatabase {
     @discardableResult
     func addPublicRiderEntry(
         imageResource: String,
+        movieResource: String?,
+        mediaKind: String,
         typeKey: String,
         copyText: String
     ) -> Bool {
@@ -2331,18 +2358,22 @@ final class AppDatabase {
                         entry_token,
                         account_token,
                         image_resource,
+                        movie_resource,
+                        media_kind,
                         type_key,
                         copy_text,
                         acclaim_count,
                         state,
                         created_at,
                         updated_at
-                    ) VALUES (?, ?, ?, ?, ?, 0, 'active', ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'active', ?, ?)
                     """,
                     arguments: [
                         UUID().uuidString,
                         accountToken,
                         imageResource,
+                        movieResource,
+                        mediaKind,
                         typeKey,
                         trimmedCopy,
                         now,

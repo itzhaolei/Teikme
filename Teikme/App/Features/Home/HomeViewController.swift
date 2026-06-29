@@ -252,7 +252,8 @@ final class HomeViewController: BaseViewController {
             author: entry.displayAlias,
             caption: entry.copyText,
             acclaimCount: entry.acclaimCount,
-            avatarImageName: entry.avatarAsset
+            avatarImageName: entry.avatarAsset,
+            isVideo: entry.mediaKind == "video"
         ) { [weak self] in
             self?.openEntryDetail(entry)
         }
