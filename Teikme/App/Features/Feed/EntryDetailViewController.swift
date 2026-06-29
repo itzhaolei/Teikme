@@ -287,7 +287,11 @@ private final class EntryMoviePreviewViewController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        preparePlayerIfNeeded()
+        view.layoutIfNeeded()
+        loadingView.startAnimating()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            self?.preparePlayerIfNeeded()
+        }
     }
 
     @objc private func closeTapped() {
