@@ -261,8 +261,7 @@ final class TopNavigationBar: UIView {
 
 final class FeedEntryCardView: UIControl {
     private let imageView = UIImageView()
-    private let videoBadge = UIView()
-    private let videoBadgeIcon = UIImageView(image: UIImage(systemName: "play.fill"))
+    private let videoBadge = UIImageView(image: UIImage(systemName: "play.circle.fill"))
     private let captionLabel = UILabel()
     private let avatarView = UIImageView()
     private let authorLabel = UILabel()
@@ -289,16 +288,9 @@ final class FeedEntryCardView: UIControl {
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
 
-        videoBadge.backgroundColor = UIColor.black.withAlphaComponent(0.68)
-        videoBadge.layer.cornerRadius = 4
-        videoBadge.isUserInteractionEnabled = false
+        videoBadge.tintColor = .white
+        videoBadge.contentMode = .scaleAspectFit
         videoBadge.isHidden = !isVideo
-
-        videoBadgeIcon.tintColor = .white
-        videoBadgeIcon.contentMode = .scaleAspectFit
-        videoBadgeIcon.isUserInteractionEnabled = false
-        videoBadge.addSubview(videoBadgeIcon)
-        videoBadgeIcon.translatesAutoresizingMaskIntoConstraints = false
 
         captionLabel.text = caption
         captionLabel.textColor = .white
@@ -335,11 +327,7 @@ final class FeedEntryCardView: UIControl {
             videoBadge.trailingAnchor.constraint(equalTo: imageView.trailingAnchor, constant: -12),
             videoBadge.bottomAnchor.constraint(equalTo: imageView.bottomAnchor, constant: -12),
             videoBadge.widthAnchor.constraint(equalToConstant: 34),
-            videoBadge.heightAnchor.constraint(equalToConstant: 28),
-            videoBadgeIcon.centerXAnchor.constraint(equalTo: videoBadge.centerXAnchor),
-            videoBadgeIcon.centerYAnchor.constraint(equalTo: videoBadge.centerYAnchor),
-            videoBadgeIcon.widthAnchor.constraint(equalToConstant: 13),
-            videoBadgeIcon.heightAnchor.constraint(equalToConstant: 13),
+            videoBadge.heightAnchor.constraint(equalToConstant: 34),
 
             captionLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
             captionLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),

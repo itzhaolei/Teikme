@@ -216,7 +216,10 @@ final class EntryDetailViewController: BaseViewController {
 
 private final class EntryMoviePreviewViewController: UIViewController {
     private let playerViewController = AVPlayerViewController()
+    private let loadingCover = UIView()
+    private let loadingView = CenterLoadingView()
     private let url: URL
+    private var timeControlObservation: NSKeyValueObservation?
 
     init(url: URL) {
         self.url = url
@@ -228,17 +231,30 @@ private final class EntryMoviePreviewViewController: UIViewController {
         fatalError("init(coder:) has not been implemented")
     }
 
+    deinit {
+        timeControlObservation?.invalidate()
+    }
+
     override var prefersStatusBarHidden: Bool { true }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
 
+        let player = AVPlayer(url: url)
         addChild(playerViewController)
         view.addSubview(playerViewController.view)
         playerViewController.view.translatesAutoresizingMaskIntoConstraints = false
         playerViewController.didMove(toParent: self)
-        playerViewController.player = AVPlayer(url: url)
+        playerViewController.player = player
+
+        loadingCover.backgroundColor = UIColor.black.withAlphaComponent(0.35)
+        loadingCover.isUserInteractionEnabled = false
+        view.addSubview(loadingCover)
+        loadingCover.translatesAutoresizingMaskIntoConstraints = false
+        loadingCover.addSubview(loadingView)
+        loadingView.translatesAutoresizingMaskIntoConstraints = false
+        loadingView.startAnimating()
 
         let close = UIButton(type: .system)
         close.setImage(UIImage(systemName: "xmark"), for: .normal)
@@ -254,18 +270,42 @@ private final class EntryMoviePreviewViewController: UIViewController {
             playerViewController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             playerViewController.view.topAnchor.constraint(equalTo: view.topAnchor),
             playerViewController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            loadingCover.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            loadingCover.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            loadingCover.topAnchor.constraint(equalTo: view.topAnchor),
+            loadingCover.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            loadingView.centerXAnchor.constraint(equalTo: loadingCover.centerXAnchor),
+            loadingView.centerYAnchor.constraint(equalTo: loadingCover.centerYAnchor),
+            loadingView.widthAnchor.constraint(equalToConstant: 44),
+            loadingView.heightAnchor.constraint(equalToConstant: 44),
             close.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -18),
             close.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
             close.widthAnchor.constraint(equalToConstant: 36),
             close.heightAnchor.constraint(equalToConstant: 36)
         ])
         view.bringSubviewToFront(close)
-        playerViewController.player?.play()
+        timeControlObservation = player.observe(\.timeControlStatus, options: [.new]) { [weak self] player, _ in
+            guard player.timeControlStatus == .playing else { return }
+            DispatchQueue.main.async {
+                self?.hideLoadingCover()
+            }
+        }
+        player.play()
     }
 
     @objc private func closeTapped() {
         playerViewController.player?.pause()
         dismiss(animated: true)
+    }
+
+    private func hideLoadingCover() {
+        guard !loadingCover.isHidden else { return }
+        UIView.animate(withDuration: 0.18, animations: {
+            self.loadingCover.alpha = 0
+        }, completion: { _ in
+            self.loadingView.stopAnimating()
+            self.loadingCover.isHidden = true
+        })
     }
 }
 
