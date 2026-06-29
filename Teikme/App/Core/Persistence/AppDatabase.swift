@@ -1030,6 +1030,310 @@ final class AppDatabase {
             try restoreFixedEmailRiderCredential(db, now: Date())
         }
 
+        migrator.registerMigration("install feishu sheet seed content") { db in
+            let now = Date()
+            let memberRows: [(String, String, String, String, String)] = [
+                (
+                    "sheet-rider-phillips",
+                    "Phillips",
+                    "Just a regular rider documenting\nmountain roads & city cruises.",
+                    "FeishuSeed/rider_phillips_avatar.jpg",
+                    "FeishuSeed/rider_phillips_background.jpg"
+                ),
+                (
+                    "sheet-rider-willis",
+                    "Willis",
+                    "Moto content creator | Chasing\nsunsets on two wheels, sharing\nevery ride moment.",
+                    "FeishuSeed/rider_willis_avatar.jpg",
+                    "FeishuSeed/rider_willis_background.jpg"
+                ),
+                (
+                    "sheet-rider-mason",
+                    "Mason",
+                    "Lover of engine roars, posting ride\nclips, gear tips & sunset rides.",
+                    "FeishuSeed/rider_mason_avatar.jpg",
+                    "FeishuSeed/rider_mason_background.jpg"
+                ),
+                (
+                    "sheet-rider-laura",
+                    "Laura",
+                    "Slow rider, exploring hidden\nscenery far from busy crowds.",
+                    "FeishuSeed/rider_laura_avatar.jpg",
+                    "FeishuSeed/rider_laura_background.jpg"
+                ),
+                (
+                    "sheet-rider-viola",
+                    "Viola",
+                    "Motor enthusiast & photographer |\nCapture every mile with camera &\nthrottle.",
+                    "FeishuSeed/rider_viola_avatar.jpg",
+                    "FeishuSeed/rider_viola_background.jpg"
+                ),
+                (
+                    "sheet-rider-cameron",
+                    "Cameron",
+                    "Girl rider chasing wind, posting\nfeminine motorcycle vlogs & outfit\nshots.",
+                    "FeishuSeed/rider_cameron_avatar.jpg",
+                    "FeishuSeed/rider_cameron_background.jpg"
+                )
+            ]
+
+            for (index, row) in memberRows.enumerated() {
+                let createdAt = now.addingTimeInterval(TimeInterval(-(index + 1) * 1_800))
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_account (
+                        account_token,
+                        login_kind,
+                        display_alias,
+                        avatar_asset,
+                        bio_text,
+                        background_asset,
+                        wallet_balance,
+                        status,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, 'seeded', ?, ?, ?, ?, 0, 'active', ?, ?)
+                    ON CONFLICT(account_token) DO UPDATE SET
+                        login_kind = 'seeded',
+                        display_alias = excluded.display_alias,
+                        avatar_asset = excluded.avatar_asset,
+                        bio_text = excluded.bio_text,
+                        background_asset = excluded.background_asset,
+                        wallet_balance = 0,
+                        status = 'active',
+                        deleted_at = NULL,
+                        updated_at = excluded.updated_at
+                    """,
+                    arguments: [row.0, row.1, row.3, row.2, row.4, createdAt, now]
+                )
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_account_stats (
+                        account_token,
+                        outbound_connection_count,
+                        inbound_connection_count,
+                        entry_count,
+                        acclaim_count,
+                        updated_at
+                    ) VALUES (?, 0, 0, 1, 0, ?)
+                    ON CONFLICT(account_token) DO UPDATE SET
+                        entry_count = 1,
+                        updated_at = excluded.updated_at
+                    """,
+                    arguments: [row.0, now]
+                )
+            }
+
+            try db.execute(
+                sql: """
+                UPDATE rider_entry
+                SET state = 'inactive',
+                    updated_at = ?
+                WHERE entry_token LIKE 'seed-entry-%'
+                   OR entry_token LIKE 'sheet-entry-%'
+                """,
+                arguments: [now]
+            )
+            try db.execute(
+                sql: """
+                UPDATE rider_entry_remark
+                SET state = 'inactive',
+                    updated_at = ?
+                WHERE remark_token LIKE 'seed-entry-remark-%'
+                   OR remark_token LIKE 'sheet-entry-remark-%'
+                """,
+                arguments: [now]
+            )
+
+            let entryRows: [(String, String, String, String, String, String, String, String)] = [
+                (
+                    "sheet-entry-phillips",
+                    "sheet-rider-phillips",
+                    "FeishuSeed/entry_phillips_cover.jpg",
+                    "FeishuSeed/entry_phillips_video.mp4",
+                    "Performance",
+                    "Loving the feeling of the wind\nblowing across the cheeks",
+                    "Me too.",
+                    "sheet-rider-willis"
+                ),
+                (
+                    "sheet-entry-willis",
+                    "sheet-rider-willis",
+                    "FeishuSeed/entry_willis_cover.jpg",
+                    "FeishuSeed/entry_willis_video.mp4",
+                    "Appearance",
+                    "Tall windscreen, rugged crash bars\nand thick off-road tires. Tough boxy\nbuild ready for any wild terrain.",
+                    "Boxy tough appearance built for\nmountain and dirt roads.",
+                    "sheet-rider-mason"
+                ),
+                (
+                    "sheet-entry-mason",
+                    "sheet-rider-mason",
+                    "FeishuSeed/entry_mason_cover.jpg",
+                    "FeishuSeed/entry_mason_video.mp4",
+                    "Appearance",
+                    "Crossed mountains and wild roads\non my ADV. The best views only\ntwo wheels can reach.",
+                    "This scenery is unbelievable, off-\nroad riding hits different",
+                    "sheet-rider-laura"
+                ),
+                (
+                    "sheet-entry-laura",
+                    "sheet-rider-laura",
+                    "FeishuSeed/entry_laura_cover.jpg",
+                    "FeishuSeed/entry_laura_video.mp4",
+                    "Performance",
+                    "Nothing hits harder than midnight\nrides with the exhaust screaming.\nTwo wheels fix every bad mood.",
+                    "That bike sound is insane, what\nmodel is it?",
+                    "sheet-rider-viola"
+                ),
+                (
+                    "sheet-entry-viola",
+                    "sheet-rider-viola",
+                    "FeishuSeed/entry_viola_cover.jpg",
+                    "FeishuSeed/entry_viola_video.mp4",
+                    "Appearance",
+                    "Sleek full fairing, sharp headlight and",
+                    "The body lines look so\naerodynamic, pure eye candy.",
+                    "sheet-rider-cameron"
+                ),
+                (
+                    "sheet-entry-cameron",
+                    "sheet-rider-cameron",
+                    "FeishuSeed/entry_cameron_cover.jpg",
+                    "FeishuSeed/entry_cameron_video.mp4",
+                    "Interior",
+                    "Pretty rider, perfect internal machine.",
+                    "Ride safe, beautiful biker girl.",
+                    "sheet-rider-phillips"
+                )
+            ]
+
+            for (index, row) in entryRows.enumerated() {
+                let createdAt = now.addingTimeInterval(TimeInterval(-(index + 1) * 1_200))
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_entry (
+                        entry_token,
+                        account_token,
+                        image_resource,
+                        movie_resource,
+                        media_kind,
+                        type_key,
+                        copy_text,
+                        acclaim_count,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, ?, 'video', ?, ?, 0, 'active', ?, ?)
+                    ON CONFLICT(entry_token) DO UPDATE SET
+                        account_token = excluded.account_token,
+                        image_resource = excluded.image_resource,
+                        movie_resource = excluded.movie_resource,
+                        media_kind = excluded.media_kind,
+                        type_key = excluded.type_key,
+                        copy_text = excluded.copy_text,
+                        state = 'active',
+                        updated_at = excluded.updated_at
+                    """,
+                    arguments: [row.0, row.1, row.2, row.3, row.4, row.5, createdAt, now]
+                )
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_entry_remark (
+                        remark_token,
+                        entry_token,
+                        account_token,
+                        body_text,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, ?, 'active', ?, ?)
+                    ON CONFLICT(remark_token) DO UPDATE SET
+                        entry_token = excluded.entry_token,
+                        account_token = excluded.account_token,
+                        body_text = excluded.body_text,
+                        state = 'active',
+                        updated_at = excluded.updated_at
+                    """,
+                    arguments: [
+                        "sheet-entry-remark-\(index + 1)",
+                        row.0,
+                        row.7,
+                        row.6,
+                        createdAt.addingTimeInterval(300),
+                        now
+                    ]
+                )
+            }
+
+            try db.execute(sql: "DELETE FROM rider_room_dialog WHERE room_token LIKE 'seed-room-%' OR room_token LIKE 'sheet-room-%'")
+            try db.execute(sql: "DELETE FROM rider_room_roster WHERE room_token LIKE 'seed-room-%' OR room_token LIKE 'sheet-room-%'")
+            try db.execute(sql: "DELETE FROM rider_room WHERE room_token LIKE 'seed-room-%' OR room_token LIKE 'sheet-room-%'")
+
+            let roomRows: [(String, String, String, String, [String])] = [
+                (
+                    "sheet-room-ride-union",
+                    "sheet-rider-phillips",
+                    "FeishuSeed/room_ride_union_cover.jpg",
+                    "Ride Union",
+                    ["sheet-rider-phillips", "sheet-rider-willis", "sheet-rider-mason", "sheet-rider-laura", "sheet-rider-viola", "sheet-rider-cameron"]
+                ),
+                (
+                    "sheet-room-nitro-squad",
+                    "sheet-rider-willis",
+                    "FeishuSeed/room_nitro_squad_cover.jpg",
+                    "Nitro Squad",
+                    ["sheet-rider-willis", "sheet-rider-mason", "sheet-rider-viola", "sheet-rider-cameron"]
+                ),
+                (
+                    "sheet-room-road-wanderers",
+                    "sheet-rider-mason",
+                    "FeishuSeed/room_road_wanderers_cover.jpg",
+                    "Road Wanderers",
+                    ["sheet-rider-mason", "sheet-rider-laura", "sheet-rider-cameron"]
+                )
+            ]
+
+            for (index, row) in roomRows.enumerated() {
+                let createdAt = now.addingTimeInterval(TimeInterval(-(index + 1) * 2_400))
+                try db.execute(
+                    sql: """
+                    INSERT INTO rider_room (
+                        room_token,
+                        account_token,
+                        cover_resource,
+                        description_text,
+                        state,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, ?, 'active', ?, ?)
+                    """,
+                    arguments: [row.0, row.1, row.2, row.3, createdAt, now]
+                )
+                for (memberIndex, accountToken) in row.4.enumerated() {
+                    try db.execute(
+                        sql: """
+                        INSERT INTO rider_room_roster (
+                            room_token,
+                            account_token,
+                            role_text,
+                            state,
+                            created_at,
+                            updated_at
+                        ) VALUES (?, ?, ?, 'active', ?, ?)
+                        """,
+                        arguments: [
+                            row.0,
+                            accountToken,
+                            accountToken == row.1 ? "owner" : "participant",
+                            createdAt.addingTimeInterval(TimeInterval(memberIndex * 60)),
+                            now
+                        ]
+                    )
+                }
+            }
+        }
+
         return migrator
     }
 

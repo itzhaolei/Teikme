@@ -124,6 +124,7 @@
 		AA18000000000000000000C2 /* yamaha_r1_white_waterfront.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AA18000000000000000000C1 /* yamaha_r1_white_waterfront.jpg */; };
 		D00000000000000000000101 /* AppDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = D00000000000000000000001 /* AppDatabase.swift */; };
 		D00000000000000000000102 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = D00000000000000000000003 /* GRDB */; };
+		FE15000000000000000000B2 /* FeishuSeed in Resources */ = {isa = PBXBuildFile; fileRef = FE15000000000000000000A1 /* FeishuSeed */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -140,6 +141,7 @@
 		10000000000000000000001D /* texgyreadventor-bold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "texgyreadventor-bold.otf"; sourceTree = "<group>"; };
 		10000000000000000000001E /* texgyreadventor-italic.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "texgyreadventor-italic.otf"; sourceTree = "<group>"; };
 		10000000000000000000001F /* texgyreadventor-bolditalic.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "texgyreadventor-bolditalic.otf"; sourceTree = "<group>"; };
+		FE15000000000000000000A1 /* FeishuSeed */ = {isa = PBXFileReference; lastKnownFileType = folder; path = FeishuSeed; sourceTree = "<group>"; };
 		200000000000000000000001 /* MainTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MainTabBarController.swift; path = Teikme/App/MainTabBarController.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000002 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppState.swift; path = Teikme/App/Core/AppState.swift; sourceTree = SOURCE_ROOT; };
 		200000000000000000000003 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Theme.swift; path = Teikme/App/Core/DesignSystem/Theme.swift; sourceTree = SOURCE_ROOT; };
@@ -305,6 +307,7 @@
 				77985AF42FED25FF0027349B /* bg */,
 				77985A922FED20550027349B /* hs */,
 				AA00000000000000000000C1 /* Cars */,
+				FE15000000000000000000A1 /* FeishuSeed */,
 				10000000000000000000001A /* Assets.xcassets */,
 				100000000000000000000036 /* Fonts */,
 			);
@@ -751,6 +754,7 @@
 				AA16000000000000000000C2 /* yamaha_r1_rain_red.jpg in Resources */,
 				AA17000000000000000000C2 /* yamaha_r1_silver.jpg in Resources */,
 				AA18000000000000000000C2 /* yamaha_r1_white_waterfront.jpg in Resources */,
+				FE15000000000000000000B2 /* FeishuSeed in Resources */,
 				100000000000000000000118 /* Assets.xcassets in Resources */,
 				100000000000000000000117 /* LaunchScreen.storyboard in Resources */,
 				100000000000000000000110 /* Inter-Wght.ttf in Resources */,

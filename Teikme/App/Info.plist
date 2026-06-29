@@ -21,13 +21,15 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Teikme uses the camera so you can take a profile photo or background image for your rider profile.</string>
+	<string>This app needs to access your camera to take pictures. It supports capturing photos, recording videos for upload and video calling features. All captured media files are saved locally on your device with full privacy protection. We will never upload any of your footage without your clear permission.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app requests access to your location information in order to provide you with more personalized services. Your location information will be strictly confidential. We will only use it with your explicit permission and solely to enhance your overall user experience.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Teikme uses the microphone so you can record voice messages in voice rooms and conversations.</string>
+	<string>This app requires access to the microphone to record audio for voice chats and video calls. We will only access and process recorded audio content with your explicit permission.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Teikme may save generated car preview images to your photo library when you choose to download them.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Teikme uses your photo library so you can choose a profile photo or background image for your rider profile.</string>
+	<string>This app needs to access your photo album to let you select local images and videos to set custom avatars, edit profile backgrounds or share posts. Selected media files are stored safely on your device and will only be sent externally once you grant clear approval.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Inter-Wght.ttf</string>

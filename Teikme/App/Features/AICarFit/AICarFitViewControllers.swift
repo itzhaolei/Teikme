@@ -6,26 +6,10 @@ private func aiCarFitPreviewCopy(model: String, bodyKit: String, style: String) 
 }
 
 private let aiCarFitCoverResources = [
-    "Cars/bimota_silver_gold.jpg",
-    "Cars/bmw_s1000rr_red_sunset.jpg",
-    "Cars/cruiser_city_sunset.jpg",
-    "Cars/cruiser_classic_cloudy.jpg",
-    "Cars/cruiser_dark_rain.jpg",
-    "Cars/cruiser_desert_red.jpg",
-    "Cars/ducati_streetfighter_dark.jpg",
-    "Cars/ducati_v4_italian.jpg",
-    "Cars/cfmoto_sr_purple_bamboo.jpg",
-    "Cars/benelli_752s_dark_studio.webp",
-    "Cars/streetfighter_night_city.jpg",
-    "Cars/yamaha_cruiser_teal.jpg",
-    "Cars/yamaha_cruiser_white.jpg",
-    "Cars/yamaha_naked_night.jpg",
-    "Cars/yamaha_r1_blue.jpg",
-    "Cars/yamaha_r1_garage.jpg",
-    "Cars/yamaha_r1_purple_neon.jpg",
-    "Cars/yamaha_r1_rain_red.jpg",
-    "Cars/yamaha_r1_silver.jpg",
-    "Cars/yamaha_r1_white_waterfront.jpg"
+    "FeishuSeed/ai_sporty_preview.jpg",
+    "FeishuSeed/ai_classic_preview.jpg",
+    "FeishuSeed/ai_aggressive_preview.jpg",
+    "FeishuSeed/ai_elegant_preview.jpg"
 ]
 
 @MainActor

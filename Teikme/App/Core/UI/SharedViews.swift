@@ -93,18 +93,40 @@ func storeAppVisual(_ image: UIImage, prefix: String) -> String? {
 }
 
 func appMediaFileURL(reference: String?) -> URL? {
-    guard let reference, reference.hasPrefix("\(riderMediaFolderName)/"),
-          let supportURL = try? FileManager.default.url(
+    guard let reference, !reference.isEmpty else {
+        return nil
+    }
+
+    if reference.hasPrefix("\(riderMediaFolderName)/"),
+       let supportURL = try? FileManager.default.url(
             for: .applicationSupportDirectory,
             in: .userDomainMask,
             appropriateFor: nil,
             create: true
-          ) else {
-        return nil
+       ) {
+        return supportURL
+            .appendingPathComponent("Teikme", isDirectory: true)
+            .appendingPathComponent(reference)
     }
-    return supportURL
-        .appendingPathComponent("Teikme", isDirectory: true)
-        .appendingPathComponent(reference)
+
+    let referencePath = reference as NSString
+    let resourceName = (referencePath.deletingPathExtension as NSString).lastPathComponent
+    let resourceExtension = referencePath.pathExtension
+    let resourceDirectory = referencePath.deletingLastPathComponent
+    if !resourceDirectory.isEmpty,
+       !resourceExtension.isEmpty,
+       let url = Bundle.main.url(
+        forResource: resourceName,
+        withExtension: resourceExtension,
+        subdirectory: resourceDirectory
+       ) {
+        return url
+    }
+    if !resourceExtension.isEmpty,
+       let url = Bundle.main.url(forResource: resourceName, withExtension: resourceExtension) {
+        return url
+    }
+    return nil
 }
 
 func storeAppMovie(from sourceURL: URL, prefix: String) -> String? {
