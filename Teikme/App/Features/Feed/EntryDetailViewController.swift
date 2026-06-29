@@ -220,6 +220,7 @@ private final class EntryMoviePreviewViewController: UIViewController {
     private let loadingView = CenterLoadingView()
     private let url: URL
     private var timeControlObservation: NSKeyValueObservation?
+    private var didStartPreparing = false
 
     init(url: URL) {
         self.url = url
@@ -241,12 +242,10 @@ private final class EntryMoviePreviewViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .black
 
-        let player = AVPlayer(url: url)
         addChild(playerViewController)
         view.addSubview(playerViewController.view)
         playerViewController.view.translatesAutoresizingMaskIntoConstraints = false
         playerViewController.didMove(toParent: self)
-        playerViewController.player = player
 
         loadingCover.backgroundColor = UIColor.black.withAlphaComponent(0.35)
         loadingCover.isUserInteractionEnabled = false
@@ -284,18 +283,45 @@ private final class EntryMoviePreviewViewController: UIViewController {
             close.heightAnchor.constraint(equalToConstant: 36)
         ])
         view.bringSubviewToFront(close)
-        timeControlObservation = player.observe(\.timeControlStatus, options: [.new]) { [weak self] player, _ in
-            guard player.timeControlStatus == .playing else { return }
-            DispatchQueue.main.async {
-                self?.hideLoadingCover()
-            }
-        }
-        player.play()
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        preparePlayerIfNeeded()
     }
 
     @objc private func closeTapped() {
         playerViewController.player?.pause()
         dismiss(animated: true)
+    }
+
+    private func preparePlayerIfNeeded() {
+        guard !didStartPreparing else { return }
+        didStartPreparing = true
+        let asset = AVURLAsset(url: url)
+        asset.loadValuesAsynchronously(forKeys: ["playable"]) { [weak self] in
+            DispatchQueue.main.async {
+                guard let self, self.view.window != nil else { return }
+                var error: NSError?
+                let status = asset.statusOfValue(forKey: "playable", error: &error)
+                guard status == .loaded, asset.isPlayable else {
+                    self.hideLoadingCover()
+                    self.presentInfo(title: "", copy: "Video unavailable.")
+                    return
+                }
+                let item = AVPlayerItem(asset: asset)
+                let player = AVPlayer(playerItem: item)
+                player.automaticallyWaitsToMinimizeStalling = true
+                self.playerViewController.player = player
+                self.timeControlObservation = player.observe(\.timeControlStatus, options: [.new]) { [weak self] player, _ in
+                    guard player.timeControlStatus == .playing else { return }
+                    DispatchQueue.main.async {
+                        self?.hideLoadingCover()
+                    }
+                }
+                player.play()
+            }
+        }
     }
 
     private func hideLoadingCover() {
