@@ -273,9 +273,6 @@ final class CreateEntryViewController: BaseViewController, UIImagePickerControll
         let picker = UIImagePickerController()
         picker.sourceType = .camera
         picker.mediaTypes = [UTType.movie.identifier]
-        picker.cameraCaptureMode = .video
-        picker.cameraDevice = .rear
-        picker.videoQuality = .typeHigh
         picker.delegate = self
         picker.modalPresentationStyle = .fullScreen
         presentSystemControllerWithLoading(picker)
