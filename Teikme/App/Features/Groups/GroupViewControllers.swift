@@ -200,11 +200,29 @@ final class CreateGroupDialogViewController: BaseViewController, UIImagePickerCo
             presentInfo(title: "", copy: "Camera is not available.")
             return
         }
+        let accessHandler: (@escaping (Bool) -> Void) -> Void
+        if sourceType == .camera {
+            accessHandler = { [weak self] completion in
+                self?.ensureCameraAccess(copy: "Camera access is required to take a room cover photo. Please enable camera access in Settings.") { completion($0) }
+            }
+        } else {
+            accessHandler = { [weak self] completion in
+                self?.ensurePhotoLibraryAccess(copy: "Photo library access is required to choose a room cover image. Please enable photo access in Settings.") { completion($0) }
+            }
+        }
+
+        accessHandler { [weak self] allowed in
+            guard let self, allowed else { return }
+            self.showGroupCoverPicker(sourceType: sourceType)
+        }
+    }
+
+    private func showGroupCoverPicker(sourceType: UIImagePickerController.SourceType) {
         let picker = UIImagePickerController()
         picker.sourceType = sourceType
         picker.allowsEditing = true
         picker.delegate = self
-        present(picker, animated: true)
+        presentSystemControllerWithLoading(picker)
     }
 
     func imagePickerController(

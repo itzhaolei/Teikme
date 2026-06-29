@@ -1,4 +1,3 @@
-import Photos
 import UIKit
 
 private func aiCarFitPreviewCopy(model: String, bodyKit: String, style: String) -> String {
@@ -425,28 +424,14 @@ final class AIResultViewController: BaseViewController {
             return
         }
 
-        switch PHPhotoLibrary.authorizationStatus(for: .addOnly) {
-        case .authorized, .limited:
-            saveImageToPhotoLibrary(image)
-        case .notDetermined:
-            PHPhotoLibrary.requestAuthorization(for: .addOnly) { [weak self] status in
-                DispatchQueue.main.async {
-                    guard let self else { return }
-                    if status == .authorized || status == .limited {
-                        self.saveImageToPhotoLibrary(image)
-                    } else {
-                        self.presentInfo(title: "", copy: "Photo library access is required to save.")
-                    }
-                }
-            }
-        case .denied, .restricted:
-            presentInfo(title: "", copy: "Photo library access is required to save.")
-        @unknown default:
-            presentInfo(title: "", copy: "Save failed. Please try again.")
+        ensurePhotoLibraryAddAccess(copy: "Photo library permission is required to save generated previews. Please enable photo access in Settings.") { [weak self] allowed in
+            guard let self, allowed else { return }
+            self.saveImageToPhotoLibrary(image)
         }
     }
 
     private func saveImageToPhotoLibrary(_ image: UIImage) {
+        showCenterLoading()
         DispatchQueue.main.async {
             UIImageWriteToSavedPhotosAlbum(
                 image,
@@ -462,6 +447,7 @@ final class AIResultViewController: BaseViewController {
         didFinishSavingWithError error: Error?,
         contextInfo: UnsafeRawPointer
     ) {
+        hideCenterLoading()
         presentInfo(
             title: "",
             copy: error == nil ? "Saved to photo library." : "Save failed. Please try again."

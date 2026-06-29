@@ -221,6 +221,24 @@ final class CreateEntryViewController: BaseViewController, UIImagePickerControll
             presentInfo(title: "", copy: "Camera is not available.")
             return
         }
+        let accessHandler: (@escaping (Bool) -> Void) -> Void
+        if sourceType == .camera {
+            accessHandler = { [weak self] completion in
+                self?.ensureCameraAccess(copy: "Camera access is required to take photos for your entry. Please enable camera access in Settings.") { completion($0) }
+            }
+        } else {
+            accessHandler = { [weak self] completion in
+                self?.ensurePhotoLibraryAccess(copy: "Photo library access is required to choose photos or videos for your entry. Please enable photo access in Settings.") { completion($0) }
+            }
+        }
+
+        accessHandler { [weak self] allowed in
+            guard let self, allowed else { return }
+            self.showEntryPicker(sourceType: sourceType)
+        }
+    }
+
+    private func showEntryPicker(sourceType: UIImagePickerController.SourceType) {
         let picker = UIImagePickerController()
         picker.sourceType = sourceType
         picker.mediaTypes = sourceType == .photoLibrary
@@ -233,7 +251,7 @@ final class CreateEntryViewController: BaseViewController, UIImagePickerControll
             picker.modalPresentationStyle = .fullScreen
         }
         picker.delegate = self
-        present(picker, animated: true)
+        presentSystemControllerWithLoading(picker)
     }
 
     private func presentMovieRecorder() {
@@ -242,6 +260,16 @@ final class CreateEntryViewController: BaseViewController, UIImagePickerControll
             presentInfo(title: "", copy: "Camera is not available.")
             return
         }
+        ensureCameraAccess(copy: "Camera access is required to record videos for your entry. Please enable camera access in Settings.") { [weak self] cameraAllowed in
+            guard let self, cameraAllowed else { return }
+            self.ensureMicrophoneAccess(copy: "Microphone access is required to record video audio. Please enable microphone access in Settings.") { [weak self] microphoneAllowed in
+                guard let self, microphoneAllowed else { return }
+                self.showMovieRecorder()
+            }
+        }
+    }
+
+    private func showMovieRecorder() {
         let picker = UIImagePickerController()
         picker.sourceType = .camera
         picker.mediaTypes = [UTType.movie.identifier]
@@ -250,7 +278,7 @@ final class CreateEntryViewController: BaseViewController, UIImagePickerControll
         picker.videoQuality = .typeHigh
         picker.delegate = self
         picker.modalPresentationStyle = .fullScreen
-        present(picker, animated: true)
+        presentSystemControllerWithLoading(picker)
     }
 
     func imagePickerController(

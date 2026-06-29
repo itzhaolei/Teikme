@@ -303,35 +303,14 @@ final class DialogViewController: BaseViewController {
 
     private func beginVoiceCapture() {
         wantsVoiceCapture = true
-#if targetEnvironment(simulator)
-        startVoiceCapture()
-        return
-#endif
-        let session = AVAudioSession.sharedInstance()
-        switch session.recordPermission {
-        case .granted:
-            startVoiceCapture()
-        case .denied:
-            recordingIndicator.setRecording(false, elapsed: 0)
-            deactivateAudioSession()
-            presentInfo(title: "", copy: "Microphone access is required to record audio.")
-        case .undetermined:
-            session.requestRecordPermission { [weak self] allowed in
-                DispatchQueue.main.async {
-                    if allowed, self?.wantsVoiceCapture == true {
-                        self?.startVoiceCapture()
-                    } else {
-                        self?.recordingIndicator.setRecording(false, elapsed: 0)
-                        self?.deactivateAudioSession()
-                        if !allowed {
-                            self?.presentInfo(title: "", copy: "Microphone access is required to record audio.")
-                        }
-                    }
-                }
+        ensureMicrophoneAccess(copy: "Microphone access is required to record voice messages. Please enable microphone access in Settings.") { [weak self] allowed in
+            guard let self else { return }
+            if allowed, self.wantsVoiceCapture {
+                self.startVoiceCapture()
+            } else {
+                self.recordingIndicator.setRecording(false, elapsed: 0)
+                self.deactivateAudioSession()
             }
-        @unknown default:
-            recordingIndicator.setRecording(false, elapsed: 0)
-            deactivateAudioSession()
         }
     }
 

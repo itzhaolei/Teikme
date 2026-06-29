@@ -1,4 +1,3 @@
-import AVFoundation
 import UIKit
 
 private let defaultRiderBio = "Dedicated to turning stock rides into\nhigh-performance, custom creations."
@@ -499,36 +498,10 @@ final class EditProfileViewController: BaseViewController, UIImagePickerControll
             self?.presentPicker(sourceType: .photoLibrary)
         })
         sheet.addAction(UIAlertAction(title: "相机", style: .default) { [weak self] _ in
-            self?.presentCameraPicker()
+            self?.presentPicker(sourceType: .camera)
         })
         sheet.addAction(UIAlertAction(title: "取消", style: .cancel))
         present(sheet, animated: true)
-    }
-
-    private func presentCameraPicker() {
-        guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
-            presentInfo(title: "", copy: "Camera is not available.")
-            return
-        }
-
-        switch AVCaptureDevice.authorizationStatus(for: .video) {
-        case .authorized:
-            presentPicker(sourceType: .camera)
-        case .notDetermined:
-            AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
-                DispatchQueue.main.async {
-                    if granted {
-                        self?.presentPicker(sourceType: .camera)
-                    } else {
-                        self?.presentInfo(title: "", copy: "Camera access is required.")
-                    }
-                }
-            }
-        case .denied, .restricted:
-            presentInfo(title: "", copy: "Camera access is required.")
-        @unknown default:
-            presentInfo(title: "", copy: "Camera access is required.")
-        }
     }
 
     private func presentPicker(sourceType: UIImagePickerController.SourceType) {
@@ -536,6 +509,24 @@ final class EditProfileViewController: BaseViewController, UIImagePickerControll
             presentInfo(title: "", copy: "Camera is not available.")
             return
         }
+        let accessHandler: (@escaping (Bool) -> Void) -> Void
+        if sourceType == .camera {
+            accessHandler = { [weak self] completion in
+                self?.ensureCameraAccess(copy: "Camera access is required to take profile photos. Please enable camera access in Settings.") { completion($0) }
+            }
+        } else {
+            accessHandler = { [weak self] completion in
+                self?.ensurePhotoLibraryAccess(copy: "Photo library access is required to choose profile images. Please enable photo access in Settings.") { completion($0) }
+            }
+        }
+
+        accessHandler { [weak self] allowed in
+            guard let self, allowed else { return }
+            self.showProfilePicker(sourceType: sourceType)
+        }
+    }
+
+    private func showProfilePicker(sourceType: UIImagePickerController.SourceType) {
         let picker = UIImagePickerController()
         picker.sourceType = sourceType
         picker.mediaTypes = ["public.image"]
@@ -546,7 +537,7 @@ final class EditProfileViewController: BaseViewController, UIImagePickerControll
             picker.cameraDevice = .rear
             picker.modalPresentationStyle = .fullScreen
         }
-        present(picker, animated: true)
+        presentSystemControllerWithLoading(picker)
     }
 
     func imagePickerController(

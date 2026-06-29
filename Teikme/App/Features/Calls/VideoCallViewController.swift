@@ -130,23 +130,9 @@ final class VideoCallViewController: BaseViewController {
     }
 
     private func requestCameraAccess() {
-        switch AVCaptureDevice.authorizationStatus(for: .video) {
-        case .authorized:
-            configureAndStartCameraCapture()
-        case .notDetermined:
-            AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
-                DispatchQueue.main.async {
-                    if granted {
-                        self?.configureAndStartCameraCapture()
-                    } else {
-                        self?.presentInfo(title: "", copy: "Camera access is required for video calls.")
-                    }
-                }
-            }
-        case .denied, .restricted:
-            presentInfo(title: "", copy: "Camera access is required for video calls.")
-        @unknown default:
-            presentInfo(title: "", copy: "Camera access is required for video calls.")
+        ensureCameraAccess(copy: "Camera access is required for video calls. Please enable camera access in Settings.") { [weak self] allowed in
+            guard let self, allowed else { return }
+            self.configureAndStartCameraCapture()
         }
     }
 

@@ -1,3 +1,5 @@
+import AVFoundation
+import Photos
 import UIKit
 
 extension UIViewController {
@@ -94,6 +96,126 @@ extension UIViewController {
             toast.alpha = 0
         } completion: { _ in
             toast.removeFromSuperview()
+        }
+    }
+
+    @MainActor
+    func presentPermissionSettingsPrompt(copy: String) {
+        let alert = UIAlertController(title: nil, message: copy, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Settings", style: .default) { _ in
+            guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+            UIApplication.shared.open(url)
+        })
+        present(alert, animated: true)
+    }
+
+    @MainActor
+    func ensureCameraAccess(copy: String, completion: @escaping @MainActor @Sendable (Bool) -> Void) {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            completion(true)
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
+                DispatchQueue.main.async {
+                    if !granted {
+                        self?.presentPermissionSettingsPrompt(copy: copy)
+                    }
+                    completion(granted)
+                }
+            }
+        case .denied, .restricted:
+            presentPermissionSettingsPrompt(copy: copy)
+            completion(false)
+        @unknown default:
+            presentPermissionSettingsPrompt(copy: copy)
+            completion(false)
+        }
+    }
+
+    @MainActor
+    func ensurePhotoLibraryAccess(copy: String, completion: @escaping @MainActor @Sendable (Bool) -> Void) {
+        switch PHPhotoLibrary.authorizationStatus(for: .readWrite) {
+        case .authorized, .limited:
+            completion(true)
+        case .notDetermined:
+            PHPhotoLibrary.requestAuthorization(for: .readWrite) { [weak self] status in
+                DispatchQueue.main.async {
+                    let allowed = status == .authorized || status == .limited
+                    if !allowed {
+                        self?.presentPermissionSettingsPrompt(copy: copy)
+                    }
+                    completion(allowed)
+                }
+            }
+        case .denied, .restricted:
+            presentPermissionSettingsPrompt(copy: copy)
+            completion(false)
+        @unknown default:
+            presentPermissionSettingsPrompt(copy: copy)
+            completion(false)
+        }
+    }
+
+    @MainActor
+    func ensurePhotoLibraryAddAccess(copy: String, completion: @escaping @MainActor @Sendable (Bool) -> Void) {
+        switch PHPhotoLibrary.authorizationStatus(for: .addOnly) {
+        case .authorized, .limited:
+            completion(true)
+        case .notDetermined:
+            PHPhotoLibrary.requestAuthorization(for: .addOnly) { [weak self] status in
+                DispatchQueue.main.async {
+                    let allowed = status == .authorized || status == .limited
+                    if !allowed {
+                        self?.presentPermissionSettingsPrompt(copy: copy)
+                    }
+                    completion(allowed)
+                }
+            }
+        case .denied, .restricted:
+            presentPermissionSettingsPrompt(copy: copy)
+            completion(false)
+        @unknown default:
+            presentPermissionSettingsPrompt(copy: copy)
+            completion(false)
+        }
+    }
+
+    @MainActor
+    func ensureMicrophoneAccess(copy: String, completion: @escaping @MainActor @Sendable (Bool) -> Void) {
+#if targetEnvironment(simulator)
+        completion(true)
+#else
+        let session = AVAudioSession.sharedInstance()
+        switch session.recordPermission {
+        case .granted:
+            completion(true)
+        case .undetermined:
+            session.requestRecordPermission { [weak self] granted in
+                DispatchQueue.main.async {
+                    if !granted {
+                        self?.presentPermissionSettingsPrompt(copy: copy)
+                    }
+                    completion(granted)
+                }
+            }
+        case .denied:
+            presentPermissionSettingsPrompt(copy: copy)
+            completion(false)
+        @unknown default:
+            presentPermissionSettingsPrompt(copy: copy)
+            completion(false)
+        }
+#endif
+    }
+
+    @MainActor
+    func presentSystemControllerWithLoading(_ controller: UIViewController, animated: Bool = true) {
+        showCenterLoading()
+        DispatchQueue.main.async {
+            self.present(controller, animated: animated) { [weak self] in
+                self?.hideCenterLoading()
+            }
         }
     }
 }
