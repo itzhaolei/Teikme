@@ -866,6 +866,7 @@ private final class DialogInputBar: UIView {
     private var sendCenterConstraint: NSLayoutConstraint!
     private var textFieldLeadingConstraint: NSLayoutConstraint!
     private var textFieldTrailingConstraint: NSLayoutConstraint!
+    private var recordingPress: UILongPressGestureRecognizer!
     private var isRecordingMode = false
 
     override init(frame: CGRect) {
@@ -899,9 +900,10 @@ private final class DialogInputBar: UIView {
         mic.titleLabel?.font = Theme.bodyFont(12)
         mic.setTitleColor(.black, for: .normal)
         mic.addTarget(self, action: #selector(micTapped), for: .touchUpInside)
-        let recordingPress = UILongPressGestureRecognizer(target: self, action: #selector(recordingPressChanged(_:)))
+        recordingPress = UILongPressGestureRecognizer(target: self, action: #selector(recordingPressChanged(_:)))
         recordingPress.minimumPressDuration = 0.12
         recordingPress.cancelsTouchesInView = true
+        recordingPress.isEnabled = false
         mic.addGestureRecognizer(recordingPress)
 
         addSubview(input)
@@ -985,7 +987,9 @@ private final class DialogInputBar: UIView {
     private func setRecordingMode(_ enabled: Bool, animated: Bool) {
         guard isRecordingMode != enabled else { return }
         isRecordingMode = enabled
+        recordingPress.isEnabled = enabled
         if !enabled {
+            setMicPressed(false)
             onRecordingStateChange?(false)
         }
 
