@@ -119,9 +119,11 @@ final class VoiceRoomDetailViewController: BaseViewController {
     private var wantsVoiceCapture = false
     private var voiceCaptureStartedAt: Date?
     private var voiceCaptureTimer: Timer?
+    private var voiceCaptureRequestID = 0
     private var isSimulatedVoiceCaptureActive = false
     private var simulatedVoicePlaybackWorkItem: DispatchWorkItem?
     private let maximumVoiceCaptureDuration: TimeInterval = 60
+    private let minimumVoiceCaptureDuration: TimeInterval = 0.35
 
     init(roomToken: String? = nil) {
         contextToken = roomToken
@@ -361,9 +363,14 @@ final class VoiceRoomDetailViewController: BaseViewController {
     }
 
     private func beginVoiceCapture() {
+        guard audioRecorder == nil, !isSimulatedVoiceCaptureActive else { return }
+        voiceCaptureRequestID += 1
+        let requestID = voiceCaptureRequestID
         wantsVoiceCapture = true
+        recordingIndicator.setRecording(true, elapsed: 0)
         ensureMicrophoneAccess(copy: "Microphone access is required to record room audio. Please enable microphone access in Settings.") { [weak self] allowed in
             guard let self else { return }
+            guard requestID == self.voiceCaptureRequestID else { return }
             if allowed, self.wantsVoiceCapture {
                 self.startVoiceCapture()
             } else {
@@ -432,11 +439,18 @@ final class VoiceRoomDetailViewController: BaseViewController {
 
     private func finishVoiceCapture() {
         wantsVoiceCapture = false
+        voiceCaptureRequestID += 1
         guard let url = audioRecorderURL, audioRecorder != nil || isSimulatedVoiceCaptureActive else {
             stopVoiceCaptureTimer()
             voiceCaptureStartedAt = nil
             isSimulatedVoiceCaptureActive = false
             recordingIndicator.setRecording(false, elapsed: 0)
+            return
+        }
+
+        if let voiceCaptureStartedAt,
+           Date().timeIntervalSince(voiceCaptureStartedAt) < minimumVoiceCaptureDuration {
+            cancelVoiceCapture()
             return
         }
 
@@ -477,6 +491,7 @@ final class VoiceRoomDetailViewController: BaseViewController {
 
     private func cancelVoiceCapture() {
         wantsVoiceCapture = false
+        voiceCaptureRequestID += 1
         audioRecorder?.stop()
         audioRecorder = nil
         isSimulatedVoiceCaptureActive = false
@@ -658,6 +673,15 @@ extension VoiceRoomDetailViewController: UIGestureRecognizerDelegate {
 
 extension VoiceRoomDetailViewController: @preconcurrency AVAudioRecorderDelegate, @preconcurrency AVAudioPlayerDelegate {
     func audioRecorderEncodeErrorDidOccur(_ recorder: AVAudioRecorder, error: Error?) {
+        Task { @MainActor [weak self] in
+            self?.handleVoiceCaptureEncodeError()
+        }
+    }
+
+    @MainActor
+    private func handleVoiceCaptureEncodeError() {
+        voiceCaptureRequestID += 1
+        wantsVoiceCapture = false
         audioRecorder = nil
         audioRecorderURL = nil
         voiceCaptureStartedAt = nil
@@ -668,13 +692,19 @@ extension VoiceRoomDetailViewController: @preconcurrency AVAudioRecorderDelegate
     }
 
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-        playingDialogToken = nil
-        audioPlayer = nil
-        deactivateAudioSession()
-        reloadRoomLines()
+        Task { @MainActor [weak self] in
+            self?.finishVoicePlayback()
+        }
     }
 
     func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        Task { @MainActor [weak self] in
+            self?.finishVoicePlayback()
+        }
+    }
+
+    @MainActor
+    private func finishVoicePlayback() {
         playingDialogToken = nil
         audioPlayer = nil
         deactivateAudioSession()
