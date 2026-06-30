@@ -101,6 +101,11 @@ extension UIViewController {
 
     @MainActor
     func presentPermissionSettingsPrompt(copy: String) {
+        guard view.window != nil else { return }
+        guard presentedViewController == nil else {
+            presentInfo(title: "", copy: copy)
+            return
+        }
         let alert = UIAlertController(title: nil, message: copy, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: "Settings", style: .default) { _ in
@@ -111,6 +116,13 @@ extension UIViewController {
     }
 
     @MainActor
+    private func presentPermissionToastAfterSystemDismiss(copy: String) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+            self?.presentInfo(title: "", copy: copy)
+        }
+    }
+
+    @MainActor
     func ensureCameraAccess(copy: String, completion: @escaping @MainActor @Sendable (Bool) -> Void) {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
@@ -118,10 +130,10 @@ extension UIViewController {
         case .notDetermined:
             AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
                 DispatchQueue.main.async {
-                    if !granted {
-                        self?.presentPermissionSettingsPrompt(copy: copy)
-                    }
                     completion(granted)
+                    if !granted {
+                        self?.presentPermissionToastAfterSystemDismiss(copy: copy)
+                    }
                 }
             }
         case .denied, .restricted:
@@ -142,10 +154,10 @@ extension UIViewController {
             PHPhotoLibrary.requestAuthorization(for: .readWrite) { [weak self] status in
                 DispatchQueue.main.async {
                     let allowed = status == .authorized || status == .limited
-                    if !allowed {
-                        self?.presentPermissionSettingsPrompt(copy: copy)
-                    }
                     completion(allowed)
+                    if !allowed {
+                        self?.presentPermissionToastAfterSystemDismiss(copy: copy)
+                    }
                 }
             }
         case .denied, .restricted:
@@ -166,10 +178,10 @@ extension UIViewController {
             PHPhotoLibrary.requestAuthorization(for: .addOnly) { [weak self] status in
                 DispatchQueue.main.async {
                     let allowed = status == .authorized || status == .limited
-                    if !allowed {
-                        self?.presentPermissionSettingsPrompt(copy: copy)
-                    }
                     completion(allowed)
+                    if !allowed {
+                        self?.presentPermissionToastAfterSystemDismiss(copy: copy)
+                    }
                 }
             }
         case .denied, .restricted:
@@ -191,13 +203,17 @@ extension UIViewController {
         case .granted:
             completion(true)
         case .undetermined:
-            session.requestRecordPermission { [weak self] granted in
-                DispatchQueue.main.async {
-                    if !granted {
-                        self?.presentPermissionSettingsPrompt(copy: copy)
-                    }
+            let permissionHandler: @Sendable (Bool) -> Void = { [weak self] granted in
+                Task { @MainActor in
                     completion(granted)
+                    guard !granted else { return }
+                    self?.presentPermissionToastAfterSystemDismiss(copy: copy)
                 }
+            }
+            if #available(iOS 17.0, *) {
+                AVAudioApplication.requestRecordPermission(completionHandler: permissionHandler)
+            } else {
+                session.requestRecordPermission(permissionHandler)
             }
         case .denied:
             presentPermissionSettingsPrompt(copy: copy)
