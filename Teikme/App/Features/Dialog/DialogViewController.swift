@@ -963,8 +963,10 @@ private final class DialogInputBar: UIView {
         let isInsideOrangeArea = mic.bounds.insetBy(dx: -16, dy: -16).contains(recognizer.location(in: mic))
         switch recognizer.state {
         case .began:
+            setMicPressed(true)
             onRecordingStateChange?(true)
         case .ended:
+            setMicPressed(false)
             onRecordingStateChange?(false)
             if isInsideOrangeArea {
                 onVoiceFinished?()
@@ -972,6 +974,7 @@ private final class DialogInputBar: UIView {
                 onVoiceCancelled?()
             }
         case .cancelled, .failed:
+            setMicPressed(false)
             onRecordingStateChange?(false)
             onVoiceCancelled?()
         default:
@@ -1035,6 +1038,16 @@ private final class DialogInputBar: UIView {
             return attributes
         }
         mic.configuration = configuration
+    }
+
+    private func setMicPressed(_ pressed: Bool) {
+        let color = pressed ? Theme.orangeDark : Theme.orange
+        if var configuration = mic.configuration {
+            configuration.background.backgroundColor = color
+            mic.configuration = configuration
+        } else {
+            mic.backgroundColor = color
+        }
     }
 
     private func applyNormalMicAppearance() {

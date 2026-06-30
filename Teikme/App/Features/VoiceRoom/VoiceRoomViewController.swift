@@ -1224,8 +1224,10 @@ private final class VoiceRoomInputBar: UIView {
         let isInsideOrangeArea = mic.bounds.insetBy(dx: -16, dy: -16).contains(recognizer.location(in: mic))
         switch recognizer.state {
         case .began:
+            setMicPressed(true)
             onRecordingStateChange?(true)
         case .ended:
+            setMicPressed(false)
             onRecordingStateChange?(false)
             if isInsideOrangeArea {
                 onVoiceFinished?()
@@ -1233,6 +1235,7 @@ private final class VoiceRoomInputBar: UIView {
                 onVoiceCancelled?()
             }
         case .cancelled, .failed:
+            setMicPressed(false)
             onRecordingStateChange?(false)
             onVoiceCancelled?()
         default:
@@ -1313,8 +1316,20 @@ private final class VoiceRoomInputBar: UIView {
         mic.configuration = configuration
     }
 
+    private func setMicPressed(_ pressed: Bool) {
+        let color = pressed ? Theme.orangeDark : Theme.orange
+        if var configuration = mic.configuration {
+            configuration.background.backgroundColor = color
+            mic.configuration = configuration
+        } else {
+            mic.backgroundColor = color
+        }
+    }
+
     private func applyNormalMicAppearance() {
         mic.configuration = nil
+        mic.backgroundColor = Theme.orange
+        mic.layer.cornerRadius = 4
         mic.setImage(UIImage(named: "voice_room_mic_icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
     }
 
