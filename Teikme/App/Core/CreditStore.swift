@@ -15,12 +15,12 @@ final class CreditStore {
         CreditPack(amount: 400, productIdentifier: "lwfwuhecttplsket", fallbackPrice: "$0.99"),
         CreditPack(amount: 800, productIdentifier: "pomdvvvkzxmowehe", fallbackPrice: "$1.99"),
         CreditPack(amount: 2450, productIdentifier: "vjajdaesfpizfuob", fallbackPrice: "$4.99"),
-        CreditPack(amount: 2940, productIdentifier: nil, fallbackPrice: "$5.99"),
+        CreditPack(amount: 2940, productIdentifier: "hlbcccgsjsloakbs", fallbackPrice: "$5.99"),
         CreditPack(amount: 4900, productIdentifier: "uznnmupueaeqbqia", fallbackPrice: "$9.99"),
-        CreditPack(amount: 8330, productIdentifier: nil, fallbackPrice: "$16.99"),
+        CreditPack(amount: 8330, productIdentifier: "ouvracmzqxunfzew", fallbackPrice: "$16.99"),
         CreditPack(amount: 9800, productIdentifier: "jtmotpewolfwglbq", fallbackPrice: "$19.99"),
         CreditPack(amount: 24500, productIdentifier: "vsgpwsdxsczgjekf", fallbackPrice: "$49.99"),
-        CreditPack(amount: 44100, productIdentifier: nil, fallbackPrice: "$89.99"),
+        CreditPack(amount: 44100, productIdentifier: "tjzxijtqzrlnatbf", fallbackPrice: "$89.99"),
         CreditPack(amount: 49000, productIdentifier: "qobhwxinggnbcgcn", fallbackPrice: "$99.99")
     ]
 
