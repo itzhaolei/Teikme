@@ -12,16 +12,16 @@ final class CreditStore {
     static let shared = CreditStore()
 
     static let packs: [CreditPack] = [
-        CreditPack(amount: 400, productIdentifier: "lvbsvhxcgcrvesor", fallbackPrice: "$0.99"),
-        CreditPack(amount: 800, productIdentifier: nil, fallbackPrice: "$1.99"),
-        CreditPack(amount: 2450, productIdentifier: "dxismgcwewhrtezo", fallbackPrice: "$4.99"),
+        CreditPack(amount: 400, productIdentifier: "lwfwuhecttplsket", fallbackPrice: "$0.99"),
+        CreditPack(amount: 800, productIdentifier: "pomdvvvkzxmowehe", fallbackPrice: "$1.99"),
+        CreditPack(amount: 2450, productIdentifier: "vjajdaesfpizfuob", fallbackPrice: "$4.99"),
         CreditPack(amount: 2940, productIdentifier: nil, fallbackPrice: "$5.99"),
-        CreditPack(amount: 4900, productIdentifier: "khtxlcejaxmqcsra", fallbackPrice: "$9.99"),
+        CreditPack(amount: 4900, productIdentifier: "uznnmupueaeqbqia", fallbackPrice: "$9.99"),
         CreditPack(amount: 8330, productIdentifier: nil, fallbackPrice: "$16.99"),
-        CreditPack(amount: 9800, productIdentifier: "yadwwvxspgxwlndb", fallbackPrice: "$19.99"),
-        CreditPack(amount: 24500, productIdentifier: "qnrcuelbtiuflyky", fallbackPrice: "$49.99"),
+        CreditPack(amount: 9800, productIdentifier: "jtmotpewolfwglbq", fallbackPrice: "$19.99"),
+        CreditPack(amount: 24500, productIdentifier: "vsgpwsdxsczgjekf", fallbackPrice: "$49.99"),
         CreditPack(amount: 44100, productIdentifier: nil, fallbackPrice: "$89.99"),
-        CreditPack(amount: 49000, productIdentifier: "ymohxnvpkqxutvab", fallbackPrice: "$99.99")
+        CreditPack(amount: 49000, productIdentifier: "qobhwxinggnbcgcn", fallbackPrice: "$99.99")
     ]
 
     private var productsByIdentifier: [String: Product] = [:]
