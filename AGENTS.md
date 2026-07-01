@@ -181,16 +181,18 @@ xcodebuild -quiet -project Teikme.xcodeproj -scheme Teikme -configuration Debug 
 当前远程仓库：
 
 ```text
-git@github.com:itzhaolei/Teikme.git
+origin: git@github.com:itzhaolei/Teikme.git
+muyifeiyang: git@github.com:muyifeiyangcc/Teikme.git
 ```
 
 如需 SSH 推送，可使用：
 
 ```bash
 GIT_SSH_COMMAND='ssh -o StrictHostKeyChecking=accept-new' git push origin main
+GIT_SSH_COMMAND='ssh -o StrictHostKeyChecking=accept-new' git push muyifeiyang main
 ```
 
-仅在用户明确要求远程提交时使用。
+仅在用户明确要求远程提交时使用。用户要求推送远程时，默认需要同时推送 `origin` 和 `muyifeiyang` 两个 remote。
 
 ## 模拟器退出登录（标准流程）
 
