@@ -351,26 +351,26 @@ final class AppDatabase {
 
         migrator.registerMigration("assign seeded rider visual resources") { db in
             let visualResources: [(String, String, String)] = [
-                ("seed-rider-001", "hs/anime_cat_girl.jpg", "bg/bikesquad_fistbump.jpg"),
-                ("seed-rider-002", "hs/anime_couple_angel.jpg", "bg/bmw_s1000rr_blue_sky.jpg"),
-                ("seed-rider-003", "hs/anime_couple_boy_tshirt.jpg", "bg/bmw_s1000rr_white_showroom.webp"),
-                ("seed-rider-004", "hs/anime_couple_dark_profile.jpg", "bg/ducati_panigale_autumn.jpg"),
-                ("seed-rider-005", "hs/anime_couple_profile_blue.jpg", "bg/ducati_red_car_sunset.webp"),
-                ("seed-rider-006", "hs/anime_couple_school.jpg", "bg/ducati_yellow_garage.jpg"),
-                ("seed-rider-007", "hs/anime_girl_brown_bun.jpg", "bg/harley_sportster_beach_sunset.jpg"),
-                ("seed-rider-008", "hs/anime_girl_school_blackhair.jpg", "bg/harley_sportster_cloudy.jpg"),
-                ("seed-rider-009", "hs/anime_girl_surprised.jpg", "bg/honda_cbr_sunset.webp"),
-                ("seed-rider-010", "hs/anime_girl_wine_darkhair.jpg", "bg/honda_dirt_dust.webp"),
-                ("seed-rider-011", "hs/anime_winter_coffee.jpg", "bg/honda_vfr_blue_mountain.jpg"),
-                ("seed-rider-012", "hs/boy_cap_bench_street.jpg", "bg/kawasaki_ninja_stormy.jpg"),
-                ("seed-rider-013", "hs/boy_dog_park_bench.jpg", "bg/naked_bike_rain_dark.jpg"),
-                ("seed-rider-014", "hs/cartoon_couple_orange.jpg", "bg/ninja_waterfront_dusk.webp"),
-                ("seed-rider-015", "hs/cat_fish_sunglasses.jpg", "bg/royal_enfield_classic_forest.jpg"),
-                ("seed-rider-016", "hs/couple_beach_seagulls.jpg", "bg/sportbike_desert_lean.jpg"),
-                ("seed-rider-017", "hs/girl_cat_beanie_selfie.jpg", "bg/sportbike_wheelie_red.jpg"),
-                ("seed-rider-018", "hs/girl_cat_ears_subway.jpg", "bg/triumph_cruiser_brick.jpg"),
-                ("seed-rider-019", "hs/girl_tulip_meadow.jpg", "bg/yamaha_mt09_mountain_road.jpg"),
-                ("seed-rider-020", "hs/girl_white_shirt_tie.jpg", "bg/yamaha_mt09_volcanic_road.jpg")
+                ("seed-rider-001", "hs/anime_cat_girl.png", "bg/bikesquad_fistbump.png"),
+                ("seed-rider-002", "hs/anime_couple_angel.png", "bg/bmw_s1000rr_blue_sky.png"),
+                ("seed-rider-003", "hs/anime_couple_boy_tshirt.png", "bg/bmw_s1000rr_white_showroom.png"),
+                ("seed-rider-004", "hs/anime_couple_dark_profile.png", "bg/ducati_panigale_autumn.png"),
+                ("seed-rider-005", "hs/anime_couple_profile_blue.png", "bg/ducati_red_car_sunset.png"),
+                ("seed-rider-006", "hs/anime_couple_school.png", "bg/ducati_yellow_garage.png"),
+                ("seed-rider-007", "hs/anime_girl_brown_bun.png", "bg/harley_sportster_beach_sunset.png"),
+                ("seed-rider-008", "hs/anime_girl_school_blackhair.png", "bg/harley_sportster_cloudy.png"),
+                ("seed-rider-009", "hs/anime_girl_surprised.png", "bg/honda_cbr_sunset.png"),
+                ("seed-rider-010", "hs/anime_girl_wine_darkhair.png", "bg/honda_dirt_dust.png"),
+                ("seed-rider-011", "hs/anime_winter_coffee.png", "bg/honda_vfr_blue_mountain.png"),
+                ("seed-rider-012", "hs/boy_cap_bench_street.png", "bg/kawasaki_ninja_stormy.png"),
+                ("seed-rider-013", "hs/boy_dog_park_bench.png", "bg/naked_bike_rain_dark.png"),
+                ("seed-rider-014", "hs/cartoon_couple_orange.png", "bg/ninja_waterfront_dusk.png"),
+                ("seed-rider-015", "hs/cat_fish_sunglasses.png", "bg/royal_enfield_classic_forest.png"),
+                ("seed-rider-016", "hs/couple_beach_seagulls.png", "bg/sportbike_desert_lean.png"),
+                ("seed-rider-017", "hs/girl_cat_beanie_selfie.png", "bg/sportbike_wheelie_red.png"),
+                ("seed-rider-018", "hs/girl_cat_ears_subway.png", "bg/triumph_cruiser_brick.png"),
+                ("seed-rider-019", "hs/girl_tulip_meadow.png", "bg/yamaha_mt09_mountain_road.png"),
+                ("seed-rider-020", "hs/girl_white_shirt_tie.png", "bg/yamaha_mt09_volcanic_road.png")
             ]
 
             for resource in visualResources {
@@ -428,26 +428,26 @@ final class AppDatabase {
             try db.create(index: "idx_rider_creation_account", on: "rider_creation", columns: ["account_token", "created_at"])
 
             let carImages = [
-                "bimota_silver_gold.jpg",
-                "bmw_s1000rr_red_sunset.jpg",
-                "cruiser_city_sunset.jpg",
-                "cruiser_classic_cloudy.jpg",
-                "cruiser_dark_rain.jpg",
-                "cruiser_desert_red.jpg",
-                "ducati_streetfighter_dark.jpg",
-                "ducati_v4_italian.jpg",
-                "cfmoto_sr_purple_bamboo.jpg",
-                "benelli_752s_dark_studio.webp",
-                "streetfighter_night_city.jpg",
-                "yamaha_cruiser_teal.jpg",
-                "yamaha_cruiser_white.jpg",
-                "yamaha_naked_night.jpg",
-                "yamaha_r1_blue.jpg",
-                "yamaha_r1_garage.jpg",
-                "yamaha_r1_purple_neon.jpg",
-                "yamaha_r1_rain_red.jpg",
-                "yamaha_r1_silver.jpg",
-                "yamaha_r1_white_waterfront.jpg"
+                "bimota_silver_gold.png",
+                "bmw_s1000rr_red_sunset.png",
+                "cruiser_city_sunset.png",
+                "cruiser_classic_cloudy.png",
+                "cruiser_dark_rain.png",
+                "cruiser_desert_red.png",
+                "ducati_streetfighter_dark.png",
+                "ducati_v4_italian.png",
+                "cfmoto_sr_purple_bamboo.png",
+                "benelli_752s_dark_studio.png",
+                "streetfighter_night_city.png",
+                "yamaha_cruiser_teal.png",
+                "yamaha_cruiser_white.png",
+                "yamaha_naked_night.png",
+                "yamaha_r1_blue.png",
+                "yamaha_r1_garage.png",
+                "yamaha_r1_purple_neon.png",
+                "yamaha_r1_rain_red.png",
+                "yamaha_r1_silver.png",
+                "yamaha_r1_white_waterfront.png"
             ]
             let models = [
                 "BMW S1000RR", "Ducati V4", "Yamaha R1", "Benelli 752S",
@@ -658,18 +658,18 @@ final class AppDatabase {
             try db.create(index: "idx_rider_entry_account", on: "rider_entry", columns: ["account_token", "created_at"])
 
             let imageResources = [
-                "bmw_s1000rr_red_sunset.jpg",
-                "ducati_v4_italian.jpg",
-                "yamaha_r1_blue.jpg",
-                "streetfighter_night_city.jpg",
-                "cruiser_dark_rain.jpg",
-                "cfmoto_sr_purple_bamboo.jpg",
-                "yamaha_cruiser_white.jpg",
-                "benelli_752s_dark_studio.webp",
-                "bimota_silver_gold.jpg",
-                "ducati_streetfighter_dark.jpg",
-                "yamaha_r1_garage.jpg",
-                "cruiser_desert_red.jpg"
+                "bmw_s1000rr_red_sunset.png",
+                "ducati_v4_italian.png",
+                "yamaha_r1_blue.png",
+                "streetfighter_night_city.png",
+                "cruiser_dark_rain.png",
+                "cfmoto_sr_purple_bamboo.png",
+                "yamaha_cruiser_white.png",
+                "benelli_752s_dark_studio.png",
+                "bimota_silver_gold.png",
+                "ducati_streetfighter_dark.png",
+                "yamaha_r1_garage.png",
+                "cruiser_desert_red.png"
             ]
             let copies = [
                 "Track-focused tuning with sharper throttle response, lighter wheels, and cleaner braking confidence.",
@@ -1037,43 +1037,43 @@ final class AppDatabase {
                     "sheet-rider-phillips",
                     "Phillips",
                     "Just a regular rider documenting\nmountain roads & city cruises.",
-                    "FeishuSeed/rider_phillips_avatar.jpg",
-                    "FeishuSeed/rider_phillips_background.jpg"
+                    "FeishuSeed/rider_phillips_avatar.png",
+                    "FeishuSeed/rider_phillips_background.png"
                 ),
                 (
                     "sheet-rider-willis",
                     "Willis",
                     "Moto content creator | Chasing\nsunsets on two wheels, sharing\nevery ride moment.",
-                    "FeishuSeed/rider_willis_avatar.jpg",
-                    "FeishuSeed/rider_willis_background.jpg"
+                    "FeishuSeed/rider_willis_avatar.png",
+                    "FeishuSeed/rider_willis_background.png"
                 ),
                 (
                     "sheet-rider-mason",
                     "Mason",
                     "Lover of engine roars, posting ride\nclips, gear tips & sunset rides.",
-                    "FeishuSeed/rider_mason_avatar.jpg",
-                    "FeishuSeed/rider_mason_background.jpg"
+                    "FeishuSeed/rider_mason_avatar.png",
+                    "FeishuSeed/rider_mason_background.png"
                 ),
                 (
                     "sheet-rider-laura",
                     "Laura",
                     "Slow rider, exploring hidden\nscenery far from busy crowds.",
-                    "FeishuSeed/rider_laura_avatar.jpg",
-                    "FeishuSeed/rider_laura_background.jpg"
+                    "FeishuSeed/rider_laura_avatar.png",
+                    "FeishuSeed/rider_laura_background.png"
                 ),
                 (
                     "sheet-rider-viola",
                     "Viola",
                     "Motor enthusiast & photographer |\nCapture every mile with camera &\nthrottle.",
-                    "FeishuSeed/rider_viola_avatar.jpg",
-                    "FeishuSeed/rider_viola_background.jpg"
+                    "FeishuSeed/rider_viola_avatar.png",
+                    "FeishuSeed/rider_viola_background.png"
                 ),
                 (
                     "sheet-rider-cameron",
                     "Cameron",
                     "Girl rider chasing wind, posting\nfeminine motorcycle vlogs & outfit\nshots.",
-                    "FeishuSeed/rider_cameron_avatar.jpg",
-                    "FeishuSeed/rider_cameron_background.jpg"
+                    "FeishuSeed/rider_cameron_avatar.png",
+                    "FeishuSeed/rider_cameron_background.png"
                 )
             ]
 
@@ -1149,8 +1149,8 @@ final class AppDatabase {
                 (
                     "sheet-entry-phillips",
                     "sheet-rider-phillips",
-                    "FeishuSeed/entry_phillips_cover.jpg",
-                    "FeishuSeed/entry_phillips_video.mp4",
+                    "FeishuSeed/entry_phillips_cover.png",
+                    "FeishuVideos/entry_phillips_video.mp4",
                     "Performance",
                     "Loving the feeling of the wind\nblowing across the cheeks",
                     "Me too.",
@@ -1159,8 +1159,8 @@ final class AppDatabase {
                 (
                     "sheet-entry-willis",
                     "sheet-rider-willis",
-                    "FeishuSeed/entry_willis_cover.jpg",
-                    "FeishuSeed/entry_willis_video.mp4",
+                    "FeishuSeed/entry_willis_cover.png",
+                    "FeishuVideos/entry_willis_video.mp4",
                     "Appearance",
                     "Tall windscreen, rugged crash bars\nand thick off-road tires. Tough boxy\nbuild ready for any wild terrain.",
                     "Boxy tough appearance built for\nmountain and dirt roads.",
@@ -1169,8 +1169,8 @@ final class AppDatabase {
                 (
                     "sheet-entry-mason",
                     "sheet-rider-mason",
-                    "FeishuSeed/entry_mason_cover.jpg",
-                    "FeishuSeed/entry_mason_video.mp4",
+                    "FeishuSeed/entry_mason_cover.png",
+                    "FeishuVideos/entry_mason_video.mp4",
                     "Appearance",
                     "Crossed mountains and wild roads\non my ADV. The best views only\ntwo wheels can reach.",
                     "This scenery is unbelievable, off-\nroad riding hits different",
@@ -1179,8 +1179,8 @@ final class AppDatabase {
                 (
                     "sheet-entry-laura",
                     "sheet-rider-laura",
-                    "FeishuSeed/entry_laura_cover.jpg",
-                    "FeishuSeed/entry_laura_video.mp4",
+                    "FeishuSeed/entry_laura_cover.png",
+                    "FeishuVideos/entry_laura_video.mp4",
                     "Performance",
                     "Nothing hits harder than midnight\nrides with the exhaust screaming.\nTwo wheels fix every bad mood.",
                     "That bike sound is insane, what\nmodel is it?",
@@ -1189,8 +1189,8 @@ final class AppDatabase {
                 (
                     "sheet-entry-viola",
                     "sheet-rider-viola",
-                    "FeishuSeed/entry_viola_cover.jpg",
-                    "FeishuSeed/entry_viola_video.mp4",
+                    "FeishuSeed/entry_viola_cover.png",
+                    "FeishuVideos/entry_viola_video.mp4",
                     "Appearance",
                     "Sleek full fairing, sharp headlight and",
                     "The body lines look so\naerodynamic, pure eye candy.",
@@ -1199,8 +1199,8 @@ final class AppDatabase {
                 (
                     "sheet-entry-cameron",
                     "sheet-rider-cameron",
-                    "FeishuSeed/entry_cameron_cover.jpg",
-                    "FeishuSeed/entry_cameron_video.mp4",
+                    "FeishuSeed/entry_cameron_cover.png",
+                    "FeishuVideos/entry_cameron_video.mp4",
                     "Interior",
                     "Pretty rider, perfect internal machine.",
                     "Ride safe, beautiful biker girl.",
@@ -1274,21 +1274,21 @@ final class AppDatabase {
                 (
                     "sheet-room-ride-union",
                     "sheet-rider-phillips",
-                    "FeishuSeed/room_ride_union_cover.jpg",
+                    "FeishuSeed/room_ride_union_cover.png",
                     "Ride Union",
                     ["sheet-rider-phillips", "sheet-rider-willis", "sheet-rider-mason", "sheet-rider-laura", "sheet-rider-viola", "sheet-rider-cameron"]
                 ),
                 (
                     "sheet-room-nitro-squad",
                     "sheet-rider-willis",
-                    "FeishuSeed/room_nitro_squad_cover.jpg",
+                    "FeishuSeed/room_nitro_squad_cover.png",
                     "Nitro Squad",
                     ["sheet-rider-willis", "sheet-rider-mason", "sheet-rider-viola", "sheet-rider-cameron"]
                 ),
                 (
                     "sheet-room-road-wanderers",
                     "sheet-rider-mason",
-                    "FeishuSeed/room_road_wanderers_cover.jpg",
+                    "FeishuSeed/room_road_wanderers_cover.png",
                     "Road Wanderers",
                     ["sheet-rider-mason", "sheet-rider-laura", "sheet-rider-cameron"]
                 )

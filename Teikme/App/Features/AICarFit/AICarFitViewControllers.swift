@@ -5,10 +5,10 @@ private func aiCarFitPreviewCopy(model: String, bodyKit: String, style: String) 
 }
 
 private let aiCarFitCoverResources = [
-    "FeishuSeed/ai_sporty_preview.jpg",
-    "FeishuSeed/ai_classic_preview.jpg",
-    "FeishuSeed/ai_aggressive_preview.jpg",
-    "FeishuSeed/ai_elegant_preview.jpg"
+    "FeishuSeed/ai_sporty_preview.png",
+    "FeishuSeed/ai_classic_preview.png",
+    "FeishuSeed/ai_aggressive_preview.png",
+    "FeishuSeed/ai_elegant_preview.png"
 ]
 
 @MainActor
