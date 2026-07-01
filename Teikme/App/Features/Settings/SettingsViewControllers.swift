@@ -166,9 +166,9 @@ final class AgreementViewController: BaseViewController, WKNavigationDelegate {
 
     private var agreementURL: URL {
         if kind == "Privacy Agreement" {
-            return URL(string: "https://tubular-fudge-896134.netlify.app/privacy")!
+            return URL(string: "http://app.030qzlxc.link/privacy")!
         }
-        return URL(string: "https://tubular-fudge-896134.netlify.app/users")!
+        return URL(string: "http://app.030qzlxc.link/users")!
     }
 }
 
