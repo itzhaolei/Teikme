@@ -20,6 +20,11 @@
 	<string>1</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>This app needs to access your camera to take pictures. It supports capturing photos, recording videos for upload and video calling features. All captured media files are saved locally on your device with full privacy protection. We will never upload any of your footage without your clear permission.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
