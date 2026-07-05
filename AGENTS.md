@@ -188,7 +188,8 @@ muyifeiyang: git@github.com:muyifeiyangcc/Teikme.git
 
 ### 分支定位
 
-- `personal`：自己的开发分支，日常代码开发都在这个分支上进行。
+- `dev`：真正的开发分支，日常代码开发都在这个分支上进行。
+- `personal`：个人代码备份分支，只能从 `dev` 同步，不允许直接在该分支调整代码。
 - `company`：公司的代码备份分支，只能从 `personal` 同步，不允许直接在该分支调整代码。
 - `packaging_circle_ci`：CI 打包流分支，会加入打包相关配置；代码来源必须从 `company` 同步。
 - `packaging_circle_ci` 已经配置完毕，后续不要主动新增或调整打包配置；如果还需要配置，必须等待用户明确说明。
@@ -196,32 +197,42 @@ muyifeiyang: git@github.com:muyifeiyangcc/Teikme.git
 ### 分支与远程对应关系
 
 ```text
-personal  -> origin/main
-company   -> muyifeiyang/main
+dev                 -> origin/dev
+personal            -> origin/main
+company             -> muyifeiyang/main
 packaging_circle_ci -> origin/packaging_circle_ci
 ```
 
 ### 分支同步规则
 
-1. `personal` 是开发源头。
-2. `company` 不允许直接改代码，只能从 `personal` 同步。
-3. `company` 和 `personal` 必须始终保持同步。
-4. 每次 `personal` 分支向远程提交代码后，必须同步到 `company` 分支。
-5. 用户说“推送到远程”时，意思是把本地代码同时推送到：
+1. `dev` 是唯一的日常开发源头。
+2. `personal` 不允许直接改代码，只能从 `dev` 同步。
+3. `company` 不允许直接改代码，只能从 `personal` 同步。
+4. 普通代码的同步链路固定为：`dev` → `personal` → `company`。
+5. `dev` 同步到 `personal` 时，以下内容必须排除，禁止进入 `personal`：
+   - 所有 `*.md` 文件
+   - 整个 `.codegraph/` 目录
+   - 整个 `.claude/` 目录
+   - `dev` 分支中为了提交上述内容而设置的专属 `.gitignore` 规则
+6. `dev` 与 `personal` 存在上述有意差异，因此禁止使用会把这些文件直接带入 `personal` 的整分支合并方式；同步时只同步允许进入 `personal` 的代码与资源，并保留 `personal` 自己的忽略配置。
+7. 每次 `dev` 分支向远程提交代码后，必须按上述排除规则依次同步到 `personal` 和 `company`，三个分支的普通代码应保持同步。
+8. 用户说“推送到远程”时，意思是按同步链路和排除规则更新并推送：
+   - `origin/dev`
    - `origin/main`
    - `muyifeiyang/main`
-6. 用户说“推送到远程”时，一定不能推送到 `origin/packaging_circle_ci`。
-7. 用户说“打包”时，意思是把 `company` 分支上的代码同步到 `packaging_circle_ci` 分支，然后将 `packaging_circle_ci` 推送到 `origin/packaging_circle_ci`。
+9. 用户说“推送到远程”时，一定不能推送到 `origin/packaging_circle_ci`。
+10. 用户说“打包”时，意思是把 `company` 分支上的代码同步到 `packaging_circle_ci` 分支，然后将 `packaging_circle_ci` 推送到 `origin/packaging_circle_ci`。
 
 如需 SSH 推送，可使用：
 
 ```bash
+GIT_SSH_COMMAND='ssh -o StrictHostKeyChecking=accept-new' git push origin dev:dev
 GIT_SSH_COMMAND='ssh -o StrictHostKeyChecking=accept-new' git push origin personal:main
 GIT_SSH_COMMAND='ssh -o StrictHostKeyChecking=accept-new' git push muyifeiyang company:main
 GIT_SSH_COMMAND='ssh -o StrictHostKeyChecking=accept-new' git push origin packaging_circle_ci:packaging_circle_ci
 ```
 
-仅在用户明确要求远程提交时使用。用户要求普通远程推送时，默认只同步 `origin/main` 和 `muyifeiyang/main`，不要推送 `origin/packaging_circle_ci`。
+仅在用户明确要求远程提交时使用。用户要求普通远程推送时，默认按 `dev` → `personal` → `company` 的顺序和排除规则同步，并推送 `origin/dev`、`origin/main` 和 `muyifeiyang/main`；禁止把 `*.md`、`.codegraph/`、`.claude/` 从 `dev` 带入 `personal`，也不要推送 `origin/packaging_circle_ci`。
 
 ## 模拟器退出登录（标准流程）
 
