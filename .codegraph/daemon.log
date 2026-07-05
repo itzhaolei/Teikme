@@ -1,0 +1,319 @@
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 42444, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Caught up 11 file(s) changed since last run
+[CodeGraph MCP] Auto-synced 2 file(s) in 109ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 155ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 150ms
+[CodeGraph MCP] Auto-synced 3 file(s) in 218ms
+[CodeGraph MCP] Auto-synced 3 file(s) in 186ms
+[CodeGraph MCP] Auto-synced 2 file(s) in 81ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 105ms
+[CodeGraph MCP] Auto-synced 2 file(s) in 96ms
+[CodeGraph MCP] Auto-synced 2 file(s) in 270ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 174ms
+[CodeGraph MCP] Auto-synced 2 file(s) in 175ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 179ms
+[CodeGraph MCP] Auto-synced 3 file(s) in 87ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 72ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 67ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 69ms
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=2).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 23196, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Auto-synced 1 file(s) in 161ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 82ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 157ms
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=2).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 12349, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Auto-synced 1 file(s) in 179ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 117ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 172ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 92ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 105ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 251ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 112ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 111ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 207ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 117ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 234ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 115ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 160ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 143ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 60ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 110ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 131ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 128ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 118ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 138ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 160ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 219ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 95ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 155ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 139ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 153ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 85ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 88ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 98ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 172ms
+[CodeGraph daemon] Shutting down (idle timeout; clients=0).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 90684, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Auto-synced 1 file(s) in 187ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 121ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 83ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 147ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 90ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 164ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 181ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 154ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 200ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 162ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 164ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 117ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 173ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 165ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 48ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 170ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 188ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 173ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 149ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 153ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 182ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 82ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 172ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 178ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 170ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 168ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 157ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 317ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 198ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 224ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 220ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 159ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 200ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 181ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 184ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 185ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 188ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 186ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 183ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 190ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 140ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 158ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 67ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 172ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 176ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 174ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 187ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 181ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 186ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 184ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 184ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 198ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 219ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 191ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 192ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 205ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 210ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 210ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 209ms
+[CodeGraph daemon] Shutting down (idle timeout; clients=0).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 61404, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Auto-synced 1 file(s) in 203ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 230ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 215ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 233ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 206ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 220ms
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=4).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 80969, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Auto-synced 1 file(s) in 195ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 216ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 218ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 207ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 228ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 212ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 209ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 238ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 219ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 207ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 179ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 177ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 80ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 95ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 77ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 67ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 192ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 170ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 204ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 177ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 89ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 92ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 105ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 188ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 77ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 87ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 184ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 113ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 208ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 201ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 194ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 95ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 109ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 91ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 183ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 226ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 121ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 84ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 84ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 91ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 81ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 239ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 198ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 213ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 233ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 92ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 70ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 111ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 107ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 121ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 102ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 125ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 128ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 152ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 216ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 191ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 85ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 161ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 139ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 177ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 162ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 221ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 133ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 95ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 89ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 115ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 104ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 92ms
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=9).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 30213, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Auto-synced 1 file(s) in 192ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 111ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 79ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 105ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 63ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 212ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 72ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 79ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 89ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 91ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 83ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 84ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 212ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 196ms
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=2).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 56582, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Auto-synced 1 file(s) in 216ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 271ms
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=2).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 79878, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=1).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 40044, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Auto-synced 1 file(s) in 183ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 130ms
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=5).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 77119, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=2).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 94723, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Auto-synced 1 file(s) in 237ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 288ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 92ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 95ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 252ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 234ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 119ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 115ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 105ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 232ms
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=8).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 40554, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Auto-synced 1 file(s) in 180ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 110ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 267ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 131ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 273ms
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=1).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 36994, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=1).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 28053, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph daemon] Shutting down (idle timeout; clients=0).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 37751, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=1).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 66415, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Auto-synced 1 file(s) in 245ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 231ms
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=1).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 60706, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Auto-synced 1 file(s) in 187ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 299ms
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=1).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 84654, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=1).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 42062, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Auto-synced 1 file(s) in 193ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 109ms
+[CodeGraph MCP] Auto-synced 1 file(s) in 91ms
+[CodeGraph daemon] Shutting down (idle timeout; clients=0).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 82691, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=1).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 60225, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Auto-synced 1 file(s) in 157ms
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=1).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 93931, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph daemon] Shutting down (idle timeout; clients=0).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 16026, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=1).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 73374, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Auto-synced 2 file(s) in 338ms
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=1).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 11351, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph MCP] Caught up 1 file(s) changed since last run
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=2).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 33220, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=1).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 57438, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=1).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 95708, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=2).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 44312, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=2).
+[CodeGraph daemon] Listening on /Users/teamb01/Desktop/Teikme/.codegraph/daemon.sock (pid 3496, v1.1.1). Idle timeout 300000ms.
+[CodeGraph MCP] File watcher active — graph will auto-sync on changes
+[CodeGraph daemon] Shutting down (inactivity backstop; clients=2).

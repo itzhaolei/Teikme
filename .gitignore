@@ -3,6 +3,5 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 *.swp
-*.md
-.codegraph/
-.claude/
+!.claude/
+!.claude/**
